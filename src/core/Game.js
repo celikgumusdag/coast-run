@@ -1,0 +1,176 @@
+import { CONFIG, CHECKPOINT_DIST, FINISH_DIST, PLAYER_Z } from './Config.js';
+import { StorageService } from './Storage.js';
+import { InputManager } from './InputManager.js';
+import { Track } from '../entities/Track.js';
+import { PlayerCar } from '../entities/PlayerCar.js';
+import { TrafficManager } from '../entities/TrafficManager.js';
+import { Renderer } from '../rendering/Renderer.js';
+import { HudController } from '../ui/HudController.js';
+
+export class Game {
+  constructor(canvas, padElement) {
+    this.storage = new StorageService();
+    this.track = new Track();
+    this.player = new PlayerCar(this.storage.getPaint());
+    this.traffic = new TrafficManager();
+    this.renderer = new Renderer(canvas, matchMedia('(prefers-reduced-motion: reduce)').matches);
+    this.hud = new HudController(this.storage);
+
+    this.input = new InputManager(padElement, (action) => this.handleInputAction(action));
+
+    this.state = 'menu';
+    this.elapsed = 0;
+    this.time = CONFIG.INITIAL_TIME;
+    this.maxTimeRef = CONFIG.INITIAL_TIME;
+    this.nextCheckpoint = CHECKPOINT_DIST;
+    this.flash = 0;
+    this.bonusAnim = 0;
+    this.party = false;
+    this.lastFrame = 0;
+
+    this._initPaintPicker();
+    this._bindButtons();
+    this.reset();
+    this.hud.refreshRecords();
+  }
+
+  get touch() { return this.input.touch; }
+  get braking() { return this.input.keys.down; }
+
+  _initPaintPicker() {
+    for (const radio of document.querySelectorAll('[name=paint]')) {
+      if (radio.value === this.player.paint) radio.checked = true;
+      radio.addEventListener('change', () => {
+        this.player.paint = radio.value;
+        this.storage.setPaint(radio.value);
+      });
+    }
+  }
+
+  _bindButtons() {
+    const goBtn = document.getElementById('go');
+    const againBtn = document.getElementById('again');
+
+    goBtn.addEventListener('click', () => {
+      this.start();
+      goBtn.blur();
+    });
+
+    againBtn.addEventListener('click', () => {
+      this.home();
+      againBtn.blur();
+    });
+
+    addEventListener('resize', () => this.renderer.resize());
+  }
+
+  handleInputAction(action) {
+    switch (action) {
+      case 'isPlaying': return this.state === 'race';
+      case 'isMenu': return this.state === 'menu';
+      case 'start': this.start(); return;
+      case 'home': this.home(); return;
+      case 'togglePause':
+        this.state = this.state === 'race' ? 'pause' : 'race';
+        return;
+      case 'blurPause':
+        if (this.state === 'race') this.state = 'pause';
+        return;
+      case 'resumeIfPaused':
+        if (this.state === 'pause') this.state = 'race';
+        return;
+    }
+  }
+
+  reset() {
+    this.party = false;
+    this.elapsed = 0;
+    this.time = CONFIG.INITIAL_TIME;
+    this.maxTimeRef = CONFIG.INITIAL_TIME;
+    this.nextCheckpoint = CHECKPOINT_DIST;
+    this.flash = 0;
+    this.bonusAnim = 0;
+    this.player.reset();
+    this.traffic.reset();
+    this.renderer.resetCelebration();
+  }
+
+  start() {
+    this.reset();
+    this.state = 'race';
+    this.hud.showRace(this.input.touch);
+  }
+
+  home() {
+    this.reset();
+    this.state = 'menu';
+    this.input.clear();
+    this.hud.showHome();
+  }
+
+  over(won) {
+    this.state = 'menu';
+    const km = won ? FINISH_DIST / CONFIG.METERS_PER_UNIT / 1000 : this.player.distanceKm;
+    const bestKm = Math.max(this.storage.getBestKm(), km);
+    if (km > this.storage.getBestKm()) this.storage.setBestKm(km);
+
+    let fastestTime = this.storage.getFastestTime();
+    if (won) {
+      this.party = true;
+      fastestTime = fastestTime > 0 ? Math.min(this.elapsed, fastestTime) : this.elapsed;
+      this.storage.setFastestTime(fastestTime);
+    }
+
+    this.hud.showGameOver({
+      won,
+      km,
+      bestKm,
+      elapsed: this.elapsed,
+      fastestTime,
+    });
+  }
+
+  update(dt) {
+    this.player.update(dt, this.input, this.track);
+    this.traffic.update(dt, this.player);
+    this.elapsed += dt;
+
+    const cursor = this.player.pos + PLAYER_Z;
+    if (cursor >= FINISH_DIST) {
+      this.over(true);
+      return;
+    }
+    if (cursor >= this.nextCheckpoint) {
+      this.nextCheckpoint += CHECKPOINT_DIST;
+      this.time += CONFIG.CHECKPOINT_BONUS;
+      this.maxTimeRef = Math.max(this.time, CONFIG.INITIAL_TIME);
+      this.flash = 1.6;
+      this.bonusAnim = 0.9;
+    }
+
+    this.time -= dt;
+    this.flash -= dt;
+    this.bonusAnim = Math.max(0, this.bonusAnim - dt);
+
+    if (this.time <= 0) {
+      this.time = 0;
+      this.over(false);
+    }
+  }
+
+  loop(timestamp) {
+    const dt = Math.min(0.05, (timestamp - this.lastFrame) / 1000);
+    this.lastFrame = timestamp;
+
+    if (this.state === 'race') this.update(dt);
+    this.renderer.draw(this);
+    if (this.party) this.renderer.celebrate(dt);
+    this.hud.syncHud(this);
+
+    requestAnimationFrame((t) => this.loop(t));
+  }
+
+  run() {
+    requestAnimationFrame((t) => this.loop(t));
+  }
+}

@@ -1,0 +1,78 @@
+export class HudController {
+  constructor(storage) {
+    this.storage = storage;
+    this.el = {
+      time: document.getElementById('time'),
+      dist: document.getElementById('dist'),
+      spd: document.getElementById('spd'),
+      timerBox: document.getElementById('timerBox'),
+      timerFill: document.getElementById('timerFill'),
+      menu: document.getElementById('menu'),
+      msg: document.getElementById('msg'),
+      heading: document.querySelector('#menu h1'),
+      go: document.getElementById('go'),
+      again: document.getElementById('again'),
+      pad: document.getElementById('pad'),
+      bestKm: document.getElementById('bestKm'),
+      bestTime: document.getElementById('bestTime'),
+    };
+    this.introText = this.el.msg.textContent;
+  }
+
+  refreshRecords() {
+    const bestKm = this.storage.getBestKm();
+    const fastest = this.storage.getFastestTime();
+    this.el.bestKm.textContent = `${bestKm.toFixed(2)} km`;
+    this.el.bestTime.textContent = fastest > 0 ? `${fastest.toFixed(1)} s` : '--';
+  }
+
+  syncHud(game) {
+    const { state, time, maxTimeRef, bonusAnim, player } = game;
+    const sec = Math.ceil(time);
+
+    this.el.time.textContent = state === 'menu' ? '45.0s' : `${time.toFixed(1)}s`;
+    this.el.dist.textContent = `${player.distanceKm.toFixed(2)} km`;
+    this.el.spd.textContent = `${player.speedKmh} km/h`;
+
+    const pct = Math.max(0, Math.min(100, (time / Math.max(maxTimeRef, 1)) * 100));
+    this.el.timerFill.style.width = `${pct}%`;
+
+    this.el.timerBox.classList.toggle('warn', state === 'race' && sec <= 12 && sec > 5);
+    this.el.timerBox.classList.toggle('crit', state === 'race' && sec <= 5 && time > 0);
+    this.el.timerBox.classList.toggle('bonus', bonusAnim > 0);
+  }
+
+  showRace(touch) {
+    this.el.menu.hidden = true;
+    this.el.pad.hidden = !touch;
+    this.el.again.hidden = false;
+  }
+
+  showHome() {
+    this.refreshRecords();
+    this.el.menu.classList.remove('win');
+    this.el.heading.textContent = 'Coast Run';
+    this.el.msg.textContent = this.introText;
+    this.el.go.textContent = 'Start Race';
+    this.el.menu.hidden = false;
+    this.el.pad.hidden = true;
+    this.el.again.hidden = true;
+  }
+
+  showGameOver({ won, km, bestKm, elapsed, fastestTime }) {
+    this.refreshRecords();
+    if (won) {
+      this.el.menu.classList.add('win');
+      this.el.heading.textContent = 'You win!';
+      this.el.msg.textContent = `You crossed the finish line in ${elapsed.toFixed(1)} s. Your fastest is ${fastestTime.toFixed(1)} s.`;
+    } else {
+      this.el.menu.classList.remove('win');
+      this.el.heading.textContent = 'Coast Run';
+      this.el.msg.textContent = `Time’s up. You drove ${km.toFixed(2)} km. Your best is ${bestKm.toFixed(2)} km.`;
+    }
+    this.el.go.textContent = 'Race Again';
+    this.el.menu.hidden = false;
+    this.el.pad.hidden = true;
+    this.el.again.hidden = true;
+  }
+}

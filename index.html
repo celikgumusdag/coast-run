@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Coast Run — Arcade Sunset Grand Prix</title>
+  <meta name="description" content="Arcade racing game in the browser. Pick a car color, steer along a winding seaside road at dusk, dodge traffic, hit checkpoints, and cross the finish line before time runs out.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Racing+Sans+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles/main.css">
+</head>
+<body>
+  <div id="game">
+    <canvas id="c" aria-label="Racing road"></canvas>
+
+    <header id="hud" aria-live="off">
+      <div id="timerBox" class="hud-box timer-wrap">
+        <span class="hud-label">Time Left</span>
+        <span id="time" class="hud-val">45.0s</span>
+        <div class="timer-bar"><div id="timerFill" class="timer-fill"></div></div>
+      </div>
+      <div class="hud-box">
+        <span class="hud-label">Distance</span>
+        <span id="dist" class="hud-val">0.00 km</span>
+      </div>
+      <div class="hud-box">
+        <span class="hud-label">Speed</span>
+        <span id="spd" class="hud-val">0 km/h</span>
+      </div>
+    </header>
+
+    <button id="again" type="button" hidden>Restart (R)</button>
+
+    <section id="menu" aria-label="Race menu">
+      <div class="title-card">
+        <div class="eyebrow">Arcade Sunset Grand Prix</div>
+        <h1>Coast Run</h1>
+        <p id="msg">Reach the finish line at 6 km before time runs out. Every 1.5 km checkpoint adds +25s. Dodge traffic, lean into curves, and stay on the asphalt.</p>
+        <div class="stats-strip" id="records">
+          <span>Best Distance: <strong id="bestKm">0.00 km</strong></span>
+          <span>Fastest Finish: <strong id="bestTime">--</strong></span>
+          <span>Checkpoints: <strong>1.5 / 3.0 / 4.5 km</strong></span>
+        </div>
+        <div class="garage-row">
+          <fieldset>
+            <legend>Choose Your Ride</legend>
+            <input type="radio" name="paint" value="#ffd23f" style="background:#ffd23f" aria-label="Yellow" checked>
+            <input type="radio" name="paint" value="#e3132c" style="background:#e3132c" aria-label="Red">
+            <input type="radio" name="paint" value="#ff7a1a" style="background:#ff7a1a" aria-label="Orange">
+            <input type="radio" name="paint" value="#2f6bff" style="background:#2f6bff" aria-label="Blue">
+            <input type="radio" name="paint" value="#8ee03a" style="background:#8ee03a" aria-label="Lime green">
+            <input type="radio" name="paint" value="#ff4fa3" style="background:#ff4fa3" aria-label="Pink">
+            <input type="radio" name="paint" value="#1b1b22" style="background:#1b1b22" aria-label="Black">
+          </fieldset>
+        </div>
+        <div class="cta-row">
+          <button id="go" type="button">Start Race</button>
+        </div>
+      </div>
+
+      <div class="kb-wrap" role="img" aria-label="Keyboard controls: W or Up accelerate, A or Left steer left, S or Down brake, D or Right steer right, P pause, R menu, Space start race">
+        <div class="kb">
+          <kbd class="w" data-key="up"><span class="alt-key">↑</span>W<small>Gas</small></kbd>
+          <kbd class="a" data-key="left"><span class="alt-key">←</span>A<small>Left</small></kbd>
+          <kbd class="s" data-key="down"><span class="alt-key">↓</span>S<small>Brake</small></kbd>
+          <kbd class="d" data-key="right"><span class="alt-key">→</span>D<small>Right</small></kbd>
+          <kbd class="p" data-key="KeyP">P<small>Pause</small></kbd>
+          <kbd class="r" data-key="KeyR">R<small>Menu</small></kbd>
+          <kbd class="space" data-key="Space">Space<small>Start race</small></kbd>
+        </div>
+        <div class="kb-legend">
+          <span><i class="kb-dot"></i>WASD &amp; Arrow keys both drive</span>
+          <span><i class="kb-dot alt"></i>Keys light up when pressed</span>
+        </div>
+      </div>
+      <p class="mobile-note">On a phone, the car accelerates for you.</p>
+    </section>
+
+    <div id="pad" hidden>
+      <button type="button" data-k="left" aria-label="Steer left">◀</button>
+      <button type="button" data-k="down">Brake</button>
+      <button type="button" data-k="right" aria-label="Steer right">▶</button>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
