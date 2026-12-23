@@ -18,7 +18,7 @@ Designed as a clean reference project for vanilla web engineering, it pairs nati
 
 | Sunset Highway Gameplay | Welcome Screen & Garage |
 | :---: | :---: |
-| <img src="docs/screenshots/gameplay.png" alt="Gameplay view" width="400"> | <img src="docs/screenshots/menu.png" alt="Welcome menu and controls" width="400"> |
+| <img src="docs/screenshots/gameplay.png" alt="Gameplay view" width="400"> | <img src="docs/screenshots/welcome.png" alt="Welcome menu and controls" width="400"> |
 
 ## Core Gameplay & Mechanics
 
