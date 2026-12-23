@@ -16,6 +16,7 @@ export class PlayerCar {
 
   update(dt, input, track) {
     const gas = Boolean(input.keys.up) || (input.touch && !input.keys.down);
+    const steer = (input.keys.right ? 1 : 0) - (input.keys.left ? 1 : 0);
     const ratio = this.speed / CONFIG.MAX_SPEED;
 
     const accel = input.keys.down
@@ -24,9 +25,8 @@ export class PlayerCar {
         ? 4200 * (1.15 - ratio)
         : -2500;
 
-    this.speed += accel * dt;
+    this.speed += (accel - (steer ? 500 : 0)) * dt;
 
-    const steer = (input.keys.right ? 1 : 0) - (input.keys.left ? 1 : 0);
     const targetTilt = steer * Math.min(1, ratio * 1.4 + 0.25);
     this.steerTilt += (targetTilt - this.steerTilt) * Math.min(1, dt * 12);
 

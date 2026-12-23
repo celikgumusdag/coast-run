@@ -157,7 +157,26 @@ export class Renderer {
         if (((c.z / CONFIG.SEG) | 0) !== segIdx) continue;
         const t = (c.z % CONFIG.SEG) / CONFIG.SEG;
         const mix = (k) => a[k] + (b[k] - a[k]) * t;
-        drawCar(ctx, mix('x') + mix('w') * c.x, mix('y'), mix('w') * 0.42, c.c);
+        const carX = mix('x') + mix('w') * c.x;
+        const carY = mix('y');
+        const carWidth = mix('w') * 0.42;
+
+        if (c.crash) {
+          const progress = Math.min(1, c.crash.time / c.crash.duration);
+          const scale = 1 - progress * 0.55;
+          ctx.save();
+          ctx.globalAlpha *= 1 - progress;
+          ctx.translate(
+            carX + c.crash.direction * PW * progress * 0.3,
+            carY - H * progress * progress
+          );
+          if (!this.calmMotion) ctx.rotate(c.crash.direction * progress * Math.PI * 3);
+          ctx.scale(scale, scale);
+          drawCar(ctx, 0, 0, carWidth, c.c);
+          ctx.restore();
+        } else {
+          drawCar(ctx, carX, carY, carWidth, c.c);
+        }
       }
     }
 

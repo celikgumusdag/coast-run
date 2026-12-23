@@ -81,6 +81,28 @@ h1, #hud, button, .badge { font-family: 'Racing Sans One', Impact, sans-serif; f
 .timer-wrap.crit .timer-fill { background: #ff4757; }
 .timer-wrap.bonus .hud-val { color: var(--mint); transform: scale(1.12); }
 
+@media (max-width: 520px) {
+  #hud {
+    left: 8px;
+    right: 8px;
+    gap: 6px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .hud-box,
+  .timer-wrap {
+    min-width: 0;
+    padding: 6px 4px;
+  }
+
+  .hud-val {
+    max-width: 100%;
+    font-size: clamp(12px, 4vw, 20px);
+    white-space: nowrap;
+  }
+}
+
 @keyframes pulse {
   from { box-shadow: 0 0 0 0 #ff475766; }
   to { box-shadow: 0 0 18px 4px #ff4757aa; }

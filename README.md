@@ -66,8 +66,8 @@ coast-run/
 | :--- | :---: | :---: | :--- |
 | Accelerate | `W` | `↑` | Auto-accelerates on touch devices unless braking |
 | Brake | `S` | `↓` | Activates brake-light bloom & deceleration |
-| Steer Left | `A` | `←` | Speed-scaled lateral steering |
-| Steer Right | `D` | `→` | Speed-scaled lateral steering |
+| Steer Left | `A` | `←` | Speed-scaled lateral steering with slight speed loss |
+| Steer Right | `D` | `→` | Speed-scaled lateral steering with slight speed loss |
 | Pause / Resume | `P` | Tap screen | Also pauses automatically on window blur |
 | Return to Menu | `R` | Restart button | Resets active run and clears held keys |
 | Start / Race Again | `Space` | Start Race button | Launches from the title/results overlay |

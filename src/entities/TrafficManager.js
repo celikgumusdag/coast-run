@@ -29,11 +29,27 @@ export class TrafficManager {
       c.z += c.v * dt;
       const rel = c.z - player.pos - PLAYER_Z;
 
+      if (c.crash) {
+        c.crash.time += dt;
+        if (c.crash.time >= c.crash.duration) {
+          this.cars[i] = this.createCar(
+            player.pos + CONFIG.DRAW * CONFIG.SEG * (0.8 + Math.random() * 0.5),
+            i
+          );
+        }
+        continue;
+      }
+
       if (Math.abs(rel) < 220 && Math.abs(c.x - player.x) < 0.4 && player.speed > c.v) {
+        const direction = c.x >= player.x ? 1 : -1;
         player.speed = c.v * 0.5;
         player.x += player.x < c.x ? -0.18 : 0.18;
         player.shake = 14;
-        c.z += 300;
+        c.crash = {
+          time: 0,
+          duration: 1.2,
+          direction,
+        };
       }
 
       if (c.z < player.pos || rel > 40000) {
