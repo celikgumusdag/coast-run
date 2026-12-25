@@ -46,12 +46,13 @@ export class Game {
 
   _initLevelPicker() {
     const saved = this.storage.getLevel();
-    this.traffic.count = CONFIG.LEVELS[saved];
+    this.traffic.level = CONFIG.LEVELS[saved];
+    this.traffic.reset();
     for (const radio of document.querySelectorAll('[name=level]')) {
       radio.checked = radio.value === saved;
       radio.addEventListener('change', () => {
         this.storage.setLevel(radio.value);
-        this.traffic.count = CONFIG.LEVELS[radio.value];
+        this.traffic.level = CONFIG.LEVELS[radio.value];
         this.traffic.reset();
       });
     }

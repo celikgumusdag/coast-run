@@ -10,9 +10,13 @@ export const CONFIG = Object.freeze({
   CHECKPOINT_COUNT: 4,
   INITIAL_TIME: 45,
   CHECKPOINT_BONUS: 25,
-  TRAFFIC_COUNT: 9,
-  // Cars on the road per difficulty level.
-  LEVELS: Object.freeze({ easy: 9, medium: 14, hard: 19 }),
+  // Per difficulty: cars on the road, then the share of them that
+  // wander between lanes (weave) or swerve into the player's path (cut).
+  LEVELS: Object.freeze({
+    easy: Object.freeze({ cars: 9, weave: 0, cut: 0 }),
+    medium: Object.freeze({ cars: 14, weave: 0.35, cut: 0 }),
+    hard: Object.freeze({ cars: 18, weave: 0.2, cut: 0.3 }),
+  }),
   STORAGE_KEYS: Object.freeze({
     BEST_KM: 'coast-best',
     FASTEST_TIME: 'coast-time',
