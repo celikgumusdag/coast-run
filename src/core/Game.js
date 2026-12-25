@@ -34,6 +34,7 @@ export class Game {
     this.markerAnim = 0;
     this.nextMarker = MARKER_OFFSET;
     this.party = false;
+    this.toddler = false;
     this.lastFrame = 0;
 
     new CarPicker(document.getElementById('garage'), this.player.car.id, (car) => {
@@ -92,6 +93,12 @@ export class Game {
       menuBtn.blur();
     });
 
+    const toddlerBtn = document.getElementById('toddler');
+    toddlerBtn.addEventListener('click', () => {
+      this.startToddler();
+      toddlerBtn.blur();
+    });
+
     addEventListener('resize', () => this.renderer.resize());
   }
 
@@ -134,7 +141,23 @@ export class Game {
     if (TOUCH_SCREEN) this.hud.showRace(this.input.touch);
   }
 
+  // Carries on from where time ran out: no clock, no finish line.
+  startToddler() {
+    this.toddler = true;
+    this.time = this.maxTimeRef = CONFIG.INITIAL_TIME;
+    this.flash = this.bonusAnim = this.penaltyAnim = this.markerAnim = 0;
+    this.nextCheckpoint = (Math.floor((this.player.pos + PLAYER_Z) / CHECKPOINT_DIST) + 1) * CHECKPOINT_DIST;
+    this.input.clear();
+    this.sound.stopApplause();
+    this.state = 'race';
+    this.sound.unlock();
+    this.hud.showRace(this.input.touch);
+  }
+
+  get finish() { return this.toddler ? Infinity : FINISH_DIST; }
+
   reset() {
+    this.toddler = false;
     this.party = false;
     this.elapsed = 0;
     this.time = CONFIG.INITIAL_TIME;
@@ -188,6 +211,7 @@ export class Game {
       bestKm,
       elapsed: this.elapsed,
       fastestTime,
+      offerToddler: !won && this.traffic.level === CONFIG.LEVELS.easy,
     });
   }
 
@@ -196,18 +220,20 @@ export class Game {
     this.penaltyAnim = Math.max(0, this.penaltyAnim - dt);
     if (this.traffic.update(dt, this.player)) {
       this.sound.crash();
-      this.time -= CONFIG.CRASH_PENALTY;
-      this.penaltyAnim = 1;
+      if (!this.toddler) {
+        this.time -= CONFIG.CRASH_PENALTY;
+        this.penaltyAnim = 1;
+      }
     }
     this.elapsed += dt;
 
     const cursor = this.player.pos + PLAYER_Z;
-    if (cursor >= FINISH_DIST) {
+    if (cursor >= this.finish) {
       this.over(true);
       return;
     }
     this.markerAnim = Math.max(0, this.markerAnim - dt);
-    if (cursor >= this.nextMarker) {
+    if (!this.toddler && cursor >= this.nextMarker) {
       this.nextMarker += CHECKPOINT_DIST;
       // One chance only: the car has to be in the middle as it crosses.
       if (Math.abs(this.player.x) < CONFIG.MARKER_HALF_WIDTH) {
@@ -220,13 +246,13 @@ export class Game {
 
     if (cursor >= this.nextCheckpoint) {
       this.nextCheckpoint += CHECKPOINT_DIST;
-      this.time += CONFIG.CHECKPOINT_BONUS;
+      if (!this.toddler) this.time += CONFIG.CHECKPOINT_BONUS;
       this.maxTimeRef = Math.max(this.time, CONFIG.INITIAL_TIME);
       this.flash = 1.6;
       this.bonusAnim = 0.9;
     }
 
-    this.time -= dt;
+    if (!this.toddler) this.time -= dt;
     this.flash -= dt;
     this.bonusAnim = Math.max(0, this.bonusAnim - dt);
 

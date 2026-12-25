@@ -383,3 +383,8 @@ canvas, #pad { touch-action: none; }
   .kb { grid-template-columns: repeat(3, 52px) 14px repeat(2, 52px); grid-auto-rows: 42px; }
   .kb-legend { display: none; }
 }
+
+/* Offered when time runs out on Easy: twice the size of the other buttons */
+#toddler { display: flex; align-items: center; justify-content: center; gap: 12px; width: min(100%, 340px); min-height: 96px; margin: 18px auto 6px; padding: 14px 18px; font-size: 32px; white-space: nowrap; background: linear-gradient(180deg, #a8e6ff, #4cc3ff); box-shadow: 0 6px 0 #1b6f9f, 0 12px 24px #00000055; }
+#toddler svg { width: 66px; height: 66px; flex: none; }
+#toddler[hidden] { display: none; }

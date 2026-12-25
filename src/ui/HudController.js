@@ -16,6 +16,7 @@ export class HudController {
       again: document.getElementById('again'),
       toMenu: document.getElementById('toMenu'),
       pad: document.getElementById('pad'),
+      toddler: document.getElementById('toddler'),
       bestKm: document.getElementById('bestKm'),
       bestTime: document.getElementById('bestTime'),
     };
@@ -33,10 +34,11 @@ export class HudController {
   }
 
   syncHud(game) {
-    const { state, time, maxTimeRef, bonusAnim, player } = game;
+    const { state, time, maxTimeRef, bonusAnim, player, toddler } = game;
     const sec = Math.ceil(time);
 
     this.el.time.textContent = state === 'menu' ? `${CONFIG.INITIAL_TIME.toFixed(1)}s` : `${time.toFixed(1)}s`;
+    if (toddler && state !== 'menu') this.el.time.textContent = '∞';
     this.el.dist.textContent = `${player.distanceKm.toFixed(2)} km`;
     this.el.spd.textContent = `${player.speedKmh} km/h`;
 
@@ -49,6 +51,7 @@ export class HudController {
   }
 
   showRace(touch) {
+    this.el.toddler.hidden = true;
     this.el.menu.classList.remove('over', 'paused');
     this.el.menu.hidden = true;
     this.el.again.textContent = TOUCH_SCREEN ? 'Pause' : 'Restart (R)';
@@ -58,6 +61,7 @@ export class HudController {
 
   // Touch screens get a panel with Resume and Restart while paused.
   showPause() {
+    this.el.toddler.hidden = true;
     this.el.menu.classList.remove('win');
     this.el.menu.classList.add('over', 'paused');
     this.el.heading.textContent = 'Paused';
@@ -70,6 +74,7 @@ export class HudController {
   }
 
   showHome() {
+    this.el.toddler.hidden = true;
     this.refreshRecords();
     this.el.menu.classList.remove('win', 'over', 'paused');
     this.el.heading.textContent = 'Coast Run';
@@ -80,7 +85,8 @@ export class HudController {
     this.el.again.hidden = true;
   }
 
-  showGameOver({ won, km, bestKm, elapsed, fastestTime }) {
+  showGameOver({ won, km, bestKm, elapsed, fastestTime, offerToddler }) {
+    this.el.toddler.hidden = !offerToddler;
     this.refreshRecords();
     if (won) {
       this.el.menu.classList.add('win');

@@ -147,12 +147,12 @@ export class Renderer {
 
       // Time marker: a painted pad in the middle lane with a sign above it.
       const markerAt = segIdx * CONFIG.SEG - game.nextMarker;
-      if (game.nextMarker < FINISH_DIST && markerAt >= 0 && markerAt < CONFIG.SEG * 6) {
+      if (!game.toddler && game.nextMarker < FINISH_DIST && markerAt >= 0 && markerAt < CONFIG.SEG * 6) {
         strip('#35d0a0', -CONFIG.MARKER_HALF_WIDTH, CONFIG.MARKER_HALF_WIDTH);
         if (markerAt < CONFIG.SEG) marker = { x: a.x, y: a.y, r: a.w * 0.38 };
       }
 
-      if (segIdx * CONFIG.SEG >= FINISH_DIST && segIdx * CONFIG.SEG < FINISH_DIST + CONFIG.SEG * 6) {
+      if (segIdx * CONFIG.SEG >= game.finish && segIdx * CONFIG.SEG < game.finish + CONFIG.SEG * 6) {
         for (let k = 0; k < 8; k++) {
           strip((k + ((segIdx / 3) | 0)) % 2 ? '#17172b' : '#fff', -1 + k / 4, -0.75 + k / 4);
         }
@@ -205,7 +205,7 @@ export class Renderer {
 
     ctx.restore();
 
-    if (state !== 'menu') this.drawMiniMap(player, nextCheckpoint);
+    if (state !== 'menu' && !game.toddler) this.drawMiniMap(player, nextCheckpoint);
 
     if (game.penaltyAnim > 0 && state === 'race') this.drawPenalty(game.penaltyAnim);
     if (game.markerAnim > 0 && state === 'race') this.drawMarkerBonus(game.markerAnim);
@@ -214,7 +214,7 @@ export class Renderer {
       ctx.fillStyle = '#ffd23f';
       ctx.textAlign = 'center';
       ctx.font = "34px 'Racing Sans One', Impact, sans-serif";
-      ctx.fillText(`Checkpoint! +${CONFIG.CHECKPOINT_BONUS} s`, W / 2, H * 0.3);
+      ctx.fillText(game.toddler ? 'Checkpoint!' : `Checkpoint! +${CONFIG.CHECKPOINT_BONUS} s`, W / 2, H * 0.3);
     }
 
     if (state === 'pause' && !TOUCH_SCREEN) {
