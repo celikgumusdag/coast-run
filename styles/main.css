@@ -298,48 +298,88 @@ canvas, #pad { touch-action: none; }
 #pad { position: absolute; bottom: 16px; left: 12px; right: 12px; display: flex; gap: 10px; }
 #pad button { opacity: .85; padding: 18px 0; flex: 1; }
 
-/* Phone welcome screen ("garage"): the car takes the middle, Start sits at the
-   bottom. Time up, pause and win keep the card layout. */
-@media (hover: none) and (pointer: coarse) and (orientation: portrait) {
-  #game:has(#menu:not(.over, .win, [hidden])) #hud { visibility: hidden; }
+/* Welcome screen ("garage"): the car takes the middle and Start sits by the
+   thumb. Time up, pause and win keep the card layout. */
+#game:has(#menu:not(.over, .win, [hidden])) #hud { visibility: hidden; }
 
+#menu:not(.over, .win) {
+  background: radial-gradient(ellipse at 50% 46%, #5b4a9a 0%, #232558 40%, #0f1026 100%);
+}
+
+#menu:not(.over, .win) {
+  .title-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 440px;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .eyebrow, #msg, .stats-strip span:last-child, .mobile-note { display: none; }
+  & h1 { font-size: clamp(44px, min(14vw, 10vh), 88px); margin-top: 6px; }
+
+  .stats-strip { margin: 14px 0 0; gap: 8px; font-size: 12px; }
+  .stats-strip span { background: #fff6e914; border-radius: 999px; padding: 5px 12px; }
+
+  #garage, #levels, .cta-row { width: 100%; }
+  #garage { margin: 0; }
+  .legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .car-row {
+    gap: 0;
+    padding: 20px 0;
+    background: radial-gradient(ellipse 45% 18% at 50% 88%, #ffd23f55, transparent 100%);
+  }
+  .car-stage { flex-basis: 270px; }
+
+  #levels { margin: 0 0 14px; }
+  .level-row span { min-width: 100px; padding: 12px; }
+
+  .cta-row { margin: 0; }
+  #go { width: 100%; font-size: 28px; padding: 14px; }
+
+  .kb-wrap { margin-top: 22px; }
+}
+
+/* Upright: fill the height, Start at the bottom */
+@media (hover: none) and (pointer: coarse) and (orientation: portrait) {
   #menu:not(.over, .win) {
     justify-content: flex-start;
-    background: radial-gradient(ellipse at 50% 46%, #5b4a9a 0%, #232558 40%, #0f1026 100%);
-  }
 
+    .title-card { flex: 1 0 auto; }
+    #garage { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  }
+}
+
+/* Wide: car on the left, everything else on the right */
+@media (orientation: landscape) and (min-width: 600px) {
   #menu:not(.over, .win) {
     .title-card {
-      flex: 1 0 auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 0;
-      background: none;
-      border: 0;
-      box-shadow: none;
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      column-gap: clamp(20px, 5vw, 64px);
+      align-content: center;
+      justify-items: center;
+      max-width: 880px;
     }
 
-    .eyebrow, #msg, .stats-strip span:last-child, .mobile-note { display: none; }
-    & h1 { font-size: 56px; margin-top: 6px; }
-
-    .stats-strip { margin: 14px 0 0; gap: 8px; font-size: 12px; }
-    .stats-strip span { background: #fff6e914; border-radius: 999px; padding: 5px 12px; }
-
-    #garage, #levels, .cta-row { width: 100%; }
-    #garage { flex: 1; display: flex; flex-direction: column; justify-content: center; margin: 0; }
-    .legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .car-row {
-      gap: 0;
-      padding: 20px 0;
-      background: radial-gradient(ellipse 45% 18% at 50% 88%, #ffd23f55, transparent 100%);
-    }
-    .car-stage { flex-basis: 270px; }
-
-    #levels { margin: 0 0 14px; }
-    .level-row span { min-width: 100px; padding: 12px; }
-
-    .cta-row { margin: 0; }
-    #go { width: 100%; font-size: 28px; padding: 14px; }
+    #garage { grid-column: 1; grid-row: 1 / span 4; align-self: center; }
+    .title-card > :is(h1, .stats-strip, #levels, .cta-row) { grid-column: 2; }
+    & h1 { font-size: clamp(40px, min(7vw, 13vh), 96px); margin: 0; white-space: nowrap; }
+    .stats-strip { margin: 12px 0 0; }
+    #levels { margin: clamp(12px, 4vh, 24px) 0 14px; }
+    .car-stage { flex-basis: 380px; }
+    .level-row span { min-width: 0; }
+    .level-row label { flex: 1; }
   }
+}
+
+/* Short desktop windows: a smaller key guide */
+@media (orientation: landscape) and (max-height: 760px) {
+  .kb-wrap { margin-top: 14px; padding: 10px 14px; }
+  .kb { grid-template-columns: repeat(3, 52px) 14px repeat(2, 52px); grid-auto-rows: 42px; }
+  .kb-legend { display: none; }
 }
