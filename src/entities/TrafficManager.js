@@ -22,6 +22,15 @@ export class TrafficManager {
     );
   }
 
+  // Changes difficulty mid-race; extra cars join out of sight.
+  setLevel(level, player) {
+    this.level = level;
+    while (this.cars.length < level.cars) {
+      const z = player.pos + CONFIG.DRAW * CONFIG.SEG * (1 + Math.random() * 1.5);
+      this.cars.push(this.createCar(z, this.cars.length));
+    }
+  }
+
   createCar(z, index) {
     const x = LANES[(Math.random() * LANES.length) | 0];
     const roll = Math.random();

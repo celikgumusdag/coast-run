@@ -154,7 +154,15 @@ export class Game {
     this.hud.showRace(this.input.touch);
   }
 
-  get finish() { return this.toddler ? Infinity : FINISH_DIST; }
+  get finish() {
+    return this.toddler ? CONFIG.TODDLER_FINISH_KM * 1000 * CONFIG.METERS_PER_UNIT : FINISH_DIST;
+  }
+
+  _stageTraffic() {
+    const [, name] = CONFIG.TODDLER_STAGES.findLast(([km]) => this.player.distanceKm >= km);
+    const level = CONFIG.LEVELS[name];
+    if (this.traffic.level !== level) this.traffic.setLevel(level, this.player);
+  }
 
   reset() {
     this.toddler = false;
@@ -169,6 +177,7 @@ export class Game {
     this.markerAnim = 0;
     this.nextMarker = MARKER_OFFSET;
     this.player.reset();
+    this.traffic.level = CONFIG.LEVELS[this.storage.getLevel()];
     this.traffic.reset();
     this.renderer.resetCelebration();
   }
@@ -191,16 +200,19 @@ export class Game {
 
   over(won) {
     this.state = 'menu';
-    const km = won ? FINISH_DIST / CONFIG.METERS_PER_UNIT / 1000 : this.player.distanceKm;
+    const km = won ? this.finish / CONFIG.METERS_PER_UNIT / 1000 : this.player.distanceKm;
+    // Toddler runs never count as records.
     const bestKm = Math.max(this.storage.getBestKm(), km);
-    if (km > this.storage.getBestKm()) this.storage.setBestKm(km);
+    if (!this.toddler && km > this.storage.getBestKm()) this.storage.setBestKm(km);
 
     let fastestTime = this.storage.getFastestTime();
     if (won) {
       this.party = true;
       this.sound.applause();
-      fastestTime = fastestTime > 0 ? Math.min(this.elapsed, fastestTime) : this.elapsed;
-      this.storage.setFastestTime(fastestTime);
+      if (!this.toddler) {
+        fastestTime = fastestTime > 0 ? Math.min(this.elapsed, fastestTime) : this.elapsed;
+        this.storage.setFastestTime(fastestTime);
+      }
     } else {
       this.sound.disappointed();
     }
@@ -211,6 +223,7 @@ export class Game {
       bestKm,
       elapsed: this.elapsed,
       fastestTime,
+      toddler: this.toddler,
       offerToddler: !won && this.traffic.level === CONFIG.LEVELS.easy,
     });
   }
@@ -226,6 +239,7 @@ export class Game {
       }
     }
     this.elapsed += dt;
+    if (this.toddler) this._stageTraffic();
 
     const cursor = this.player.pos + PLAYER_Z;
     if (cursor >= this.finish) {

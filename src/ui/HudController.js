@@ -85,13 +85,15 @@ export class HudController {
     this.el.again.hidden = true;
   }
 
-  showGameOver({ won, km, bestKm, elapsed, fastestTime, offerToddler }) {
+  showGameOver({ won, km, bestKm, elapsed, fastestTime, offerToddler, toddler }) {
     this.el.toddler.hidden = !offerToddler;
     this.refreshRecords();
     if (won) {
       this.el.menu.classList.add('win');
       this.el.heading.textContent = 'You win!';
-      this.el.msg.textContent = `You crossed the finish line in ${elapsed.toFixed(1)} s. Your fastest is ${fastestTime.toFixed(1)} s.`;
+      this.el.msg.textContent = toddler
+        ? `You drove all ${km.toFixed(0)} km in Toddler Mode!`
+        : `You crossed the finish line in ${elapsed.toFixed(1)} s. Your fastest is ${fastestTime.toFixed(1)} s.`;
     } else {
       this.el.menu.classList.remove('win');
       this.el.heading.textContent = 'Time is Up';
