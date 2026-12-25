@@ -1,4 +1,4 @@
-import { CARS } from '../rendering/Cars.js';
+import { findCar } from '../rendering/cars';
 import { CHECKPOINT_DIST, CONFIG, FINISH_DIST, MARKER_OFFSET, PLAYER_Z } from '../config/game';
 import { LEVELS, TODDLER_STAGES } from '../config/levels';
 import { PREFERS_CALM_MOTION, TOUCH_SCREEN } from '../config/device';
@@ -8,7 +8,7 @@ import { InputManager } from './InputManager.js';
 import { Track } from '../entities/Track';
 import { PlayerCar } from '../entities/PlayerCar';
 import { TrafficManager } from '../entities/traffic/TrafficManager';
-import { Renderer } from '../rendering/Renderer.js';
+import { Renderer } from '../rendering/Renderer';
 import { HudController } from '../ui/HudController.js';
 import { CarPicker } from '../ui/CarPicker.js';
 
@@ -16,7 +16,7 @@ export class Game {
   constructor(canvas, padElement) {
     this.storage = new StorageService();
     this.track = new Track();
-    this.player = new PlayerCar(CARS.find((car) => car.id === this.storage.getCar()) || CARS[0]);
+    this.player = new PlayerCar(findCar(this.storage.getCar()));
     this.traffic = new TrafficManager();
     this.traffic.playerPaint = this.player.car.traffic;
     this.renderer = new Renderer(canvas, PREFERS_CALM_MOTION);
@@ -53,7 +53,10 @@ export class Game {
   }
 
   get touch() { return this.input.touch; }
-  get braking() { return this.input.keys.down; }
+  get braking() { return Boolean(this.input.keys.down); }
+  get racing() { return this.state === 'race'; }
+  get paused() { return this.state === 'pause'; }
+  get inRace() { return this.state !== 'menu'; }
 
   _initLevelPicker() {
     const saved = this.storage.getLevel();

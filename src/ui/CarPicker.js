@@ -1,4 +1,5 @@
-import { CARS, drawPlayerCar } from '../rendering/Cars.js';
+import { CARS } from '../rendering/cars';
+import { drawPlayerCar } from '../rendering/cars/drawPlayerCar';
 
 const WIDTH = 220;
 const HEIGHT = 155;
@@ -73,10 +74,10 @@ export class CarPicker {
   }
 
   _show() {
-    const { id, name } = CARS[this.index];
+    const car = CARS[this.index];
     this.ctx.clearRect(0, 0, WIDTH, HEIGHT);
-    drawPlayerCar(this.ctx, WIDTH / 2, HEIGHT - 7, 140, id);
-    this.name.textContent = name;
+    drawPlayerCar(this.ctx, WIDTH / 2, HEIGHT - 7, 140, car);
+    this.name.textContent = car.name;
     [...this.dots.children].forEach((dot, i) => dot.classList.toggle('on', i === this.index));
   }
 }
