@@ -26,5 +26,7 @@ export default defineConfig({
   // Relative URLs, so the build works under any path (GitHub Pages serves /coast-run/).
   base: './',
   plugins: [deploymentVersion()],
+  // Keeps media queries and nesting readable for iPhones older than the Vite default.
+  build: { cssTarget: 'safari15' },
   test: { include: ['tests/unit/**/*.test.ts'], passWithNoTests: true },
 });
