@@ -28,6 +28,7 @@ export class Game {
     this.nextCheckpoint = CHECKPOINT_DIST;
     this.flash = 0;
     this.bonusAnim = 0;
+    this.penaltyAnim = 0;
     this.party = false;
     this.lastFrame = 0;
 
@@ -135,6 +136,7 @@ export class Game {
     this.nextCheckpoint = CHECKPOINT_DIST;
     this.flash = 0;
     this.bonusAnim = 0;
+    this.penaltyAnim = 0;
     this.player.reset();
     this.traffic.reset();
     this.renderer.resetCelebration();
@@ -178,7 +180,12 @@ export class Game {
 
   update(dt) {
     this.player.update(dt, this.input, this.track);
-    if (this.traffic.update(dt, this.player)) this.sound.crash();
+    this.penaltyAnim = Math.max(0, this.penaltyAnim - dt);
+    if (this.traffic.update(dt, this.player)) {
+      this.sound.crash();
+      this.time -= CONFIG.CRASH_PENALTY;
+      this.penaltyAnim = 1;
+    }
     this.elapsed += dt;
 
     const cursor = this.player.pos + PLAYER_Z;

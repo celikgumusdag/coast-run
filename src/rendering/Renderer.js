@@ -195,6 +195,8 @@ export class Renderer {
 
     if (state !== 'menu') this.drawMiniMap(player, nextCheckpoint);
 
+    if (game.penaltyAnim > 0 && state === 'race') this.drawPenalty(game.penaltyAnim);
+
     if (flash > 0) {
       ctx.fillStyle = '#ffd23f';
       ctx.textAlign = 'center';
@@ -208,6 +210,27 @@ export class Renderer {
       ctx.font = '28px system-ui, sans-serif';
       ctx.fillText('Paused. Press P or tap to resume.', W / 2, H * 0.4, W - 24);
     }
+  }
+
+  // Red flash and a rising "-1 s" after a crash; `life` runs from 1 to 0.
+  drawPenalty(life) {
+    const { ctx, width: W, height: H } = this;
+    ctx.save();
+    if (!this.calmMotion) {
+      ctx.globalAlpha = Math.max(0, life - 0.6) * 0.9;
+      box(ctx, '#ff2a2a', 0, 0, W, H);
+    }
+    ctx.globalAlpha = Math.min(1, life * 2);
+    const y = H * 0.45 - (this.calmMotion ? 0 : (1 - life) * 60);
+    ctx.textAlign = 'center';
+    ctx.font = "64px 'Racing Sans One', Impact, sans-serif";
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#fff6e9';
+    ctx.fillStyle = '#e3132c';
+    const text = `-${CONFIG.CRASH_PENALTY} s`;
+    ctx.strokeText(text, W / 2, y);
+    ctx.fillText(text, W / 2, y);
+    ctx.restore();
   }
 
   drawMiniMap(player, nextCheckpoint) {
