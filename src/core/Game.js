@@ -15,6 +15,7 @@ export class Game {
     this.track = new Track();
     this.player = new PlayerCar(this.storage.getPaint());
     this.traffic = new TrafficManager();
+    this.traffic.playerPaint = this.player.paint;
     this.renderer = new Renderer(canvas, matchMedia('(prefers-reduced-motion: reduce)').matches);
     this.hud = new HudController(this.storage);
     this.sound = new SoundController();
@@ -35,6 +36,8 @@ export class Game {
     new CarPicker(document.getElementById('garage'), this.player.paint, (paint) => {
       this.player.paint = paint;
       this.storage.setPaint(paint);
+      this.traffic.playerPaint = paint;
+      this.traffic.reset();
     });
     this._bindButtons();
     this._initLevelPicker();

@@ -1,14 +1,5 @@
+import { PAINTS } from '../core/Config.js';
 import { drawCar } from '../rendering/Sprites.js';
-
-const PAINTS = [
-  ['#ffd23f', 'Yellow'],
-  ['#e3132c', 'Red'],
-  ['#ff7a1a', 'Orange'],
-  ['#2f6bff', 'Blue'],
-  ['#8ee03a', 'Lime green'],
-  ['#ff4fa3', 'Pink'],
-  ['#1b1b22', 'Black'],
-];
 
 const WIDTH = 220;
 const HEIGHT = 120;

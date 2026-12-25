@@ -1,4 +1,4 @@
-import { CONFIG, PLAYER_Z } from '../core/Config.js';
+import { CONFIG, PAINTS, PLAYER_Z } from '../core/Config.js';
 
 const LANES = [-0.65, 0, 0.65];
 const WEAVE_SPEED = 0.7; // road half-widths per second
@@ -10,6 +10,7 @@ export class TrafficManager {
   constructor() {
     this.cars = [];
     this.level = CONFIG.LEVELS.easy;
+    this.playerPaint = '';
     this.reset();
   }
 
@@ -25,6 +26,7 @@ export class TrafficManager {
     const x = LANES[(Math.random() * LANES.length) | 0];
     const roll = Math.random();
     const { weave, cut } = this.level;
+    const colors = PAINTS.map(([hex]) => hex).filter((hex) => hex !== this.playerPaint);
     return {
       z,
       x,
@@ -35,7 +37,7 @@ export class TrafficManager {
       // How close the player gets before a cutter swerves.
       cutAt: 3500 + Math.random() * 3000,
       v: CONFIG.MAX_SPEED * (0.25 + Math.random() * 0.3),
-      c: CONFIG.TRAFFIC_COLORS[index % CONFIG.TRAFFIC_COLORS.length],
+      c: colors[index % colors.length],
     };
   }
 

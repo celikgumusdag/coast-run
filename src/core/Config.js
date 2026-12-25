@@ -1,3 +1,14 @@
+// Car colors the player can pick. Traffic uses all of them except that one.
+export const PAINTS = [
+  ['#ffd23f', 'Yellow'],
+  ['#e3132c', 'Red'],
+  ['#ff7a1a', 'Orange'],
+  ['#2f6bff', 'Blue'],
+  ['#8ee03a', 'Lime green'],
+  ['#ff4fa3', 'Pink'],
+  ['#1b1b22', 'Black'],
+];
+
 export const CONFIG = Object.freeze({
   SEG: 200,
   ROAD: 1200,
@@ -24,7 +35,6 @@ export const CONFIG = Object.freeze({
     PAINT: 'coast-color',
     LEVEL: 'coast-level',
   }),
-  TRAFFIC_COLORS: Object.freeze(['#9aa5b1', '#4ecdc4', '#b983ff', '#f4f4f8']),
 });
 
 export const CHECKPOINT_DIST = CONFIG.CHECKPOINT_METERS * CONFIG.METERS_PER_UNIT;
