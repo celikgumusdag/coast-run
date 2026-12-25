@@ -1,6 +1,5 @@
 import { CONFIG } from '../core/Config.js';
-
-const GEARS = 4;
+import { VOICES } from './EngineVoices.js';
 
 /** Engine, brake and crash sounds, synthesized with the Web Audio API (no audio files). */
 export class SoundController {
@@ -29,20 +28,29 @@ export class SoundController {
     }
   }
 
-  update({ speed, gas, braking }) {
+  update({ speed, gas, braking, car }) {
     if (!this.ctx || this.muted) return;
     const ratio = speed / CONFIG.MAX_SPEED;
 
+    const voice = VOICES[car] || VOICES.muscle;
+    if (voice !== this.voice) this._tune(voice);
+
     // Pitch climbs through each gear, then drops on the shift.
-    const scaled = Math.min(ratio * GEARS, GEARS - 0.001);
+    const scaled = Math.min(ratio * voice.gears, voice.gears - 0.001);
     const gear = Math.floor(scaled);
     const rpm = scaled - gear;
-    const pitch = 55 + gear * 14 + rpm * (gear === 0 ? 75 : 55);
+    const pitch = voice.base * (1 + gear * 0.18) + rpm * voice.rev;
 
-    this._set(this.engineLow.frequency, pitch / 2);
-    this._set(this.engineHigh.frequency, pitch);
-    this._set(this.engineFilter.frequency, 350 + ratio * 1200 + (gas ? 600 : 0));
-    this._set(this.engineGain.gain, (gas ? 0.11 : 0.06) + ratio * 0.04);
+    this._set(this.engineLow.frequency, pitch);
+    this._set(this.engineHigh.frequency, pitch * voice.ratio);
+    this._set(this.engineFilter.frequency, voice.cut[0] + ratio * voice.cut[1] + (gas ? 400 : 0));
+    this._set(this.engineGain.gain, ((gas ? 0.11 : 0.06) + ratio * 0.04) * voice.volume);
+    if (voice.chug) this._set(this.chug.frequency, voice.chug[0] + ratio * voice.chug[1]);
+    if (voice.whistle) {
+      this._set(this.whistle.frequency, voice.whistle[0] + ratio * voice.whistle[1]);
+      this._set(this.whistleGain.gain, voice.whistle[2] * ratio);
+    }
+    this._set(this.sirenGain.gain, voice.siren ? 0.05 : 0);
 
     const screech = braking && ratio > 0.08 ? 0.05 + ratio * 0.2 : 0;
     this._set(this.brakeGain.gain, screech);
@@ -260,9 +268,21 @@ export class SoundController {
 
   silence() {
     if (!this.ctx) return;
-    for (const gain of [this.engineGain.gain, this.brakeGain.gain]) {
+    for (const gain of [this.engineGain.gain, this.brakeGain.gain, this.sirenGain.gain]) {
       this._set(gain, 0);
     }
+  }
+
+  // Reshapes the engine when the player has switched cars.
+  _tune(voice) {
+    this.voice = voice;
+    [this.engineLow.type, this.engineHigh.type] = voice.wave;
+    const depth = voice.chug ? voice.chug[2] : 0;
+    this.pulse.gain.value = 1 - depth / 2;
+    this.chugDepth.gain.value = depth / 2;
+    this.raspGain.gain.value = voice.noise || 0;
+    this.whistleGain.gain.cancelScheduledValues(this.ctx.currentTime);
+    this.whistleGain.gain.value = 0;
   }
 
   _set(param, value) {
@@ -274,16 +294,43 @@ export class SoundController {
 
     this.engineGain = ctx.createGain();
     this.engineGain.gain.value = 0;
+    this.engineGain.connect(ctx.destination);
+    // The chug oscillator pulses this stage, for lumpy or putt-putt engines.
+    this.pulse = ctx.createGain();
+    this.pulse.connect(this.engineGain);
     this.engineFilter = ctx.createBiquadFilter();
     this.engineFilter.type = 'lowpass';
-    this.engineFilter.connect(this.engineGain).connect(ctx.destination);
+    this.engineFilter.connect(this.pulse);
 
     this.engineLow = ctx.createOscillator();
-    this.engineLow.type = 'square';
     this.engineHigh = ctx.createOscillator();
-    this.engineHigh.type = 'sawtooth';
-    for (const osc of [this.engineLow, this.engineHigh]) {
-      osc.connect(this.engineFilter);
+    this.engineLow.connect(this.engineFilter);
+    this.engineHigh.connect(this.engineFilter);
+
+    this.chug = ctx.createOscillator();
+    this.chug.type = 'square';
+    this.chugDepth = ctx.createGain();
+    this.chug.connect(this.chugDepth).connect(this.pulse.gain);
+
+    this.whistle = ctx.createOscillator();
+    this.whistleGain = ctx.createGain();
+    this.whistleGain.gain.value = 0;
+    this.whistle.connect(this.whistleGain).connect(this.engineGain);
+
+    // Police wail: a slow sweep up and down.
+    const siren = ctx.createOscillator();
+    siren.type = 'triangle';
+    siren.frequency.value = 960;
+    const sweep = ctx.createOscillator();
+    sweep.frequency.value = 0.45;
+    const range = ctx.createGain();
+    range.gain.value = 330;
+    sweep.connect(range).connect(siren.frequency);
+    this.sirenGain = ctx.createGain();
+    this.sirenGain.gain.value = 0;
+    siren.connect(this.sirenGain).connect(ctx.destination);
+
+    for (const osc of [this.engineLow, this.engineHigh, this.chug, this.whistle, siren, sweep]) {
       osc.start();
     }
 
@@ -295,6 +342,10 @@ export class SoundController {
     this.noise = noise;
     source.buffer = noise;
     source.loop = true;
+
+    this.raspGain = ctx.createGain();
+    this.raspGain.gain.value = 0;
+    source.connect(this.raspGain).connect(this.engineFilter);
 
     this.brakeFilter = ctx.createBiquadFilter();
     this.brakeFilter.type = 'bandpass';

@@ -256,6 +256,7 @@ export class Game {
     }
     const { keys } = this.input;
     this.sound.update({
+      car: this.player.car.id,
       speed: this.player.speed,
       gas: Boolean(keys.up) || (this.touch && !keys.down),
       braking: Boolean(keys.down),
