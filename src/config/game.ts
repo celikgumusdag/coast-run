@@ -1,0 +1,33 @@
+/** Tuning values. Distances are world units unless the name says otherwise. */
+export const CONFIG = Object.freeze({
+  /** Length of one road segment. */
+  SEG: 200,
+  /** Half the road's width. */
+  ROAD: 1200,
+  /** Camera height. */
+  CAM: 1000,
+  /** Camera depth (field of view). */
+  DEPTH: 0.84,
+  /** Segments drawn ahead of the camera. */
+  DRAW: 140,
+  MAX_SPEED: 12000,
+  METERS_PER_UNIT: 154,
+  CHECKPOINT_METERS: 1500,
+  CHECKPOINT_COUNT: 4,
+  INITIAL_TIME: 30,
+  /** Extra time for driving over the marker halfway to each checkpoint... */
+  MARKER_BONUS: 10,
+  /** ...and how far from the road's middle still counts. */
+  MARKER_HALF_WIDTH: 0.33,
+  CHECKPOINT_BONUS: 30,
+  CRASH_PENALTY: 1,
+  /** Seconds without a tap or key before Toddler Mode starts by itself. */
+  TODDLER_AUTO_START: 5,
+  TODDLER_FINISH_KM: 10,
+});
+
+export const CHECKPOINT_DIST = CONFIG.CHECKPOINT_METERS * CONFIG.METERS_PER_UNIT;
+export const FINISH_DIST = CHECKPOINT_DIST * CONFIG.CHECKPOINT_COUNT;
+export const MARKER_OFFSET = CHECKPOINT_DIST / 2;
+/** Distance between the camera and the player's car. */
+export const PLAYER_Z = CONFIG.CAM * CONFIG.DEPTH;

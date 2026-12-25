@@ -1,12 +1,26 @@
-import { CONFIG, PLAYER_Z } from '../core/Config.js';
+import { CONFIG, PLAYER_Z } from '../config/game';
+import type { InputState } from '../input/InputState';
+import type { Track } from './Track';
 
-export class PlayerCar {
-  constructor(car) {
-    this.car = car;
-    this.reset();
-  }
+export interface CarSpec {
+  readonly id: string;
+  readonly name: string;
+  /** Color other drivers avoid; also the mini-map dot. */
+  readonly traffic: string;
+}
 
-  reset() {
+/** The player's physics. All cars drive the same; `car` is looks and sound. */
+export class PlayerCar<C extends CarSpec = CarSpec> {
+  pos = 0;
+  /** Sideways position in road half-widths; 0 is the middle. */
+  x = 0;
+  speed = 0;
+  steerTilt = 0;
+  shake = 0;
+
+  constructor(public car: C) {}
+
+  reset(): void {
     this.pos = 0;
     this.x = 0;
     this.speed = 0;
@@ -14,16 +28,12 @@ export class PlayerCar {
     this.shake = 0;
   }
 
-  update(dt, input, track) {
+  update(dt: number, input: InputState, track: Track): void {
     const gas = Boolean(input.keys.up) || (input.touch && !input.keys.down);
     const steer = (input.keys.right ? 1 : 0) - (input.keys.left ? 1 : 0);
     const ratio = this.speed / CONFIG.MAX_SPEED;
 
-    const accel = input.keys.down
-      ? -11000
-      : gas
-        ? 4200 * (1.15 - ratio)
-        : -2500;
+    const accel = input.keys.down ? -11000 : gas ? 4200 * (1.15 - ratio) : -2500;
 
     this.speed += (accel - (steer ? 500 : 0)) * dt;
 
@@ -34,6 +44,7 @@ export class PlayerCar {
     const segIndex = ((this.pos + PLAYER_Z) / CONFIG.SEG) | 0;
     this.x -= track.curveAt(segIndex) * ratio * ratio * 0.38 * dt;
 
+    // Off the asphalt: slow down and rattle.
     if (Math.abs(this.x) > 1.05 && this.speed > CONFIG.MAX_SPEED * 0.3) {
       this.speed -= 9000 * dt;
       this.shake = Math.max(this.shake, 3);
@@ -45,11 +56,11 @@ export class PlayerCar {
     this.shake *= 0.88;
   }
 
-  get distanceKm() {
+  get distanceKm(): number {
     return this.pos / CONFIG.METERS_PER_UNIT / 1000;
   }
 
-  get speedKmh() {
+  get speedKmh(): number {
     return Math.round((this.speed / CONFIG.MAX_SPEED) * 280);
   }
 }

@@ -1,4 +1,5 @@
-import { CONFIG, TOUCH_SCREEN } from '../core/Config.js';
+import { CONFIG } from '../config/game';
+import { TOUCH_SCREEN } from '../config/device';
 
 export class HudController {
   constructor(storage) {

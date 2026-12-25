@@ -1,4 +1,5 @@
-import { CONFIG, CHECKPOINT_DIST, FINISH_DIST, MARKER_OFFSET, PLAYER_Z, TOUCH_SCREEN } from '../core/Config.js';
+import { CHECKPOINT_DIST, CONFIG, FINISH_DIST, PLAYER_Z } from '../config/game';
+import { TOUCH_SCREEN } from '../config/device';
 import { drawPlayerCar } from './Cars.js';
 import { box, createPalmSprite, drawCar, poly } from './Sprites.js';
 
@@ -182,10 +183,10 @@ export class Renderer {
           );
           if (!this.calmMotion) ctx.rotate(c.crash.direction * progress * Math.PI * 3);
           ctx.scale(scale, scale);
-          drawCar(ctx, 0, 0, carWidth, c.c);
+          drawCar(ctx, 0, 0, carWidth, c.color);
           ctx.restore();
         } else {
-          drawCar(ctx, carX, carY, carWidth, c.c);
+          drawCar(ctx, carX, carY, carWidth, c.color);
         }
       }
     }

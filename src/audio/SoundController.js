@@ -1,4 +1,4 @@
-import { CONFIG } from '../core/Config.js';
+import { CONFIG } from '../config/game';
 import { VOICES } from './EngineVoices.js';
 
 /** Engine, brake and crash sounds, synthesized with the Web Audio API (no audio files). */

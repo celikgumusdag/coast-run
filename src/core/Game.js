@@ -1,11 +1,13 @@
 import { CARS } from '../rendering/Cars.js';
-import { CONFIG, CHECKPOINT_DIST, FINISH_DIST, MARKER_OFFSET, PLAYER_Z, TOUCH_SCREEN } from './Config.js';
+import { CHECKPOINT_DIST, CONFIG, FINISH_DIST, MARKER_OFFSET, PLAYER_Z } from '../config/game';
+import { LEVELS, TODDLER_STAGES } from '../config/levels';
+import { PREFERS_CALM_MOTION, TOUCH_SCREEN } from '../config/device';
 import { SoundController } from '../audio/SoundController.js';
-import { StorageService } from './Storage.js';
+import { StorageService } from '../services/Storage';
 import { InputManager } from './InputManager.js';
-import { Track } from '../entities/Track.js';
-import { PlayerCar } from '../entities/PlayerCar.js';
-import { TrafficManager } from '../entities/TrafficManager.js';
+import { Track } from '../entities/Track';
+import { PlayerCar } from '../entities/PlayerCar';
+import { TrafficManager } from '../entities/traffic/TrafficManager';
 import { Renderer } from '../rendering/Renderer.js';
 import { HudController } from '../ui/HudController.js';
 import { CarPicker } from '../ui/CarPicker.js';
@@ -17,7 +19,7 @@ export class Game {
     this.player = new PlayerCar(CARS.find((car) => car.id === this.storage.getCar()) || CARS[0]);
     this.traffic = new TrafficManager();
     this.traffic.playerPaint = this.player.car.traffic;
-    this.renderer = new Renderer(canvas, matchMedia('(prefers-reduced-motion: reduce)').matches);
+    this.renderer = new Renderer(canvas, PREFERS_CALM_MOTION);
     this.hud = new HudController(this.storage);
     this.sound = new SoundController();
 
@@ -55,13 +57,13 @@ export class Game {
 
   _initLevelPicker() {
     const saved = this.storage.getLevel();
-    this.traffic.level = CONFIG.LEVELS[saved];
+    this.traffic.level = LEVELS[saved];
     this.traffic.reset();
     for (const radio of document.querySelectorAll('[name=level]')) {
       radio.checked = radio.value === saved;
       radio.addEventListener('change', () => {
         this.storage.setLevel(radio.value);
-        this.traffic.level = CONFIG.LEVELS[radio.value];
+        this.traffic.level = LEVELS[radio.value];
         this.traffic.reset();
       });
     }
@@ -178,8 +180,8 @@ export class Game {
   }
 
   _stageTraffic() {
-    const [, name] = CONFIG.TODDLER_STAGES.findLast(([km]) => this.player.distanceKm >= km);
-    const level = CONFIG.LEVELS[name];
+    const [, name] = TODDLER_STAGES.findLast(([km]) => this.player.distanceKm >= km);
+    const level = LEVELS[name];
     if (this.traffic.level !== level) this.traffic.setLevel(level, this.player);
   }
 
@@ -197,7 +199,7 @@ export class Game {
     this.markerAnim = 0;
     this.nextMarker = MARKER_OFFSET;
     this.player.reset();
-    this.traffic.level = CONFIG.LEVELS[this.storage.getLevel()];
+    this.traffic.level = LEVELS[this.storage.getLevel()];
     this.traffic.reset();
     this.renderer.resetCelebration();
   }
@@ -238,7 +240,7 @@ export class Game {
       this.sound.disappointed();
     }
 
-    const offerToddler = !won && this.traffic.level === CONFIG.LEVELS.easy;
+    const offerToddler = !won && this.traffic.level === LEVELS.easy;
     this.hud.showGameOver({
       won,
       km,
