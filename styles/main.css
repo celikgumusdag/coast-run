@@ -272,7 +272,7 @@ html { touch-action: pan-x pan-y; }
 
 /* Keyboard help is useless on touch screens */
 @media (hover: none) and (pointer: coarse) {
-  .kb-wrap { display: none; }
+  .kb-wrap, .key-hint { display: none; }
 }
 
 canvas, #pad { touch-action: none; }
