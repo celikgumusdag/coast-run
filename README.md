@@ -10,7 +10,7 @@
 
 ## Overview
 
-**Coast Run** is a lightweight, object-oriented arcade racer inspired by classic 16-bit highway games. You select a paint job, accelerate down a winding coastal road at dusk, weave through multi-lane traffic, and hit checkpoints every **1.5 km** to earn **+25s** before reaching the **6.00 km** finish line.
+**Coast Run** is a lightweight, object-oriented arcade racer inspired by classic 16-bit highway games. You swipe the car to pick a paint job, accelerate down a winding coastal road at dusk, weave through multi-lane traffic, and hit checkpoints every **1.5 km** to earn **+25s** before reaching the **6.00 km** finish line.
 
 Designed as a clean reference project for vanilla web engineering, it pairs native ES modules (`<script type="module">`) and HTML5 2D Canvas rendering with responsive HUD states, `localStorage` persistence, and an interactive keyboard-control guide.
 
@@ -57,6 +57,7 @@ coast-run/
 │   │   ├── Renderer.js           # Sky, projection, road strips, palm culling, minimap
 │   │   └── Sprites.js            # Procedural car & offscreen palm sprite generators
 │   ├── ui/
+│   │   ├── CarPicker.js          # Swipeable car color preview
 │   │   └── HudController.js      # DOM HUD updates, timer warnings, menu states
 │   └── main.js                   # Application bootstrap
 ├── index.html

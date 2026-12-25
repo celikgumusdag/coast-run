@@ -42,17 +42,15 @@
           <span>Fastest Finish: <strong id="bestTime">--</strong></span>
           <span>Checkpoints: <strong>1.5 / 3.0 / 4.5 km</strong></span>
         </div>
-        <div class="garage-row">
-          <fieldset>
-            <legend>Choose Your Ride</legend>
-            <input type="radio" name="paint" value="#ffd23f" style="background:#ffd23f" aria-label="Yellow" checked>
-            <input type="radio" name="paint" value="#e3132c" style="background:#e3132c" aria-label="Red">
-            <input type="radio" name="paint" value="#ff7a1a" style="background:#ff7a1a" aria-label="Orange">
-            <input type="radio" name="paint" value="#2f6bff" style="background:#2f6bff" aria-label="Blue">
-            <input type="radio" name="paint" value="#8ee03a" style="background:#8ee03a" aria-label="Lime green">
-            <input type="radio" name="paint" value="#ff4fa3" style="background:#ff4fa3" aria-label="Pink">
-            <input type="radio" name="paint" value="#1b1b22" style="background:#1b1b22" aria-label="Black">
-          </fieldset>
+        <div id="garage" role="group" aria-label="Choose your ride">
+          <div class="legend">Choose Your Ride</div>
+          <div class="car-row">
+            <button type="button" class="car-arrow" data-step="-1" aria-label="Previous color">‹</button>
+            <div class="car-stage"><canvas width="220" height="120" aria-hidden="true"></canvas></div>
+            <button type="button" class="car-arrow" data-step="1" aria-label="Next color">›</button>
+          </div>
+          <div class="car-name" aria-live="polite"></div>
+          <div class="car-dots" aria-hidden="true"></div>
         </div>
         <div class="cta-row">
           <button id="go" type="button">Start Race</button>

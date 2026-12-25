@@ -7,6 +7,7 @@ import { PlayerCar } from '../entities/PlayerCar.js';
 import { TrafficManager } from '../entities/TrafficManager.js';
 import { Renderer } from '../rendering/Renderer.js';
 import { HudController } from '../ui/HudController.js';
+import { CarPicker } from '../ui/CarPicker.js';
 
 export class Game {
   constructor(canvas, padElement) {
@@ -30,7 +31,10 @@ export class Game {
     this.party = false;
     this.lastFrame = 0;
 
-    this._initPaintPicker();
+    new CarPicker(document.getElementById('garage'), this.player.paint, (paint) => {
+      this.player.paint = paint;
+      this.storage.setPaint(paint);
+    });
     this._bindButtons();
     this.reset();
     this.hud.refreshRecords();
@@ -38,16 +42,6 @@ export class Game {
 
   get touch() { return this.input.touch; }
   get braking() { return this.input.keys.down; }
-
-  _initPaintPicker() {
-    for (const radio of document.querySelectorAll('[name=paint]')) {
-      if (radio.value === this.player.paint) radio.checked = true;
-      radio.addEventListener('change', () => {
-        this.player.paint = radio.value;
-        this.storage.setPaint(radio.value);
-      });
-    }
-  }
 
   _bindButtons() {
     const goBtn = document.getElementById('go');
