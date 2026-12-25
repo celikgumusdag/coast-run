@@ -35,6 +35,7 @@ export class Game {
     this.nextMarker = MARKER_OFFSET;
     this.party = false;
     this.toddler = false;
+    this.countdown = 0;
     this.lastFrame = 0;
 
     new CarPicker(document.getElementById('garage'), this.player.car.id, (car) => {
@@ -99,6 +100,12 @@ export class Game {
       toddlerBtn.blur();
     });
 
+    // Any tap or key press means someone is choosing: stop the countdown.
+    addEventListener('pointerdown', () => this._setCountdown(0), true);
+    addEventListener('keydown', (e) => {
+      if (!e.repeat) this._setCountdown(0);
+    }, true);
+
     addEventListener('resize', () => this.renderer.resize());
   }
 
@@ -141,8 +148,20 @@ export class Game {
     if (TOUCH_SCREEN) this.hud.showRace(this.input.touch, this.toddler);
   }
 
+  _setCountdown(seconds) {
+    this.countdown = seconds;
+    this.hud.showCountdown(Math.ceil(seconds));
+  }
+
+  _tickCountdown(dt) {
+    if (this.countdown <= 0) return;
+    this._setCountdown(Math.max(0, this.countdown - dt));
+    if (this.countdown === 0) this.startToddler();
+  }
+
   // Carries on from where time ran out: no clock, no finish line.
   startToddler() {
+    this._setCountdown(0);
     this.toddler = true;
     this.time = this.maxTimeRef = CONFIG.INITIAL_TIME;
     this.flash = this.bonusAnim = this.penaltyAnim = this.markerAnim = 0;
@@ -165,6 +184,7 @@ export class Game {
   }
 
   reset() {
+    this._setCountdown(0);
     this.toddler = false;
     this.party = false;
     this.elapsed = 0;
@@ -218,6 +238,7 @@ export class Game {
       this.sound.disappointed();
     }
 
+    const offerToddler = !won && this.traffic.level === CONFIG.LEVELS.easy;
     this.hud.showGameOver({
       won,
       km,
@@ -225,8 +246,9 @@ export class Game {
       elapsed: this.elapsed,
       fastestTime,
       toddler: this.toddler,
-      offerToddler: !won && this.traffic.level === CONFIG.LEVELS.easy,
+      offerToddler,
     });
+    if (offerToddler) this._setCountdown(CONFIG.TODDLER_AUTO_START);
   }
 
   update(dt) {
@@ -282,6 +304,7 @@ export class Game {
     this.lastFrame = timestamp;
 
     if (this.state === 'race') this.update(dt);
+    else this._tickCountdown(dt);
     this._syncSound();
     this.renderer.draw(this);
     if (this.party) this.renderer.celebrate(dt);

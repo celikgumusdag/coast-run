@@ -28,6 +28,8 @@ export const CONFIG = Object.freeze({
   CRASH_PENALTY: 1,
   // Per difficulty: cars on the road, then the share of them that
   // wander between lanes (weave) or swerve into the player's path (cut).
+  // Seconds without a tap or key before Toddler Mode starts by itself.
+  TODDLER_AUTO_START: 5,
   // Toddler Mode: traffic toughens with the distance driven, up to the finish.
   TODDLER_STAGES: Object.freeze([[0, 'easy'], [3, 'medium'], [6, 'hard']]),
   TODDLER_FINISH_KM: 10,

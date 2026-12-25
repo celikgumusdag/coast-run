@@ -391,9 +391,10 @@ canvas, #pad { touch-action: none; }
 }
 
 /* Offered when time runs out on Easy: twice the size of the other buttons */
-#toddler { display: flex; align-items: center; justify-content: center; gap: 12px; width: min(100%, 340px); min-height: 96px; margin: 18px auto 6px; padding: 14px 18px; font-size: 32px; white-space: nowrap; background: linear-gradient(180deg, #a8e6ff, #4cc3ff); box-shadow: 0 6px 0 #1b6f9f, 0 12px 24px #00000055; }
-#toddler svg { width: 66px; height: 66px; flex: none; }
-#toddler[hidden] { display: none; }
+#toddler { display: flex; align-items: center; justify-content: center; gap: 2.5vw; width: min(100%, 340px); min-height: 96px; margin: 18px auto 6px; padding: 14px 10px; font-size: clamp(19px, 6.4vw, 29px); white-space: nowrap; background: linear-gradient(180deg, #a8e6ff, #4cc3ff); box-shadow: 0 6px 0 #1b6f9f, 0 12px 24px #00000055; }
+#toddler svg { width: clamp(38px, 15vw, 62px); height: auto; flex: none; }
+#toddler[hidden], #toddlerCount[hidden] { display: none; }
+#toddlerCount { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--night); color: var(--ink); font: 800 23px/38px system-ui, sans-serif; }
 
 /* Toddler Mode: no brake, and two big fish to steer with */
 #pad.toddler [data-k="down"], #pad.toddler .glass { display: none; }

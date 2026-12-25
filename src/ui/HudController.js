@@ -17,6 +17,7 @@ export class HudController {
       toMenu: document.getElementById('toMenu'),
       pad: document.getElementById('pad'),
       toddler: document.getElementById('toddler'),
+      count: document.getElementById('toddlerCount'),
       fastest: document.querySelectorAll('[data-fastest]'),
     };
     this.introText = this.el.msg.textContent;
@@ -46,6 +47,12 @@ export class HudController {
     this.el.timerBox.classList.toggle('warn', state === 'race' && sec <= 12 && sec > 5);
     this.el.timerBox.classList.toggle('crit', state === 'race' && sec <= 5 && time > 0);
     this.el.timerBox.classList.toggle('bonus', bonusAnim > 0);
+  }
+
+  // Seconds left before Toddler Mode starts; 0 hides the number.
+  showCountdown(seconds) {
+    this.el.count.hidden = seconds <= 0;
+    this.el.count.textContent = seconds;
   }
 
   showRace(touch, toddler = false) {
