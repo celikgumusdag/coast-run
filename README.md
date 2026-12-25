@@ -22,7 +22,7 @@ Designed as a clean reference project for vanilla web engineering, it pairs nati
 
 ## Core Gameplay & Mechanics
 
-- **Checkpoint Time Attack**: Start with **30.0s** on the clock. Drive over the green marker halfway to each checkpoint (and the finish) for `+10s`. Passing checkpoints at `1.5 km`, `3.0 km`, and `4.5 km` awards `+30s` and triggers a HUD bonus pulse.
+- **Checkpoint Time Attack**: Start with **30.0s** on the clock. Drive over the hourglass marker halfway to each checkpoint (and the finish) for `+10s`. Passing checkpoints at `1.5 km`, `3.0 km`, and `4.5 km` awards `+30s` and triggers a HUD bonus pulse.
 - **Road & Curve Physics**: Segment-based pseudo-3D projection with sinusoidal curves, off-road speed drag, camera shake, and a live vertical mini-map.
 - **Difficulty Levels**: Easy, Medium and Hard put 9, 14 or 18 cars on the road. On Medium some cars change lanes; on Hard some also swerve into your path.
 - **Crash Penalty**: Every collision takes 1s off the clock, shown as a red `-1 s` effect.
