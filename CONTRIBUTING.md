@@ -1,0 +1,33 @@
+# Contributing
+
+## Setup
+
+```bash
+npm install
+npx playwright install chromium
+npm run dev
+```
+
+## Before pushing
+
+```bash
+npm run lint && npm run typecheck && npm test && npm run test:e2e
+```
+
+`npm run format` fixes most lint findings.
+
+## Where changes go
+
+| To add... | Do this |
+| :--- | :--- |
+| a car | A module in `src/rendering/cars/`, list it in `cars/index.ts`, and give it a voice in `src/audio/voices.ts` (the compiler insists) |
+| a traffic driving style | Implement `DrivingBehavior` and pick it in `TrafficFactory` |
+| a game mode | Extend `GameMode` and override its hooks |
+| a reaction to something in the game | Subscribe to the event in `src/app/feedback.ts` |
+
+## Conventions
+
+- Game rules don't touch the DOM, so they can be unit tested.
+- Rendering reads the game through the `Scene` interface and never changes it.
+- Random numbers and storage are injected where tests need to control them.
+- Commits follow [Conventional Commits](https://www.conventionalcommits.org/).

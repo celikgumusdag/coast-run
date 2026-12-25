@@ -5,6 +5,12 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/celikgumusdag/coast-run/actions/workflows/pages.yml"><img src="https://github.com/celikgumusdag/coast-run/actions/workflows/pages.yml/badge.svg" alt="CI and deploy status"></a>
+  <img src="https://img.shields.io/badge/TypeScript-strict-3178c6" alt="TypeScript strict">
+  <img src="https://img.shields.io/badge/runtime_dependencies-0-35d0a0" alt="No runtime dependencies">
+</p>
+
+<p align="center">
   <a href="https://celikgumusdag.github.io/coast-run/"><strong>▶ Play it in your browser</strong></a>
 </p>
 
@@ -61,37 +67,74 @@ Offered when time runs out on **Easy**. It starts by itself after 5 seconds with
 
 The game also pauses when its window loses focus. On touch screens the car is picked by swiping it.
 
-## Running locally
+## Under the hood
 
-ES modules need HTTP, so serve the folder with any static server:
+TypeScript (strict), Canvas 2D and Web Audio, built with Vite. No game engine, no UI framework and no image or audio assets for the game itself: the road, the cars and every sound are generated in code.
+
+```mermaid
+flowchart LR
+  main["main.ts<br>composition root"] --> game["Game"]
+  input["input<br>keyboard, touch"] -- commands --> game
+  game --> states["states<br>menu, race, paused"]
+  game --> modes["modes<br>classic, toddler"]
+  modes --> entities["entities<br>player, track, traffic"]
+  game -- read-only Scene --> rendering["rendering<br>layers"]
+  game -- events --> feedback["audio and ui"]
+  game --> services["services<br>storage, records"]
+```
+
+| Pattern | Where | What it buys |
+| :--- | :--- | :--- |
+| State | `states/` | Each screen decides what a frame and a key press mean |
+| Template Method | `modes/GameMode.ts` | One frame order, with hooks where Classic and Toddler differ |
+| Strategy | `entities/traffic/behaviors/` | Cruise, weave and cut-in drivers |
+| Observer | `app/EventBus.ts` | Sound and menus react to events; the game doesn't call them |
+| Dependency injection | `main.ts` | Parts receive what they need, so rules are testable without a browser |
+
+## Development
+
+Needs Node.js 22.12 or newer.
 
 ```bash
-python3 -m http.server 8080
-# or
-npx serve
+npm install
+npm run dev        # local server with hot reload
+npm run build      # production build in dist/
 ```
+
+| Command | Checks |
+| :--- | :--- |
+| `npm run lint` | Biome: lint and formatting |
+| `npm run typecheck` | TypeScript |
+| `npm test` | Unit tests for rules, traffic and records (Vitest) |
+| `npm run test:e2e` | The built game in Chromium (Playwright) |
+
+Every push to `main` runs all of these, and only a green run is deployed. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Project layout
 
 ```text
 coast-run/
-├── .github/workflows/pages.yml   # Deploys to GitHub Pages
-├── docs/screenshots/
-├── icons/                        # Favicon and home screen icon
-├── index.html
-├── styles/main.css
-└── src/
-    ├── main.js
-    ├── audio/       SoundController.js, EngineVoices.js
-    ├── core/        Config.js, Game.js, InputManager.js, Storage.js
-    ├── entities/    Track.js, PlayerCar.js, TrafficManager.js
-    ├── rendering/   Renderer.js, Sprites.js, Cars.js
-    └── ui/          CarPicker.js, HudController.js
+├── .github/workflows/   # Check, then deploy to GitHub Pages
+├── src/
+│   ├── main.ts          # Composition root
+│   ├── app/             # Game, loop, events, race session
+│   ├── states/          # Menu, race, paused
+│   ├── modes/           # Classic and Toddler rules
+│   ├── entities/        # Player, track, traffic and driving behaviours
+│   ├── rendering/       # Renderer, road layers, one module per car
+│   ├── audio/           # Synthesized engine, siren, brakes, crash, crowd
+│   ├── input/           # Keyboard and touch pad
+│   ├── ui/              # HUD, menu screens, pickers
+│   ├── services/        # Saved records
+│   └── config/          # Tuning values and difficulty levels
+├── styles/              # One stylesheet per part of the interface
+├── tests/               # unit/ and e2e/
+└── index.html
 ```
 
 ## Tuning
 
-The main settings are in `src/core/Config.js`: `INITIAL_TIME`, `CHECKPOINT_BONUS`, `MARKER_BONUS`, `CRASH_PENALTY`, `LEVELS`, `TODDLER_AUTO_START`, `TODDLER_STAGES` and `TODDLER_FINISH_KM`.
+Race rules are in `src/config/game.ts` (`INITIAL_TIME`, `CHECKPOINT_BONUS`, `MARKER_BONUS`, `CRASH_PENALTY`, `TODDLER_AUTO_START`, `TODDLER_FINISH_KM`); difficulty is in `src/config/levels.ts` (`LEVELS`, `TODDLER_STAGES`).
 
 ## License
 
