@@ -255,7 +255,7 @@ export class Renderer {
 
     ctx.shadowColor = '#35d0a0';
     ctx.shadowBlur = r * 0.6;
-    ctx.fillStyle = '#17172b';
+    ctx.fillStyle = '#fff';
     ctx.strokeStyle = '#35d0a0';
     ctx.lineWidth = r * 0.14;
     ctx.beginPath();
@@ -267,12 +267,12 @@ export class Renderer {
     const w = r * 0.42;
     const h = r * 0.56;
     // Sand: what is left on top, and the pile below.
-    poly(ctx, '#ffd23f', -w * 0.55, -h * 0.45, w * 0.55, -h * 0.45, 0, -h * 0.04);
-    poly(ctx, '#ffd23f', -w * 0.8, h * 0.9, 0, h * 0.35, w * 0.8, h * 0.9);
-    box(ctx, '#ffd23f', -r * 0.025, -h * 0.05, r * 0.05, h * 0.6);
+    poly(ctx, '#f5b301', -w * 0.55, -h * 0.45, w * 0.55, -h * 0.45, 0, -h * 0.04);
+    poly(ctx, '#f5b301', -w * 0.8, h * 0.9, 0, h * 0.35, w * 0.8, h * 0.9);
+    box(ctx, '#f5b301', -r * 0.025, -h * 0.05, r * 0.05, h * 0.6);
 
     // Glass and the two caps.
-    ctx.strokeStyle = '#fff6e9';
+    ctx.strokeStyle = '#1f9d75';
     ctx.lineWidth = r * 0.08;
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
