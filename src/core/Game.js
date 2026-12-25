@@ -177,6 +177,8 @@ export class Game {
       this.sound.applause();
       fastestTime = fastestTime > 0 ? Math.min(this.elapsed, fastestTime) : this.elapsed;
       this.storage.setFastestTime(fastestTime);
+    } else {
+      this.sound.disappointed();
     }
 
     this.hud.showGameOver({

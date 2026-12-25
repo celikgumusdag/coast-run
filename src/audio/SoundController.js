@@ -190,6 +190,57 @@ export class SoundController {
     return buffer;
   }
 
+  // Time ran out: a disappointed crowd going "aaaaw", sliding down in pitch.
+  disappointed(seconds = 2.4) {
+    if (!this.ctx || this.muted) return;
+    this.stopApplause();
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+
+    const out = ctx.createGain();
+    out.gain.value = 1.8;
+    out.connect(ctx.destination);
+    const sources = [];
+
+    // Mouth shape: "a" resonances that close towards "o".
+    const mouth = ctx.createGain();
+    for (const [from, to, q, level] of [[800, 520, 5, 1], [1200, 850, 7, 0.7], [2600, 2300, 9, 0.2]]) {
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.Q.value = q;
+      filter.frequency.setValueAtTime(from, now);
+      filter.frequency.exponentialRampToValueAtTime(to, now + seconds);
+      const gain = ctx.createGain();
+      gain.gain.value = level;
+      mouth.connect(filter).connect(gain).connect(out);
+    }
+
+    // A couple of dozen voices, none quite in step with the others.
+    for (let i = 0; i < 24; i++) {
+      const osc = ctx.createOscillator();
+      osc.type = 'sawtooth';
+      const pitch = (i % 2 ? 130 : 250) * (0.85 + Math.random() * 0.35);
+      const start = now + Math.random() * 0.2;
+      const end = now + seconds - Math.random() * 0.4;
+      osc.frequency.setValueAtTime(pitch, start);
+      osc.frequency.linearRampToValueAtTime(pitch * 1.06, start + 0.3);
+      osc.frequency.exponentialRampToValueAtTime(pitch * 0.68, end);
+
+      const voice = ctx.createGain();
+      voice.gain.setValueAtTime(0, start);
+      voice.gain.linearRampToValueAtTime(0.12, start + 0.2);
+      voice.gain.setValueAtTime(0.12, start + (end - start) * 0.5);
+      voice.gain.linearRampToValueAtTime(0, end);
+
+      osc.connect(voice).connect(mouth);
+      osc.start(start);
+      osc.stop(end);
+      sources.push(osc);
+    }
+
+    this.clapping = { out, sources };
+  }
+
   stopApplause() {
     if (!this.clapping) return;
     this.clapping.out.disconnect();

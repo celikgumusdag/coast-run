@@ -28,7 +28,7 @@ Designed as a clean reference project for vanilla web engineering, it pairs nati
 - **Crash Penalty**: Every collision takes 1s off the clock, shown as a red `-1 s` effect.
 - **Traffic & Collisions**: AI traffic spawns across three lanes (`-0.65`, `0`, `+0.65`) with relative speed checks, glancing lateral bumps, and recycling ahead of the player.
 - **Vehicle Presentation**: Real-time steering roll tilt, speed-linked vertical bobbing, twin racing stripes, rear wing, rim shading, exhaust glow above 35% throttle, and brake-light bloom.
-- **Sound**: Engine note that revs and shifts with speed, plus a tyre screech under braking an impact thud on collisions and applause when you finish, synthesized with the Web Audio API.
+- **Sound**: Engine note that revs and shifts with speed, plus a tyre screech under braking an impact thud on collisions applause when you finish and a disappointed crowd when time runs out, synthesized with the Web Audio API.
 - **Adaptive Controls**: Full `WASD` and Arrow-key support with live keycap highlighting on the menu, automatic pause on window blur (`P` or tap to resume), and an on-screen touch pad on mobile devices.
 - **Local Persistence**: Automatically stores best distance (`coast-best`), fastest finish time (`coast-time`), and chosen paint color (`coast-color`) in `localStorage`.
 
