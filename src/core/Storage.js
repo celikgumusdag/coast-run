@@ -17,17 +17,17 @@ export class StorageService {
     }
   }
 
-  getFastestTime() {
+  getFastestTime(level) {
     try {
-      return Number(localStorage.getItem(CONFIG.STORAGE_KEYS.FASTEST_TIME)) || 0;
+      return Number(localStorage.getItem(`${CONFIG.STORAGE_KEYS.FASTEST_TIME}-${level}`)) || 0;
     } catch {
       return 0;
     }
   }
 
-  setFastestTime(seconds) {
+  setFastestTime(level, seconds) {
     try {
-      localStorage.setItem(CONFIG.STORAGE_KEYS.FASTEST_TIME, String(seconds));
+      localStorage.setItem(`${CONFIG.STORAGE_KEYS.FASTEST_TIME}-${level}`, String(seconds));
     } catch {
       // Ignore storage quota / privacy mode errors
     }

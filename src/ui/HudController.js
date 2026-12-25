@@ -17,20 +17,18 @@ export class HudController {
       toMenu: document.getElementById('toMenu'),
       pad: document.getElementById('pad'),
       toddler: document.getElementById('toddler'),
-      bestKm: document.getElementById('bestKm'),
-      bestTime: document.getElementById('bestTime'),
+      fastest: document.querySelectorAll('[data-fastest]'),
     };
     this.introText = this.el.msg.textContent;
   }
 
   refreshRecords() {
-    const bestKm = this.storage.getBestKm();
-    const fastest = this.storage.getFastestTime();
-    // A record is listed only once there is one to show.
-    this.el.bestKm.parentElement.hidden = bestKm <= 0;
-    this.el.bestTime.parentElement.hidden = fastest <= 0;
-    this.el.bestKm.textContent = `${bestKm.toFixed(2)} km`;
-    this.el.bestTime.textContent = `${fastest.toFixed(1)} s`;
+    // A level is listed only once it has been finished.
+    for (const el of this.el.fastest) {
+      const time = this.storage.getFastestTime(el.dataset.fastest);
+      el.parentElement.hidden = time <= 0;
+      el.textContent = `${time.toFixed(1)} s`;
+    }
   }
 
   syncHud(game) {

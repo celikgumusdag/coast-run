@@ -205,13 +205,14 @@ export class Game {
     const bestKm = Math.max(this.storage.getBestKm(), km);
     if (!this.toddler && km > this.storage.getBestKm()) this.storage.setBestKm(km);
 
-    let fastestTime = this.storage.getFastestTime();
+    const level = this.storage.getLevel();
+    let fastestTime = this.storage.getFastestTime(level);
     if (won) {
       this.party = true;
       this.sound.applause();
       if (!this.toddler) {
         fastestTime = fastestTime > 0 ? Math.min(this.elapsed, fastestTime) : this.elapsed;
-        this.storage.setFastestTime(fastestTime);
+        this.storage.setFastestTime(level, fastestTime);
       }
     } else {
       this.sound.disappointed();
