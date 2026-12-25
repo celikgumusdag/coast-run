@@ -1,4 +1,4 @@
-import { CONFIG, CHECKPOINT_DIST, FINISH_DIST, PLAYER_Z } from './Config.js';
+import { CONFIG, CHECKPOINT_DIST, FINISH_DIST, PLAYER_Z, TOUCH_SCREEN } from './Config.js';
 import { SoundController } from '../audio/SoundController.js';
 import { StorageService } from './Storage.js';
 import { InputManager } from './InputManager.js';
@@ -53,8 +53,15 @@ export class Game {
     });
 
     againBtn.addEventListener('click', () => {
-      this.home();
+      if (TOUCH_SCREEN) this.pause();
+      else this.home();
       againBtn.blur();
+    });
+
+    const resumeBtn = document.getElementById('resume');
+    resumeBtn.addEventListener('click', () => {
+      this.resume();
+      resumeBtn.blur();
     });
 
     const menuBtn = document.getElementById('toMenu');
@@ -73,24 +80,36 @@ export class Game {
       case 'start': this.start(); return;
       case 'home': this.home(); return;
       case 'togglePause':
-        this.state = this.state === 'race' ? 'pause' : 'race';
-        if (this.state === 'race') this.sound.unlock();
-        else this.sound.silence();
+        if (this.state === 'race') this.pause();
+        else this.resume();
         return;
       case 'blurPause':
-        if (this.state === 'race') this.state = 'pause';
+        if (this.state === 'race') this.pause();
         this.sound.silence();
         return;
       case 'resumeIfPaused':
-        if (this.state === 'pause') {
-          this.state = 'race';
-          this.sound.unlock();
-        }
+        // On touch screens only the Resume button continues the race.
+        if (!TOUCH_SCREEN) this.resume();
         return;
       case 'toggleMute':
         this.sound.toggleMute();
         return;
     }
+  }
+
+  pause() {
+    if (this.state !== 'race') return;
+    this.state = 'pause';
+    this.input.clear();
+    this.sound.silence();
+    if (TOUCH_SCREEN) this.hud.showPause();
+  }
+
+  resume() {
+    if (this.state !== 'pause') return;
+    this.state = 'race';
+    this.sound.unlock();
+    if (TOUCH_SCREEN) this.hud.showRace(this.input.touch);
   }
 
   reset() {

@@ -1,3 +1,5 @@
+import { TOUCH_SCREEN } from '../core/Config.js';
+
 export class HudController {
   constructor(storage) {
     this.storage = storage;
@@ -44,15 +46,28 @@ export class HudController {
   }
 
   showRace(touch) {
-    this.el.menu.classList.remove('over');
+    this.el.menu.classList.remove('over', 'paused');
     this.el.menu.hidden = true;
+    this.el.again.textContent = TOUCH_SCREEN ? 'Pause' : 'Restart (R)';
     this.el.pad.hidden = !touch;
     this.el.again.hidden = false;
   }
 
+  // Touch screens get a panel with Resume and Restart while paused.
+  showPause() {
+    this.el.menu.classList.remove('win');
+    this.el.menu.classList.add('over', 'paused');
+    this.el.heading.textContent = 'Paused';
+    this.el.msg.textContent = 'The clock is stopped.';
+    this.el.go.textContent = 'Restart';
+    this.el.menu.hidden = false;
+    this.el.pad.hidden = true;
+    this.el.again.hidden = true;
+  }
+
   showHome() {
     this.refreshRecords();
-    this.el.menu.classList.remove('win', 'over');
+    this.el.menu.classList.remove('win', 'over', 'paused');
     this.el.heading.textContent = 'Coast Run';
     this.el.msg.textContent = this.introText;
     this.el.go.textContent = 'Start Race';

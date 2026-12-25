@@ -1,4 +1,4 @@
-import { CONFIG, CHECKPOINT_DIST, FINISH_DIST, PLAYER_Z } from '../core/Config.js';
+import { CONFIG, CHECKPOINT_DIST, FINISH_DIST, PLAYER_Z, TOUCH_SCREEN } from '../core/Config.js';
 import { box, createPalmSprite, drawCar, poly } from './Sprites.js';
 
 const hash = (n) => {
@@ -202,7 +202,7 @@ export class Renderer {
       ctx.fillText('Checkpoint! +25 s', W / 2, H * 0.3);
     }
 
-    if (state === 'pause') {
+    if (state === 'pause' && !TOUCH_SCREEN) {
       ctx.fillStyle = '#fff6e9';
       ctx.textAlign = 'center';
       ctx.font = '28px system-ui, sans-serif';

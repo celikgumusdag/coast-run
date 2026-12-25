@@ -17,8 +17,8 @@
           if (!res.ok) return;
           const { version } = await res.json();
           const url = new URL(location.href);
-          // Never interrupt a race: the menu is hidden while one is running.
-          if (version === mine || url.searchParams.get('v') === version || document.getElementById('menu')?.hidden) return;
+          // Never interrupt a race, running or paused.
+          if (version === mine || url.searchParams.get('v') === version || document.getElementById('menu')?.matches('[hidden], .paused')) return;
           url.searchParams.set('v', version);
           location.replace(url);
         } catch {}
@@ -52,7 +52,7 @@
       </div>
     </header>
 
-    <button id="again" type="button" hidden>Restart<span class="key-hint"> (R)</span></button>
+    <button id="again" type="button" hidden>Restart (R)</button>
 
     <section id="menu" aria-label="Race menu">
       <div class="title-card">
@@ -75,6 +75,7 @@
           <div class="car-dots" aria-hidden="true"></div>
         </div>
         <div class="cta-row">
+          <button id="resume" type="button">Resume</button>
           <button id="go" type="button">Start Race</button>
           <button id="toMenu" type="button">Menu</button>
         </div>

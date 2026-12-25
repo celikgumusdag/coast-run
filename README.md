@@ -72,7 +72,7 @@ coast-run/
 | Brake | `S` | `↓` | Activates brake-light bloom & deceleration |
 | Steer Left | `A` | `←` | Speed-scaled lateral steering with slight speed loss |
 | Steer Right | `D` | `→` | Speed-scaled lateral steering with slight speed loss |
-| Pause / Resume | `P` | Tap screen | Also pauses automatically on window blur |
+| Pause / Resume | `P` | Pause button, then Resume | Also pauses automatically on window blur |
 | Mute / Unmute | `M` | — | Toggles all game sounds |
 | Return to Menu | `R` | Restart button | Resets active run and clears held keys |
 | Start / Race Again | `Space` | Start Race button | Launches from the title/results overlay |

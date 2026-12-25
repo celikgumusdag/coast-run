@@ -62,9 +62,9 @@ export class InputManager {
     addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'touch') {
         this.touch = true;
-        if (!this.onAction('isMenu')) this.padElement.hidden = false;
       }
       this.onAction('resumeIfPaused');
+      if (e.pointerType === 'touch' && this.onAction('isPlaying')) this.padElement.hidden = false;
     });
 
     for (const btn of this.padElement.children) {

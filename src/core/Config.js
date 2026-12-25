@@ -22,3 +22,6 @@ export const CONFIG = Object.freeze({
 export const CHECKPOINT_DIST = CONFIG.CHECKPOINT_METERS * CONFIG.METERS_PER_UNIT;
 export const FINISH_DIST = CHECKPOINT_DIST * CONFIG.CHECKPOINT_COUNT;
 export const PLAYER_Z = CONFIG.CAM * CONFIG.DEPTH;
+
+// Same query the stylesheet uses to hide the keyboard help.
+export const TOUCH_SCREEN = matchMedia('(hover: none) and (pointer: coarse)').matches;
