@@ -2,6 +2,7 @@ import { CONFIG, PLAYER_Z } from '../../config/game';
 import { LEVELS, type Level } from '../../config/levels';
 import { defaultRandom, type Random } from '../../utils/random';
 import type { PlayerCar } from '../PlayerCar';
+import { closesRoad, isWall } from './opening';
 import type { TrafficCar } from './TrafficCar';
 import { TrafficFactory } from './TrafficFactory';
 
@@ -42,7 +43,7 @@ export class TrafficManager {
     this.level = level;
     while (this.cars.length < level.cars) {
       const z = player.pos + CONFIG.DRAW * CONFIG.SEG * (1 + this.random() * 1.5);
-      this.cars.push(this.factory.create(z, this.cars.length, level));
+      this.cars.push(this.placeAhead(this.factory.create(z, this.cars.length, level)));
     }
   }
 
@@ -68,7 +69,28 @@ export class TrafficManager {
         this.respawn(i, player);
       }
     });
+    this.keepOpening(dt, player);
     return hit;
+  }
+
+  private get all(): TrafficCar[] {
+    return [...this.cars, ...this.passed];
+  }
+
+  /** A car about to complete a wall ahead of the player drops back instead. */
+  private keepOpening(dt: number, player: PlayerCar): void {
+    const all = this.all;
+    for (const car of all) {
+      const ahead = car.z > player.pos + PLAYER_Z;
+      if (ahead && !car.crash && isWall(car, all)) car.z -= car.speed * dt * 0.7;
+    }
+  }
+
+  /** Moves a new car further up the road until it leaves a lane free. */
+  private placeAhead(car: TrafficCar): TrafficCar {
+    const others = this.all.filter((other) => other !== car);
+    while (closesRoad(car, [...others, car])) car.z += 500;
+    return car;
   }
 
   private updatePassed(dt: number, player: PlayerCar): boolean {
@@ -97,7 +119,10 @@ export class TrafficManager {
 
   /** Steers one car; returns true if the player runs into it. */
   private drive(car: TrafficCar, dt: number, gap: number, player: PlayerCar): boolean {
+    const { targetX } = car;
     car.steer(dt, { gap, playerX: player.x, playerSpeed: player.speed });
+    // No lane change that would shut the last way through.
+    if (car.targetX !== targetX && closesRoad(car, this.all)) car.targetX = targetX;
     const touching = Math.abs(gap) < 220 && Math.abs(car.x - player.x) < 0.4;
     if (!touching || player.speed <= car.speed) return false;
     this.collide(car, player);
@@ -114,6 +139,6 @@ export class TrafficManager {
 
   private respawn(index: number, player: PlayerCar): void {
     const z = player.pos + CONFIG.DRAW * CONFIG.SEG * (0.8 + this.random() * 0.5);
-    this.cars[index] = this.factory.create(z, index, this.level);
+    this.cars[index] = this.placeAhead(this.factory.create(z, index, this.level));
   }
 }
