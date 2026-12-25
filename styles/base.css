@@ -1,0 +1,30 @@
+:root {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  --ink: #fff6e9;
+  --night: #232558;
+  --sun: #ffd23f;
+  --coral: #ff6b57;
+  --mint: #35d0a0;
+}
+
+*, *::before, *::after { box-sizing: inherit; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  background: var(--night);
+  color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#game { position: relative; height: 100%; }
+canvas { display: block; width: 100%; height: 100%; }
+h1, #hud, button, .badge { font-family: 'Racing Sans One', Impact, sans-serif; font-weight: 400; }

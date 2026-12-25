@@ -9,8 +9,11 @@ import { Track } from '../entities/Track';
 import { PlayerCar } from '../entities/PlayerCar';
 import { TrafficManager } from '../entities/traffic/TrafficManager';
 import { Renderer } from '../rendering/Renderer';
-import { HudController } from '../ui/HudController.js';
-import { CarPicker } from '../ui/CarPicker.js';
+import { Hud } from '../ui/Hud';
+import { MenuScreen } from '../ui/MenuScreen';
+import { Records } from '../ui/Records';
+import { CarPicker } from '../ui/CarPicker';
+import { LevelPicker } from '../ui/LevelPicker';
 
 export class Game {
   constructor(canvas, padElement) {
@@ -20,7 +23,9 @@ export class Game {
     this.traffic = new TrafficManager();
     this.traffic.playerPaint = this.player.car.traffic;
     this.renderer = new Renderer(canvas, PREFERS_CALM_MOTION);
-    this.hud = new HudController(this.storage);
+    this.records = new Records(this.storage);
+    this.hud = new Hud();
+    this.menu = new MenuScreen(this.records, TOUCH_SCREEN);
     this.sound = new SoundController();
 
     this.input = new InputManager(padElement, (action) => this.handleInputAction(action));
@@ -40,16 +45,16 @@ export class Game {
     this.countdown = 0;
     this.lastFrame = 0;
 
-    new CarPicker(document.getElementById('garage'), this.player.car.id, (car) => {
+    new CarPicker(document.getElementById('garage'), this.player.car, (car) => {
       this.player.car = car;
       this.storage.setCar(car.id);
       this.traffic.playerPaint = car.traffic;
       this.traffic.reset();
-    });
+    }, PREFERS_CALM_MOTION);
     this._bindButtons();
     this._initLevelPicker();
     this.reset();
-    this.hud.refreshRecords();
+    this.records.refresh();
   }
 
   get touch() { return this.input.touch; }
@@ -62,14 +67,11 @@ export class Game {
     const saved = this.storage.getLevel();
     this.traffic.level = LEVELS[saved];
     this.traffic.reset();
-    for (const radio of document.querySelectorAll('[name=level]')) {
-      radio.checked = radio.value === saved;
-      radio.addEventListener('change', () => {
-        this.storage.setLevel(radio.value);
-        this.traffic.level = LEVELS[radio.value];
-        this.traffic.reset();
-      });
-    }
+    new LevelPicker(saved, (level) => {
+      this.storage.setLevel(level);
+      this.traffic.level = LEVELS[level];
+      this.traffic.reset();
+    });
   }
 
   _bindButtons() {
@@ -143,19 +145,19 @@ export class Game {
     this.state = 'pause';
     this.input.clear();
     this.sound.silence();
-    if (TOUCH_SCREEN) this.hud.showPause();
+    if (TOUCH_SCREEN) this.menu.showPause();
   }
 
   resume() {
     if (this.state !== 'pause') return;
     this.state = 'race';
     this.sound.unlock();
-    if (TOUCH_SCREEN) this.hud.showRace(this.input.touch, this.toddler);
+    if (TOUCH_SCREEN) this.menu.showRace(this.input.touch, this.toddler);
   }
 
   _setCountdown(seconds) {
     this.countdown = seconds;
-    this.hud.showCountdown(Math.ceil(seconds));
+    this.menu.showCountdown(Math.ceil(seconds));
   }
 
   _tickCountdown(dt) {
@@ -175,7 +177,7 @@ export class Game {
     this.sound.stopApplause();
     this.state = 'race';
     this.sound.unlock();
-    this.hud.showRace(this.input.touch, this.toddler);
+    this.menu.showRace(this.input.touch, this.toddler);
   }
 
   get finish() {
@@ -212,7 +214,7 @@ export class Game {
     this.sound.stopApplause();
     this.state = 'race';
     this.sound.unlock();
-    this.hud.showRace(this.input.touch, this.toddler);
+    this.menu.showRace(this.input.touch, this.toddler);
   }
 
   home() {
@@ -220,7 +222,7 @@ export class Game {
     this.sound.stopApplause();
     this.state = 'menu';
     this.input.clear();
-    this.hud.showHome();
+    this.menu.showHome();
   }
 
   over(won) {
@@ -244,7 +246,7 @@ export class Game {
     }
 
     const offerToddler = !won && this.traffic.level === LEVELS.easy;
-    this.hud.showGameOver({
+    this.menu.showResult({
       won,
       km,
       bestKm,
@@ -313,7 +315,15 @@ export class Game {
     this._syncSound();
     this.renderer.draw(this);
     if (this.party) this.renderer.celebrate(dt);
-    this.hud.syncHud(this);
+    this.hud.update({
+      phase: this.state === 'menu' ? 'idle' : this.state === 'race' ? 'race' : 'paused',
+      time: this.time,
+      maxTime: this.maxTimeRef,
+      endless: this.toddler,
+      bonus: this.bonusAnim > 0,
+      distanceKm: this.player.distanceKm,
+      speedKmh: this.player.speedKmh,
+    });
 
     requestAnimationFrame((t) => this.loop(t));
   }

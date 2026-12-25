@@ -1,0 +1,9 @@
+@media (orientation: landscape) {
+  /* Keep the middle of the road clear for the car: brake sits by the left button */
+  /* and the left button starts past the progress map */
+  #pad { left: 84px; }
+  #pad button { flex-basis: 100px; height: 100px; }
+  #pad [data-k="down"] { flex-basis: 70px; height: 70px; margin-right: auto; font-size: 16px; }
+  #pad.toddler { left: 12px; }
+  #pad.toddler button { flex-basis: 30%; }
+}

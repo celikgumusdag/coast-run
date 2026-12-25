@@ -1,0 +1,30 @@
+.cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 6px; }
+
+button {
+  background: linear-gradient(180deg, #ffe373, var(--sun));
+  color: var(--night);
+  border: 0;
+  border-radius: 10px;
+  font-size: 23px;
+  padding: 10px 34px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #9f750d, 0 10px 22px #00000055;
+  transition: transform .08s ease;
+}
+
+button:hover { filter: brightness(1.05); }
+button:active { transform: translateY(2px); box-shadow: 0 2px 0 #9f750d; }
+button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* Time is up: only the result and what to do next */
+#menu:not(.over) #toMenu { display: none; }
+#menu.over :is(.eyebrow, .stats-strip, #garage, #levels, .kb-wrap, .mobile-note) { display: none; }
+#toMenu, #toMenu:active { background: #fff6e91f; color: var(--ink); box-shadow: none; }
+
+#menu:not(.paused) #resume { display: none; }
+#menu.paused .cta-row { flex-direction: column; align-items: center; }
+#menu.paused .cta-row button { width: 220px; }
+#menu.paused #go, #menu.paused #go:active { background: #fff6e91f; color: var(--ink); box-shadow: none; }
+
+#again { position: absolute; top: 76px; right: 16px; font-size: 17px; padding: 6px 16px; }
+#menu.win { background: #23255844; text-shadow: 0 2px 4px #000; }

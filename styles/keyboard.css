@@ -1,0 +1,71 @@
+/* Keyboard Controls Diagram */
+.kb-wrap {
+  flex-shrink: 0;
+  margin-top: 14px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #1a1b34ec, #121326f2);
+  border: 1px solid #fff6e924;
+  box-shadow: 0 14px 36px #00000066, inset 0 1px 0 #fff6e91c;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-shadow: none;
+}
+
+.kb {
+  display: grid;
+  grid-template-columns: repeat(3, 62px) 20px repeat(2, 62px);
+  grid-auto-rows: 54px;
+  gap: 7px;
+  align-items: stretch;
+}
+
+.kb-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 16px;
+  font-size: 12px;
+  color: #fff6e9cc;
+  border-top: 1px solid #fff6e918;
+  padding-top: 8px;
+}
+
+.kb-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.kb-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sun); }
+.kb-dot.alt { background: #7ce0ff; }
+
+kbd {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #ffe066, var(--sun));
+  color: var(--night);
+  border: 1px solid #fff6e9aa;
+  box-shadow: 0 4px 0 #9f750d, 0 6px 12px #00000055;
+  font: 800 16px/1 system-ui, sans-serif;
+  transition: transform .08s ease, box-shadow .08s ease, filter .08s ease;
+}
+
+kbd small { font-size: 9.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .85; }
+kbd .alt-key { position: absolute; top: 5px; right: 7px; font-size: 9px; font-weight: 800; opacity: .62; letter-spacing: 0; }
+kbd.active { transform: translateY(3px); box-shadow: 0 1px 0 #9f750d, 0 2px 5px #00000066; filter: brightness(1.08); }
+kbd.w { grid-area: 1 / 2; }
+kbd.a { grid-area: 2 / 1; }
+kbd.s { grid-area: 2 / 2; }
+kbd.d { grid-area: 2 / 3; }
+kbd.p { grid-area: 2 / 5; }
+kbd.r { grid-area: 2 / 6; }
+kbd.space { grid-area: 3 / 1 / 4 / 4; flex-direction: row; gap: 10px; font-size: 14px; }
+kbd.space small { font-size: 10.5px; }
+
+@media (max-width: 520px) {
+  .kb-wrap { padding: 12px; }
+  .kb { grid-template-columns: repeat(3, 48px) 12px repeat(2, 48px); grid-auto-rows: 48px; gap: 6px; }
+  kbd { font-size: 14px; }
+}
