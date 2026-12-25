@@ -40,6 +40,9 @@ export class InputManager {
       if (e.code === 'KeyR' && !this.onAction('isMenu') && !e.ctrlKey && !e.metaKey) {
         this.onAction('home');
       }
+      if (e.code === 'KeyM' && !e.repeat && !e.ctrlKey && !e.metaKey) {
+        this.onAction('toggleMute');
+      }
       if (e.code === 'KeyP' && !this.onAction('isMenu')) {
         this.onAction('togglePause');
       }
