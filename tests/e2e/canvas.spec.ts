@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 test.use({ viewport: { width: 390, height: 740 }, isMobile: true, hasTouch: true });
 
