@@ -5,9 +5,17 @@ import type { PlayerCar } from '../PlayerCar';
 import type { TrafficCar } from './TrafficCar';
 import { TrafficFactory } from './TrafficFactory';
 
+/** Cars further back than this are forgotten. */
+const FORGET_BEHIND = 30_000;
+/** A car coming up from behind waits this close until its way is clear. */
+const FOLLOW_GAP = 320;
+
 /** Keeps the road populated, moves the traffic and detects collisions. */
 export class TrafficManager {
+  /** The level's traffic; a car the player passes is replaced further ahead. */
   cars: TrafficCar[] = [];
+  /** Cars the player has passed. They drive on, and overtake a player who slows down. */
+  passed: TrafficCar[] = [];
   level: Level = LEVELS.easy;
   private readonly factory: TrafficFactory;
 
@@ -22,6 +30,7 @@ export class TrafficManager {
 
   reset(): void {
     // More cars share the same stretch of road, so they start closer together.
+    this.passed = [];
     const gap = 32400 / this.level.cars;
     this.cars = Array.from({ length: this.level.cars }, (_, i) =>
       this.factory.create(5000 + i * gap, i, this.level),
@@ -39,7 +48,7 @@ export class TrafficManager {
 
   /** Returns true if the player hit a car during this step. */
   update(dt: number, player: PlayerCar): boolean {
-    let hit = false;
+    let hit = this.updatePassed(dt, player);
     this.cars.forEach((car, i) => {
       car.z += car.speed * dt;
       const gap = car.z - player.pos - PLAYER_Z;
@@ -50,16 +59,49 @@ export class TrafficManager {
         return;
       }
 
-      car.steer(dt, { gap, playerX: player.x, playerSpeed: player.speed });
+      if (this.drive(car, dt, gap, player)) hit = true;
 
-      if (Math.abs(gap) < 220 && Math.abs(car.x - player.x) < 0.4 && player.speed > car.speed) {
-        this.collide(car, player);
-        hit = true;
+      if (car.z < player.pos) {
+        this.passed.push(car);
+        this.respawn(i, player);
+      } else if (gap > 40000) {
+        this.respawn(i, player);
       }
-
-      if (car.z < player.pos || gap > 40000) this.respawn(i, player);
     });
     return hit;
+  }
+
+  private updatePassed(dt: number, player: PlayerCar): boolean {
+    let hit = false;
+    this.passed = this.passed.filter((car) => {
+      car.z += car.speed * dt;
+      const gap = car.z - player.pos - PLAYER_Z;
+
+      if (car.crash) {
+        car.crash.time += dt;
+        return car.crash.time < car.crash.duration;
+      }
+
+      const comingUp = gap < 0 && gap > -PLAYER_Z && car.speed > player.speed;
+      if (comingUp && Math.abs(car.x - player.x) < 0.45) {
+        // Pull out to overtake, and don't drive through the player meanwhile.
+        car.pullOut(dt, player.x);
+        car.z = Math.min(car.z, player.pos + PLAYER_Z - FOLLOW_GAP);
+      } else if (this.drive(car, dt, gap, player)) {
+        hit = true;
+      }
+      return gap > -FORGET_BEHIND && gap <= 40000;
+    });
+    return hit;
+  }
+
+  /** Steers one car; returns true if the player runs into it. */
+  private drive(car: TrafficCar, dt: number, gap: number, player: PlayerCar): boolean {
+    car.steer(dt, { gap, playerX: player.x, playerSpeed: player.speed });
+    const touching = Math.abs(gap) < 220 && Math.abs(car.x - player.x) < 0.4;
+    if (!touching || player.speed <= car.speed) return false;
+    this.collide(car, player);
+    return true;
   }
 
   private collide(car: TrafficCar, player: PlayerCar): void {

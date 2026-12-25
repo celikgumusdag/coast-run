@@ -55,9 +55,10 @@ export class Renderer {
 
     drawSky(ctx, view);
 
-    // Everything in the world shakes together after a knock.
+    // Everything in the world shakes together after a knock. Only during the
+    // race: the shake fades as the player moves, so it would freeze on otherwise.
     ctx.save();
-    if (player.shake > 0.5 && !calmMotion) {
+    if (scene.racing && player.shake > 0.5 && !calmMotion) {
       ctx.translate((this.random() - 0.5) * player.shake, (this.random() - 0.5) * player.shake);
     }
     this.road.draw(ctx, scene, projectRoad(player, scene.track, view), view);

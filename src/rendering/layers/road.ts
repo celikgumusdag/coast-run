@@ -35,7 +35,9 @@ export class RoadLayer {
         const x = a.x + a.w * side * (1.55 + hash(segment) * 0.3);
         drawPalm(ctx, this.palm, x, a.y, a.w * (1.1 + hash(segment + 1) * 0.35), side);
       }
-      drawSegmentTraffic(ctx, scene.traffic.cars, a, b, segment, view, this.calmMotion);
+      for (const cars of [scene.traffic.cars, scene.traffic.passed]) {
+        drawSegmentTraffic(ctx, cars, a, b, segment, view, this.calmMotion);
+      }
     }
 
     // Drawn after the road loop so nearer road strips don't paint over it.

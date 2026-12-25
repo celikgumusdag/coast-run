@@ -7,7 +7,10 @@ import type { Car } from './cars';
 export interface Scene {
   readonly player: PlayerCar<Car>;
   readonly track: Track;
-  readonly traffic: { readonly cars: readonly TrafficCar[] };
+  readonly traffic: {
+    readonly cars: readonly TrafficCar[];
+    readonly passed: readonly TrafficCar[];
+  };
   readonly racing: boolean;
   readonly paused: boolean;
   /** Race or pause: the progress map is shown. */

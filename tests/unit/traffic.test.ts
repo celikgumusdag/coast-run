@@ -44,4 +44,22 @@ describe('TrafficManager', () => {
     expect(traffic.update(0, me)).toBe(true);
     expect(me.speed).toBe(1500);
   });
+
+  it('lets a passed car overtake a player who stops, without driving through', () => {
+    const traffic = new TrafficManager(() => 0.5);
+    const me = player();
+    me.pos = 10_000;
+    traffic.cars = [new TrafficCar(me.pos - 1, 0, 4000, '#fff', new CutIn(0))];
+    traffic.update(0, me);
+    const [car] = traffic.passed;
+    expect(car).toBeDefined();
+    expect(traffic.cars[0]).not.toBe(car);
+
+    for (let frame = 0; frame < 120; frame++) {
+      expect(traffic.update(1 / 60, me)).toBe(false);
+      const gap = (car?.z ?? 0) - me.pos - PLAYER_Z;
+      if (Math.abs(gap) < 220) expect(Math.abs((car?.x ?? 0) - me.x)).toBeGreaterThanOrEqual(0.4);
+    }
+    expect(car?.z).toBeGreaterThan(me.pos + PLAYER_Z);
+  });
 });

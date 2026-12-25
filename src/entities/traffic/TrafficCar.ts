@@ -1,4 +1,5 @@
 import type { DrivingBehavior, Surroundings } from './behaviors/DrivingBehavior';
+import { farthestLane } from './lanes';
 
 /** Set once the player has hit the car; it then tumbles off the road. */
 export interface Crash {
@@ -21,9 +22,18 @@ export class TrafficCar {
     this.targetX = x;
   }
 
+  /** Heads for the lane furthest from the player. */
+  pullOut(dt: number, playerX: number): void {
+    this.targetX = farthestLane(playerX);
+    this.moveTowardsTarget(1.5 * dt);
+  }
+
   steer(dt: number, surroundings: Surroundings): void {
     this.behavior.steer(this, dt, surroundings);
-    const step = this.behavior.laneSpeed * dt;
+    this.moveTowardsTarget(this.behavior.laneSpeed * dt);
+  }
+
+  private moveTowardsTarget(step: number): void {
     this.x += Math.max(-step, Math.min(step, this.targetX - this.x));
   }
 }
