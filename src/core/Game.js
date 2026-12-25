@@ -2,7 +2,7 @@ import { findCar } from '../rendering/cars';
 import { CHECKPOINT_DIST, CONFIG, FINISH_DIST, MARKER_OFFSET, PLAYER_Z } from '../config/game';
 import { LEVELS, TODDLER_STAGES } from '../config/levels';
 import { PREFERS_CALM_MOTION, TOUCH_SCREEN } from '../config/device';
-import { SoundController } from '../audio/SoundController.js';
+import { SoundController } from '../audio/SoundController';
 import { StorageService } from '../services/Storage';
 import { InputManager } from './InputManager.js';
 import { Track } from '../entities/Track';
