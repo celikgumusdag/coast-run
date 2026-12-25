@@ -19,11 +19,9 @@ export function drawGrass(
     const gy = mix('y');
     const s = mix('w') * (0.03 + hash(segment + k * 13) * 0.045);
     if (gx < -s || gx > width + s) continue;
-    // Most indexes fall outside the list, leaving those tufts in the ground's
-    // own color; the sparse, subtle look comes from that.
     poly(
       ctx,
-      GRASS[(r * 97) | 0],
+      GRASS[((r * 97) | 0) % GRASS.length],
       gx - s * 0.6,
       gy,
       gx - s * 0.7,
