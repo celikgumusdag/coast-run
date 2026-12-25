@@ -57,6 +57,12 @@ export class Game {
       againBtn.blur();
     });
 
+    const menuBtn = document.getElementById('toMenu');
+    menuBtn.addEventListener('click', () => {
+      this.home();
+      menuBtn.blur();
+    });
+
     addEventListener('resize', () => this.renderer.resize());
   }
 

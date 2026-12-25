@@ -12,6 +12,7 @@ export class HudController {
       heading: document.querySelector('#menu h1'),
       go: document.getElementById('go'),
       again: document.getElementById('again'),
+      toMenu: document.getElementById('toMenu'),
       pad: document.getElementById('pad'),
       bestKm: document.getElementById('bestKm'),
       bestTime: document.getElementById('bestTime'),
@@ -43,6 +44,7 @@ export class HudController {
   }
 
   showRace(touch) {
+    this.el.menu.classList.remove('over');
     this.el.menu.hidden = true;
     this.el.pad.hidden = !touch;
     this.el.again.hidden = false;
@@ -50,7 +52,7 @@ export class HudController {
 
   showHome() {
     this.refreshRecords();
-    this.el.menu.classList.remove('win');
+    this.el.menu.classList.remove('win', 'over');
     this.el.heading.textContent = 'Coast Run';
     this.el.msg.textContent = this.introText;
     this.el.go.textContent = 'Start Race';
@@ -67,12 +69,14 @@ export class HudController {
       this.el.msg.textContent = `You crossed the finish line in ${elapsed.toFixed(1)} s. Your fastest is ${fastestTime.toFixed(1)} s.`;
     } else {
       this.el.menu.classList.remove('win');
-      this.el.heading.textContent = 'Coast Run';
-      this.el.msg.textContent = `Time’s up. You drove ${km.toFixed(2)} km. Your best is ${bestKm.toFixed(2)} km.`;
+      this.el.heading.textContent = 'Time is Up';
+      this.el.msg.textContent = `You drove ${km.toFixed(2)} km. Your best is ${bestKm.toFixed(2)} km.`;
     }
-    this.el.go.textContent = 'Race Again';
+    this.el.menu.classList.toggle('over', !won);
+    this.el.go.textContent = won ? 'Race Again' : 'Restart';
     this.el.menu.hidden = false;
     this.el.pad.hidden = true;
     this.el.again.hidden = true;
+    this.el.menu.scrollTop = 0;
   }
 }
