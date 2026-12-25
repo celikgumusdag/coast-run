@@ -26,7 +26,7 @@ Designed as a clean reference project for vanilla web engineering, it pairs nati
 - **Road & Curve Physics**: Segment-based pseudo-3D projection with sinusoidal curves, off-road speed drag, camera shake, and a live vertical mini-map.
 - **Traffic & Collisions**: AI traffic spawns across three lanes (`-0.65`, `0`, `+0.65`) with relative speed checks, glancing lateral bumps, and recycling ahead of the player.
 - **Vehicle Presentation**: Real-time steering roll tilt, speed-linked vertical bobbing, twin racing stripes, rear wing, rim shading, exhaust glow above 35% throttle, and brake-light bloom.
-- **Sound**: Engine note that revs and shifts with speed, plus a tyre screech under braking, synthesized with the Web Audio API.
+- **Sound**: Engine note that revs and shifts with speed, plus a tyre screech under braking and an impact thud on collisions, synthesized with the Web Audio API.
 - **Adaptive Controls**: Full `WASD` and Arrow-key support with live keycap highlighting on the menu, automatic pause on window blur (`P` or tap to resume), and an on-screen touch pad on mobile devices.
 - **Local Persistence**: Automatically stores best distance (`coast-best`), fastest finish time (`coast-time`), and chosen paint color (`coast-color`) in `localStorage`.
 
@@ -43,7 +43,7 @@ coast-run/
 ├── styles/main.css               # Layout, HUD states, keycap guide, responsive rules
 ├── src/
 │   ├── audio/
-│   │   └── SoundController.js    # Synthesized engine and brake sounds
+│   │   └── SoundController.js    # Synthesized engine, brake and crash sounds
 │   ├── core/
 │   │   ├── Config.js             # Immutable tuning constants & derived distances
 │   │   ├── Game.js               # State machine, fixed/clamped RAF loop, win/loss flow
@@ -72,7 +72,7 @@ coast-run/
 | Steer Left | `A` | `←` | Speed-scaled lateral steering with slight speed loss |
 | Steer Right | `D` | `→` | Speed-scaled lateral steering with slight speed loss |
 | Pause / Resume | `P` | Tap screen | Also pauses automatically on window blur |
-| Mute / Unmute | `M` | — | Toggles engine and brake sounds |
+| Mute / Unmute | `M` | — | Toggles all game sounds |
 | Return to Menu | `R` | Restart button | Resets active run and clears held keys |
 | Start / Race Again | `Space` | Start Race button | Launches from the title/results overlay |
 

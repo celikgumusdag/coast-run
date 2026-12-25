@@ -144,7 +144,7 @@ export class Game {
 
   update(dt) {
     this.player.update(dt, this.input, this.track);
-    this.traffic.update(dt, this.player);
+    if (this.traffic.update(dt, this.player)) this.sound.crash();
     this.elapsed += dt;
 
     const cursor = this.player.pos + PLAYER_Z;

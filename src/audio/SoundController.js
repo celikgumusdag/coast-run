@@ -2,7 +2,7 @@ import { CONFIG } from '../core/Config.js';
 
 const GEARS = 4;
 
-/** Engine and brake sounds, synthesized with the Web Audio API (no audio files). */
+/** Engine, brake and crash sounds, synthesized with the Web Audio API (no audio files). */
 export class SoundController {
   constructor() {
     this.ctx = null;
@@ -46,6 +46,36 @@ export class SoundController {
     this._set(this.brakeFilter.frequency, 1400 + ratio * 1200);
   }
 
+  // One-shot impact: a burst of muffled noise over a falling low thud.
+  crash() {
+    if (!this.ctx || this.muted) return;
+    const now = this.ctx.currentTime;
+
+    const burst = this.ctx.createBufferSource();
+    burst.buffer = this.noise;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(3500, now);
+    filter.frequency.exponentialRampToValueAtTime(250, now + 0.45);
+    this._hit(burst, filter, 0.5, 0.5);
+
+    const thud = this.ctx.createOscillator();
+    thud.type = 'triangle';
+    thud.frequency.setValueAtTime(130, now);
+    thud.frequency.exponentialRampToValueAtTime(35, now + 0.25);
+    this._hit(thud, null, 0.4, 0.3);
+  }
+
+  _hit(source, filter, volume, duration) {
+    const now = this.ctx.currentTime;
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    (filter ? source.connect(filter) : source).connect(gain).connect(this.ctx.destination);
+    source.start(now);
+    source.stop(now + duration);
+  }
+
   silence() {
     if (!this.ctx) return;
     for (const gain of [this.engineGain.gain, this.brakeGain.gain]) {
@@ -80,6 +110,7 @@ export class SoundController {
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
 
     const source = ctx.createBufferSource();
+    this.noise = noise;
     source.buffer = noise;
     source.loop = true;
 

@@ -23,7 +23,9 @@ export class TrafficManager {
     };
   }
 
+  // Returns true if the player hit a car during this step.
   update(dt, player) {
+    let hit = false;
     for (let i = 0; i < this.cars.length; i++) {
       const c = this.cars[i];
       c.z += c.v * dt;
@@ -45,6 +47,7 @@ export class TrafficManager {
         player.speed = c.v * 0.5;
         player.x += player.x < c.x ? -0.18 : 0.18;
         player.shake = 14;
+        hit = true;
         c.crash = {
           time: 0,
           duration: 1.2,
@@ -59,5 +62,6 @@ export class TrafficManager {
         );
       }
     }
+    return hit;
   }
 }
