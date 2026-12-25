@@ -5,12 +5,15 @@ const LANES = [-0.65, 0, 0.65];
 export class TrafficManager {
   constructor() {
     this.cars = [];
+    this.count = CONFIG.TRAFFIC_COUNT;
     this.reset();
   }
 
   reset() {
-    this.cars = Array.from({ length: CONFIG.TRAFFIC_COUNT }, (_, i) =>
-      this.createCar(5000 + i * 3600, i)
+    // More cars share the same stretch of road, so they start closer together.
+    const gap = 32400 / this.count;
+    this.cars = Array.from({ length: this.count }, (_, i) =>
+      this.createCar(5000 + i * gap, i)
     );
   }
 

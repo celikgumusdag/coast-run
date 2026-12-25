@@ -33,6 +33,23 @@ export class StorageService {
     }
   }
 
+  getLevel() {
+    try {
+      const level = localStorage.getItem(CONFIG.STORAGE_KEYS.LEVEL);
+      return Object.hasOwn(CONFIG.LEVELS, level) ? level : 'easy';
+    } catch {
+      return 'easy';
+    }
+  }
+
+  setLevel(level) {
+    try {
+      localStorage.setItem(CONFIG.STORAGE_KEYS.LEVEL, level);
+    } catch {
+      // Ignore storage quota / privacy mode errors
+    }
+  }
+
   getPaint(fallback = '#ffd23f') {
     try {
       return localStorage.getItem(CONFIG.STORAGE_KEYS.PAINT) || fallback;

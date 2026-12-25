@@ -11,10 +11,13 @@ export const CONFIG = Object.freeze({
   INITIAL_TIME: 45,
   CHECKPOINT_BONUS: 25,
   TRAFFIC_COUNT: 9,
+  // Cars on the road per difficulty level.
+  LEVELS: Object.freeze({ easy: 9, medium: 14, hard: 19 }),
   STORAGE_KEYS: Object.freeze({
     BEST_KM: 'coast-best',
     FASTEST_TIME: 'coast-time',
     PAINT: 'coast-color',
+    LEVEL: 'coast-level',
   }),
   TRAFFIC_COLORS: Object.freeze(['#9aa5b1', '#4ecdc4', '#b983ff', '#f4f4f8']),
 });

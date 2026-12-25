@@ -36,12 +36,26 @@ export class Game {
       this.storage.setPaint(paint);
     });
     this._bindButtons();
+    this._initLevelPicker();
     this.reset();
     this.hud.refreshRecords();
   }
 
   get touch() { return this.input.touch; }
   get braking() { return this.input.keys.down; }
+
+  _initLevelPicker() {
+    const saved = this.storage.getLevel();
+    this.traffic.count = CONFIG.LEVELS[saved];
+    for (const radio of document.querySelectorAll('[name=level]')) {
+      radio.checked = radio.value === saved;
+      radio.addEventListener('change', () => {
+        this.storage.setLevel(radio.value);
+        this.traffic.count = CONFIG.LEVELS[radio.value];
+        this.traffic.reset();
+      });
+    }
+  }
 
   _bindButtons() {
     const goBtn = document.getElementById('go');

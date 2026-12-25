@@ -24,6 +24,7 @@ Designed as a clean reference project for vanilla web engineering, it pairs nati
 
 - **Checkpoint Time Attack**: Start with **45.0s** on the clock. Passing checkpoints at `1.5 km`, `3.0 km`, and `4.5 km` awards `+25s` and triggers a HUD bonus pulse.
 - **Road & Curve Physics**: Segment-based pseudo-3D projection with sinusoidal curves, off-road speed drag, camera shake, and a live vertical mini-map.
+- **Difficulty Levels**: Easy, Medium and Hard put 9, 14 or 19 cars on the road.
 - **Traffic & Collisions**: AI traffic spawns across three lanes (`-0.65`, `0`, `+0.65`) with relative speed checks, glancing lateral bumps, and recycling ahead of the player.
 - **Vehicle Presentation**: Real-time steering roll tilt, speed-linked vertical bobbing, twin racing stripes, rear wing, rim shading, exhaust glow above 35% throttle, and brake-light bloom.
 - **Sound**: Engine note that revs and shifts with speed, plus a tyre screech under braking and an impact thud on collisions, synthesized with the Web Audio API.
