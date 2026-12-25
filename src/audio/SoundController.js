@@ -69,42 +69,131 @@ export class SoundController {
     this._hit(thud, null, 0.4, 0.3);
   }
 
-  // A small crowd clapping: many short noise bursts at random moments,
-  // swelling quickly and thinning out towards the end.
-  applause(seconds = 4) {
+  // Race-finish celebration: a short victory fanfare, then a crowd that
+  // cheers, whistles and applauds.
+  applause(seconds = 6) {
     if (!this.ctx || this.muted) return;
     this.stopApplause();
     const ctx = this.ctx;
-    const rate = ctx.sampleRate;
-    const buffer = ctx.createBuffer(1, rate * seconds, rate);
-    const data = buffer.getChannelData(0);
-    const clapLength = Math.floor(rate * 0.025);
+    const now = ctx.currentTime;
 
-    for (let i = 0; i < seconds * 110; i++) {
-      const at = Math.random() * (seconds - 0.03);
-      const swell = Math.min(1, at / 0.5) * Math.min(1, (seconds - at) / 1.5);
-      const loudness = (0.25 + Math.random() * 0.75) * swell;
-      const start = Math.floor(at * rate);
-      for (let k = 0; k < clapLength; k++) {
-        data[start + k] += (Math.random() * 2 - 1) * loudness * Math.exp((-6 * k) / clapLength);
+    const out = ctx.createGain();
+    out.connect(ctx.destination);
+    const sources = [];
+    const play = (source, at, stop) => {
+      source.start(now + at);
+      if (stop) source.stop(now + stop);
+      sources.push(source);
+    };
+
+    // Ta-ta-ta-taaa: two slightly detuned saws per note sound like brass.
+    const brass = ctx.createBiquadFilter();
+    brass.type = 'lowpass';
+    brass.frequency.value = 2600;
+    brass.connect(out);
+    const notes = [
+      [[523], 0, 0.13],
+      [[659], 0.15, 0.13],
+      [[784], 0.3, 0.13],
+      [[523, 784, 1047], 0.48, 0.9],
+    ];
+    for (const [chord, at, length] of notes) {
+      for (const freq of chord) {
+        for (const detune of [-6, 6]) {
+          const osc = ctx.createOscillator();
+          osc.type = 'sawtooth';
+          osc.frequency.value = freq;
+          osc.detune.value = detune;
+          const env = ctx.createGain();
+          env.gain.setValueAtTime(0, now + at);
+          env.gain.linearRampToValueAtTime(0.07, now + at + 0.02);
+          env.gain.setValueAtTime(0.07, now + at + length * 0.6);
+          env.gain.linearRampToValueAtTime(0, now + at + length);
+          osc.connect(env).connect(brass);
+          play(osc, at, at + length);
+        }
       }
     }
 
-    const source = ctx.createBufferSource();
-    source.buffer = buffer;
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.value = 1500;
-    filter.Q.value = 0.7;
-    const gain = ctx.createGain();
-    gain.gain.value = 0.45;
-    source.connect(filter).connect(gain).connect(ctx.destination);
-    source.start();
-    this.clapping = source;
+    const crowd = ctx.createBufferSource();
+    crowd.buffer = this._crowdBuffer(seconds);
+    crowd.connect(out);
+    play(crowd, 0.25);
+
+    // Fan whistles: quick upward swoops with a warble.
+    for (const at of [1.1, 2.3, 2.55, 3.9]) {
+      const osc = ctx.createOscillator();
+      const base = 1700 + Math.random() * 500;
+      osc.frequency.setValueAtTime(base, now + at);
+      osc.frequency.exponentialRampToValueAtTime(base * 1.6, now + at + 0.18);
+      osc.frequency.exponentialRampToValueAtTime(base * 1.25, now + at + 0.45);
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0, now + at);
+      env.gain.linearRampToValueAtTime(0.05, now + at + 0.05);
+      env.gain.linearRampToValueAtTime(0, now + at + 0.45);
+      osc.connect(env).connect(out);
+      play(osc, at, at + 0.45);
+    }
+
+    this.clapping = { out, sources };
+  }
+
+  // Many people, each clapping at their own pace and pitch, over a cheering roar.
+  _crowdBuffer(seconds) {
+    const rate = this.ctx.sampleRate;
+    const buffer = this.ctx.createBuffer(1, Math.floor(rate * seconds), rate);
+    const data = buffer.getChannelData(0);
+    const swell = (t) => Math.max(0, Math.min(1, t / 0.6, (seconds - t) / 2));
+
+    // Two-pole resonator, so each sound gets its own pitch.
+    const resonator = (freq, q) => {
+      const r = Math.exp((-Math.PI * freq) / (q * rate));
+      const c = 2 * r * Math.cos((2 * Math.PI * freq) / rate);
+      let y1 = 0;
+      let y2 = 0;
+      return (x) => {
+        const y = x * (1 - r) + c * y1 - r * r * y2;
+        y2 = y1;
+        y1 = y;
+        return y;
+      };
+    };
+
+    const clapLength = Math.floor(rate * 0.03);
+    for (let person = 0; person < 70; person++) {
+      const pitch = 800 + Math.random() * 1800;
+      const gap = 0.2 + Math.random() * 0.12;
+      const volume = 0.15 + Math.random() * 0.35;
+      for (let t = Math.random() * 0.5; t < seconds - 0.05; t += gap * (0.9 + Math.random() * 0.2)) {
+        const clap = resonator(pitch, 1.6);
+        const start = Math.floor(t * rate);
+        const loud = volume * swell(t);
+        for (let k = 0; k < clapLength && start + k < data.length; k++) {
+          data[start + k] += clap(Math.random() * 2 - 1) * loud * Math.exp((-7 * k) / clapLength);
+        }
+      }
+    }
+
+    // The "yeaaah": noise shaped by vowel-like resonances.
+    const vowels = [resonator(650, 5), resonator(1100, 6), resonator(2500, 8)];
+    for (let i = 0; i < data.length; i++) {
+      const t = i / rate;
+      const x = Math.random() * 2 - 1;
+      const wobble = 0.8 + 0.2 * Math.sin(t * 9) * Math.sin(t * 2.3);
+      data[i] += (vowels[0](x) + vowels[1](x) * 0.7 + vowels[2](x) * 0.35) * 0.55 * wobble * swell(t);
+    }
+
+    // Keep the loudest peak at a known level.
+    let peak = 0;
+    for (const v of data) peak = Math.max(peak, Math.abs(v));
+    for (let i = 0; i < data.length; i++) data[i] *= 0.6 / (peak || 1);
+    return buffer;
   }
 
   stopApplause() {
-    this.clapping?.stop();
+    if (!this.clapping) return;
+    this.clapping.out.disconnect();
+    for (const source of this.clapping.sources) source.stop();
     this.clapping = null;
   }
 
