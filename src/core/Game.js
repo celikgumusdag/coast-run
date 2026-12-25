@@ -151,6 +151,7 @@ export class Game {
 
   start() {
     this.reset();
+    this.sound.stopApplause();
     this.state = 'race';
     this.sound.unlock();
     this.hud.showRace(this.input.touch);
@@ -158,6 +159,7 @@ export class Game {
 
   home() {
     this.reset();
+    this.sound.stopApplause();
     this.state = 'menu';
     this.input.clear();
     this.hud.showHome();
@@ -172,6 +174,7 @@ export class Game {
     let fastestTime = this.storage.getFastestTime();
     if (won) {
       this.party = true;
+      this.sound.applause();
       fastestTime = fastestTime > 0 ? Math.min(this.elapsed, fastestTime) : this.elapsed;
       this.storage.setFastestTime(fastestTime);
     }

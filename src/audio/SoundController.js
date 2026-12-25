@@ -23,7 +23,10 @@ export class SoundController {
 
   toggleMute() {
     this.muted = !this.muted;
-    if (this.muted) this.silence();
+    if (this.muted) {
+      this.silence();
+      this.stopApplause();
+    }
   }
 
   update({ speed, gas, braking }) {
@@ -64,6 +67,45 @@ export class SoundController {
     thud.frequency.setValueAtTime(130, now);
     thud.frequency.exponentialRampToValueAtTime(35, now + 0.25);
     this._hit(thud, null, 0.4, 0.3);
+  }
+
+  // A small crowd clapping: many short noise bursts at random moments,
+  // swelling quickly and thinning out towards the end.
+  applause(seconds = 4) {
+    if (!this.ctx || this.muted) return;
+    this.stopApplause();
+    const ctx = this.ctx;
+    const rate = ctx.sampleRate;
+    const buffer = ctx.createBuffer(1, rate * seconds, rate);
+    const data = buffer.getChannelData(0);
+    const clapLength = Math.floor(rate * 0.025);
+
+    for (let i = 0; i < seconds * 110; i++) {
+      const at = Math.random() * (seconds - 0.03);
+      const swell = Math.min(1, at / 0.5) * Math.min(1, (seconds - at) / 1.5);
+      const loudness = (0.25 + Math.random() * 0.75) * swell;
+      const start = Math.floor(at * rate);
+      for (let k = 0; k < clapLength; k++) {
+        data[start + k] += (Math.random() * 2 - 1) * loudness * Math.exp((-6 * k) / clapLength);
+      }
+    }
+
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 1500;
+    filter.Q.value = 0.7;
+    const gain = ctx.createGain();
+    gain.gain.value = 0.45;
+    source.connect(filter).connect(gain).connect(ctx.destination);
+    source.start();
+    this.clapping = source;
+  }
+
+  stopApplause() {
+    this.clapping?.stop();
+    this.clapping = null;
   }
 
   _hit(source, filter, volume, duration) {
