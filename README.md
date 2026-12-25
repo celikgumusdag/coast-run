@@ -62,6 +62,7 @@ coast-run/
 │   │   ├── CarPicker.js          # Swipeable car color preview
 │   │   └── HudController.js      # DOM HUD updates, timer warnings, menu states
 │   └── main.js                   # Application bootstrap
+├── icons/                        # Favicon and home screen icon
 ├── index.html
 └── .gitignore
 ```
