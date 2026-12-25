@@ -195,7 +195,9 @@ export class Renderer {
 
     const me = ((CONFIG.DEPTH / PLAYER_Z) * CONFIG.ROAD * PW) / 2;
     const bob = state === 'race' && !this.calmMotion ? Math.sin(elapsed * 26) * (player.speed / CONFIG.MAX_SPEED) * 2.2 : 0;
-    const bottomOffset = game.touch ? 100 : 24;
+    // Toddler Mode has taller steering buttons: upright the car sits above them,
+    // sideways it sits between them.
+    const bottomOffset = game.touch ? (game.toddler ? (W > H ? 24 : 160) : 100) : 24;
 
     drawPlayerCar(ctx, W / 2, H - bottomOffset + bob, me * 0.44, player.car.id, {
       brake: Boolean(game.braking),

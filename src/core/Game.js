@@ -138,7 +138,7 @@ export class Game {
     if (this.state !== 'pause') return;
     this.state = 'race';
     this.sound.unlock();
-    if (TOUCH_SCREEN) this.hud.showRace(this.input.touch);
+    if (TOUCH_SCREEN) this.hud.showRace(this.input.touch, this.toddler);
   }
 
   // Carries on from where time ran out: no clock, no finish line.
@@ -151,7 +151,7 @@ export class Game {
     this.sound.stopApplause();
     this.state = 'race';
     this.sound.unlock();
-    this.hud.showRace(this.input.touch);
+    this.hud.showRace(this.input.touch, this.toddler);
   }
 
   get finish() {
@@ -187,7 +187,7 @@ export class Game {
     this.sound.stopApplause();
     this.state = 'race';
     this.sound.unlock();
-    this.hud.showRace(this.input.touch);
+    this.hud.showRace(this.input.touch, this.toddler);
   }
 
   home() {

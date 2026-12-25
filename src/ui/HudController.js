@@ -48,7 +48,8 @@ export class HudController {
     this.el.timerBox.classList.toggle('bonus', bonusAnim > 0);
   }
 
-  showRace(touch) {
+  showRace(touch, toddler = false) {
+    this.el.pad.classList.toggle('toddler', toddler);
     this.el.toddler.hidden = true;
     this.el.menu.classList.remove('over', 'paused');
     this.el.menu.hidden = true;

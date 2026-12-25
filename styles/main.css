@@ -388,3 +388,12 @@ canvas, #pad { touch-action: none; }
 #toddler { display: flex; align-items: center; justify-content: center; gap: 12px; width: min(100%, 340px); min-height: 96px; margin: 18px auto 6px; padding: 14px 18px; font-size: 32px; white-space: nowrap; background: linear-gradient(180deg, #a8e6ff, #4cc3ff); box-shadow: 0 6px 0 #1b6f9f, 0 12px 24px #00000055; }
 #toddler svg { width: 66px; height: 66px; flex: none; }
 #toddler[hidden] { display: none; }
+
+/* Toddler Mode: no brake, and steering buttons twice as tall and wider */
+#pad.toddler [data-k="down"] { display: none; }
+#pad.toddler button { padding: 0; min-height: 124px; font-size: 52px; }
+@media (orientation: landscape) {
+  /* One button in each corner, leaving the car in view between them */
+  #pad.toddler { justify-content: space-between; }
+  #pad.toddler button { flex: 0 0 30%; }
+}
