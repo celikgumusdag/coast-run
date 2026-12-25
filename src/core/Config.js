@@ -9,7 +9,7 @@ export const CONFIG = Object.freeze({
   CHECKPOINT_METERS: 1500,
   CHECKPOINT_COUNT: 4,
   INITIAL_TIME: 45,
-  CHECKPOINT_BONUS: 25,
+  CHECKPOINT_BONUS: 30,
   CRASH_PENALTY: 1,
   // Per difficulty: cars on the road, then the share of them that
   // wander between lanes (weave) or swerve into the player's path (cut).

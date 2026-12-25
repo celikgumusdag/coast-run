@@ -201,7 +201,7 @@ export class Renderer {
       ctx.fillStyle = '#ffd23f';
       ctx.textAlign = 'center';
       ctx.font = "34px 'Racing Sans One', Impact, sans-serif";
-      ctx.fillText('Checkpoint! +25 s', W / 2, H * 0.3);
+      ctx.fillText(`Checkpoint! +${CONFIG.CHECKPOINT_BONUS} s`, W / 2, H * 0.3);
     }
 
     if (state === 'pause' && !TOUCH_SCREEN) {

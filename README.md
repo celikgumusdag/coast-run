@@ -10,7 +10,7 @@
 
 ## Overview
 
-**Coast Run** is a lightweight, object-oriented arcade racer inspired by classic 16-bit highway games. You swipe the car to pick a paint job, accelerate down a winding coastal road at dusk, weave through multi-lane traffic, and hit checkpoints every **1.5 km** to earn **+25s** before reaching the **6.00 km** finish line.
+**Coast Run** is a lightweight, object-oriented arcade racer inspired by classic 16-bit highway games. You swipe the car to pick a paint job, accelerate down a winding coastal road at dusk, weave through multi-lane traffic, and hit checkpoints every **1.5 km** to earn **+30s** before reaching the **6.00 km** finish line.
 
 Designed as a clean reference project for vanilla web engineering, it pairs native ES modules (`<script type="module">`) and HTML5 2D Canvas rendering with responsive HUD states, `localStorage` persistence, and an interactive keyboard-control guide.
 
@@ -22,7 +22,7 @@ Designed as a clean reference project for vanilla web engineering, it pairs nati
 
 ## Core Gameplay & Mechanics
 
-- **Checkpoint Time Attack**: Start with **45.0s** on the clock. Passing checkpoints at `1.5 km`, `3.0 km`, and `4.5 km` awards `+25s` and triggers a HUD bonus pulse.
+- **Checkpoint Time Attack**: Start with **45.0s** on the clock. Passing checkpoints at `1.5 km`, `3.0 km`, and `4.5 km` awards `+30s` and triggers a HUD bonus pulse.
 - **Road & Curve Physics**: Segment-based pseudo-3D projection with sinusoidal curves, off-road speed drag, camera shake, and a live vertical mini-map.
 - **Difficulty Levels**: Easy, Medium and Hard put 9, 14 or 18 cars on the road. On Medium some cars change lanes; on Hard some also swerve into your path.
 - **Crash Penalty**: Every collision takes 1s off the clock, shown as a red `-1 s` effect.
@@ -97,7 +97,7 @@ Then open the local URL printed in your terminal (e.g., `http://localhost:3000` 
 
 Key gameplay parameters live in `src/core/Config.js`:
 
-- `INITIAL_TIME` / `CHECKPOINT_BONUS`: Starting countdown (`45`) and checkpoint reward (`25`).
+- `INITIAL_TIME` / `CHECKPOINT_BONUS`: Starting countdown (`45`) and checkpoint reward (`30`).
 - `CHECKPOINT_METERS` / `CHECKPOINT_COUNT`: Spacing (`1500`) and total legs (`4`, yielding a `6.00 km` race).
 - `MAX_SPEED` / `TRAFFIC_COUNT`: Top simulation speed (`12000`) and active traffic density (`9`).
 - `DRAW` / `SEG`: Horizon draw distance (`140` segments) and segment length (`200`).
