@@ -53,6 +53,11 @@ export class Renderer {
     const { ctx, view, calmMotion } = this;
     const { player } = scene;
 
+    // The canvas can change size without a window resize: Safari may run the
+    // script before the stylesheet applies, and its toolbars come and go.
+    const { clientWidth, clientHeight } = this.canvas;
+    if (clientWidth !== view.width || clientHeight !== view.height) this.resize();
+
     drawSky(ctx, view);
 
     // Everything in the world shakes together after a knock. Only during the
