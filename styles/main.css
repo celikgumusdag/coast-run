@@ -270,6 +270,11 @@ kbd.space small { font-size: 10.5px; }
 /* No pinch or double-tap zoom on touch screens; the menu still scrolls */
 html { touch-action: pan-x pan-y; }
 
+/* Keyboard help is useless on touch screens */
+@media (hover: none) and (pointer: coarse) {
+  .kb-wrap { display: none; }
+}
+
 canvas, #pad { touch-action: none; }
 #pad { position: absolute; bottom: 16px; left: 12px; right: 12px; display: flex; gap: 10px; }
 #pad button { opacity: .85; padding: 18px 0; flex: 1; }

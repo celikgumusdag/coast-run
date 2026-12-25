@@ -23,6 +23,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      # A new folder name on every deployment means browsers cannot mix old and new files.
+      # The unversioned folders stay, so a cached index.html keeps working.
+      - name: Version the site files
+        run: |
+          V="v-${GITHUB_SHA::8}"
+          mkdir "$V"
+          cp -r src styles "$V/"
+          sed -i "s|\./src/|./$V/src/|g; s|\./styles/|./$V/styles/|g; s|__VERSION__|$V|g" index.html
+          echo "{\"version\":\"$V\"}" > version.json
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
