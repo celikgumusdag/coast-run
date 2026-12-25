@@ -10,7 +10,7 @@
 
 ## Overview
 
-**Coast Run** is a lightweight, object-oriented arcade racer inspired by classic 16-bit highway games. You swipe the car to pick a paint job, accelerate down a winding coastal road at dusk, weave through multi-lane traffic, and hit checkpoints every **1.5 km** to earn **+30s** before reaching the **6.00 km** finish line.
+**Coast Run** is a lightweight, object-oriented arcade racer inspired by classic 16-bit highway games. You swipe to pick one of ten cars, accelerate down a winding coastal road at dusk, weave through multi-lane traffic, and hit checkpoints every **1.5 km** to earn **+30s** before reaching the **6.00 km** finish line.
 
 Designed as a clean reference project for vanilla web engineering, it pairs native ES modules (`<script type="module">`) and HTML5 2D Canvas rendering with responsive HUD states, `localStorage` persistence, and an interactive keyboard-control guide.
 
@@ -30,7 +30,7 @@ Designed as a clean reference project for vanilla web engineering, it pairs nati
 - **Vehicle Presentation**: Real-time steering roll tilt, speed-linked vertical bobbing, twin racing stripes, rear wing, rim shading, exhaust glow above 35% throttle, and brake-light bloom.
 - **Sound**: Engine note that revs and shifts with speed, plus a tyre screech under braking an impact thud on collisions applause when you finish and a disappointed crowd when time runs out, synthesized with the Web Audio API.
 - **Adaptive Controls**: Full `WASD` and Arrow-key support with live keycap highlighting on the menu, automatic pause on window blur (`P` or tap to resume), and an on-screen touch pad on mobile devices.
-- **Local Persistence**: Automatically stores best distance (`coast-best`), fastest finish time (`coast-time`), and chosen paint color (`coast-color`) in `localStorage`.
+- **Local Persistence**: Automatically stores best distance (`coast-best`), fastest finish time (`coast-time`), and chosen car (`coast-car`) in `localStorage`.
 
 ## Architecture
 

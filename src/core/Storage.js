@@ -50,17 +50,17 @@ export class StorageService {
     }
   }
 
-  getPaint(fallback = '#ffd23f') {
+  getCar() {
     try {
-      return localStorage.getItem(CONFIG.STORAGE_KEYS.PAINT) || fallback;
+      return localStorage.getItem(CONFIG.STORAGE_KEYS.CAR);
     } catch {
-      return fallback;
+      return null;
     }
   }
 
-  setPaint(hex) {
+  setCar(id) {
     try {
-      localStorage.setItem(CONFIG.STORAGE_KEYS.PAINT, hex);
+      localStorage.setItem(CONFIG.STORAGE_KEYS.CAR, id);
     } catch {
       // Ignore storage quota / privacy mode errors
     }

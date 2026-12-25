@@ -1,4 +1,4 @@
-// Car colors the player can pick. Traffic uses all of them except that one.
+// Traffic colors. The one closest to the player's car is left out.
 export const PAINTS = [
   ['#ffd23f', 'Yellow'],
   ['#e3132c', 'Red'],
@@ -36,7 +36,7 @@ export const CONFIG = Object.freeze({
   STORAGE_KEYS: Object.freeze({
     BEST_KM: 'coast-best',
     FASTEST_TIME: 'coast-time',
-    PAINT: 'coast-color',
+    CAR: 'coast-car',
     LEVEL: 'coast-level',
   }),
 });

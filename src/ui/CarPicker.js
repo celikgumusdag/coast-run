@@ -1,22 +1,21 @@
-import { PAINTS } from '../core/Config.js';
-import { drawCar } from '../rendering/Sprites.js';
+import { CARS, drawPlayerCar } from '../rendering/Cars.js';
 
 const WIDTH = 220;
-const HEIGHT = 120;
+const HEIGHT = 155;
 const SWIPE_MIN = 40;
 
-/** Menu car preview. Swipe, use the arrow buttons or arrow keys to repaint it. */
+/** Menu car preview. Swipe, use the arrow buttons or arrow keys to change cars. */
 export class CarPicker {
-  constructor(root, paint, onChange) {
+  constructor(root, carId, onChange) {
     this.onChange = onChange;
-    this.index = Math.max(0, PAINTS.findIndex(([hex]) => hex === paint));
+    this.index = Math.max(0, CARS.findIndex((car) => car.id === carId));
     this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     this.stage = root.querySelector('.car-stage');
     this.canvas = root.querySelector('canvas');
     this.name = root.querySelector('.car-name');
     this.dots = root.querySelector('.car-dots');
-    this.dots.append(...PAINTS.map(() => document.createElement('i')));
+    this.dots.append(...CARS.map(() => document.createElement('i')));
 
     const dpr = Math.min(devicePixelRatio || 1, 3);
     this.canvas.width = WIDTH * dpr;
@@ -36,8 +35,8 @@ export class CarPicker {
   }
 
   step(dir) {
-    this.index = (this.index + dir + PAINTS.length) % PAINTS.length;
-    this.onChange(PAINTS[this.index][0]);
+    this.index = (this.index + dir + CARS.length) % CARS.length;
+    this.onChange(CARS[this.index]);
     this._show();
     // The new car drives in from the side it was pulled from.
     if (!this.calm) {
@@ -67,17 +66,17 @@ export class CarPicker {
       if (startX === null) return;
       const dx = e.clientX - startX;
       release();
-      // Swiping left brings the next color, as in a photo gallery.
+      // Swiping left brings the next car, as in a photo gallery.
       if (Math.abs(dx) >= SWIPE_MIN) this.step(dx < 0 ? 1 : -1);
     });
     this.stage.addEventListener('pointercancel', release);
   }
 
   _show() {
-    const [hex, label] = PAINTS[this.index];
+    const { id, name } = CARS[this.index];
     this.ctx.clearRect(0, 0, WIDTH, HEIGHT);
-    drawCar(this.ctx, WIDTH / 2, HEIGHT - 10, 150, hex, { isPlayer: true });
-    this.name.textContent = label;
+    drawPlayerCar(this.ctx, WIDTH / 2, HEIGHT - 7, 140, id);
+    this.name.textContent = name;
     [...this.dots.children].forEach((dot, i) => dot.classList.toggle('on', i === this.index));
   }
 }

@@ -1,4 +1,5 @@
 import { CONFIG, CHECKPOINT_DIST, FINISH_DIST, MARKER_OFFSET, PLAYER_Z, TOUCH_SCREEN } from '../core/Config.js';
+import { drawPlayerCar } from './Cars.js';
 import { box, createPalmSprite, drawCar, poly } from './Sprites.js';
 
 const hash = (n) => {
@@ -196,9 +197,8 @@ export class Renderer {
     const bob = state === 'race' && !this.calmMotion ? Math.sin(elapsed * 26) * (player.speed / CONFIG.MAX_SPEED) * 2.2 : 0;
     const bottomOffset = game.touch ? 100 : 24;
 
-    drawCar(ctx, W / 2, H - bottomOffset + bob, me * 0.44, player.paint, {
+    drawPlayerCar(ctx, W / 2, H - bottomOffset + bob, me * 0.44, player.car.id, {
       brake: Boolean(game.braking),
-      isPlayer: true,
       steerTilt: player.steerTilt,
       speedRatio: player.speed / CONFIG.MAX_SPEED,
     });
@@ -337,7 +337,7 @@ export class Renderer {
       box(ctx, (k % 6 + ((k / 6) | 0)) % 2 ? '#17172b' : '#fff', cx - 15 + (k % 6) * 5, y(FINISH_DIST) - 5 + ((k / 6) | 0) * 5, 5, 5);
     }
 
-    ctx.fillStyle = player.paint;
+    ctx.fillStyle = player.car.traffic;
     ctx.strokeStyle = '#fff';
     ctx.lineWidth = 2;
     ctx.beginPath();

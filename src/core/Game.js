@@ -1,3 +1,4 @@
+import { CARS } from '../rendering/Cars.js';
 import { CONFIG, CHECKPOINT_DIST, FINISH_DIST, MARKER_OFFSET, PLAYER_Z, TOUCH_SCREEN } from './Config.js';
 import { SoundController } from '../audio/SoundController.js';
 import { StorageService } from './Storage.js';
@@ -13,9 +14,9 @@ export class Game {
   constructor(canvas, padElement) {
     this.storage = new StorageService();
     this.track = new Track();
-    this.player = new PlayerCar(this.storage.getPaint());
+    this.player = new PlayerCar(CARS.find((car) => car.id === this.storage.getCar()) || CARS[0]);
     this.traffic = new TrafficManager();
-    this.traffic.playerPaint = this.player.paint;
+    this.traffic.playerPaint = this.player.car.traffic;
     this.renderer = new Renderer(canvas, matchMedia('(prefers-reduced-motion: reduce)').matches);
     this.hud = new HudController(this.storage);
     this.sound = new SoundController();
@@ -35,10 +36,10 @@ export class Game {
     this.party = false;
     this.lastFrame = 0;
 
-    new CarPicker(document.getElementById('garage'), this.player.paint, (paint) => {
-      this.player.paint = paint;
-      this.storage.setPaint(paint);
-      this.traffic.playerPaint = paint;
+    new CarPicker(document.getElementById('garage'), this.player.car.id, (car) => {
+      this.player.car = car;
+      this.storage.setCar(car.id);
+      this.traffic.playerPaint = car.traffic;
       this.traffic.reset();
     });
     this._bindButtons();

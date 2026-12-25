@@ -1,8 +1,8 @@
 import { CONFIG, PLAYER_Z } from '../core/Config.js';
 
 export class PlayerCar {
-  constructor(paint = '#ffd23f') {
-    this.paint = paint;
+  constructor(car) {
+    this.car = car;
     this.reset();
   }
 

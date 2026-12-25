@@ -19,13 +19,11 @@ export function box(ctx, color, x, y, w, h) {
   ctx.fillRect(x, y, w, h);
 }
 
-export function drawCar(ctx, cx, by, w, color, { brake = false, isPlayer = false, steerTilt = 0, speedRatio = 0 } = {}) {
+export function drawCar(ctx, cx, by, w, color, { brake = false } = {}) {
   const h = w * 0.62;
-  const roll = isPlayer ? steerTilt * 0.065 : 0;
 
   ctx.save();
   ctx.translate(cx, by);
-  if (roll) ctx.rotate(roll);
 
   box(ctx, '#0005', -w * 0.6, -h * 0.06, w * 1.2, h * 0.16);
   for (const sx of [-0.54, 0.34]) {
@@ -34,11 +32,6 @@ export function drawCar(ctx, cx, by, w, color, { brake = false, isPlayer = false
   }
 
   box(ctx, '#10111c', -w * 0.38, -h * 0.22, w * 0.76, h * 0.14);
-  if (isPlayer && speedRatio > 0.35) {
-    box(ctx, '#ff9f1c', -w * 0.32, -h * 0.17, w * 0.09, h * 0.08);
-    box(ctx, '#ff9f1c', w * 0.23, -h * 0.17, w * 0.09, h * 0.08);
-  }
-
   box(ctx, shadeHex(color, -26), -w * 0.54, -h * 0.54, w * 1.08, h * 0.28);
   box(ctx, color, -w * 0.5, -h * 0.72, w, h * 0.36);
   box(ctx, '#fff6e9cc', -w * 0.14, -h * 0.72, w * 0.08, h * 0.36);
@@ -47,12 +40,6 @@ export function drawCar(ctx, cx, by, w, color, { brake = false, isPlayer = false
   poly(ctx, shadeHex(color, 18), -w * 0.36, -h * 0.72, -w * 0.25, -h * 1.06, w * 0.25, -h * 1.06, w * 0.36, -h * 0.72);
   poly(ctx, '#1c2548', -w * 0.3, -h * 0.75, -w * 0.21, -h * 0.99, w * 0.21, -h * 0.99, w * 0.3, -h * 0.75);
   poly(ctx, '#fff6e955', -w * 0.16, -h * 0.98, -w * 0.11, -h * 0.98, -w * 0.18, -h * 0.76, -w * 0.25, -h * 0.76);
-
-  if (isPlayer) {
-    box(ctx, shadeHex(color, -35), -w * 0.49, -h * 1.12, w * 0.98, h * 0.09);
-    box(ctx, '#141522', -w * 0.38, -h * 1.04, w * 0.07, h * 0.16);
-    box(ctx, '#141522', w * 0.31, -h * 1.04, w * 0.07, h * 0.16);
-  }
 
   const lamp = brake ? '#ff2a2a' : '#9b1c31';
   box(ctx, lamp, -w * 0.46, -h * 0.58, w * 0.24, h * 0.15);
