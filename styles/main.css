@@ -276,6 +276,9 @@ kbd.space small { font-size: 10.5px; }
   kbd { font-size: 14px; }
 }
 
+/* No pinch or double-tap zoom on touch screens; the menu still scrolls */
+html { touch-action: pan-x pan-y; }
+
 canvas, #pad { touch-action: none; }
 #pad { position: absolute; bottom: 16px; left: 12px; right: 12px; display: flex; gap: 10px; }
 #pad button { opacity: .85; padding: 18px 0; flex: 1; }
