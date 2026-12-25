@@ -25,8 +25,11 @@ export class HudController {
   refreshRecords() {
     const bestKm = this.storage.getBestKm();
     const fastest = this.storage.getFastestTime();
+    // A record is listed only once there is one to show.
+    this.el.bestKm.parentElement.hidden = bestKm <= 0;
+    this.el.bestTime.parentElement.hidden = fastest <= 0;
     this.el.bestKm.textContent = `${bestKm.toFixed(2)} km`;
-    this.el.bestTime.textContent = fastest > 0 ? `${fastest.toFixed(1)} s` : '--';
+    this.el.bestTime.textContent = `${fastest.toFixed(1)} s`;
   }
 
   syncHud(game) {
