@@ -18,7 +18,7 @@ export class CarPicker {
     this.dots = root.querySelector('.car-dots');
     this.dots.append(...PAINTS.map(() => document.createElement('i')));
 
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const dpr = Math.min(devicePixelRatio || 1, 3);
     this.canvas.width = WIDTH * dpr;
     this.canvas.height = HEIGHT * dpr;
     this.ctx = this.canvas.getContext('2d');
