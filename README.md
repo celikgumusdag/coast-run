@@ -55,10 +55,12 @@ Offered when time runs out on **Easy**. It starts by itself after 5 seconds with
 
 ## Controls
 
+On touch screens the steering and brake buttons fade out 5 seconds into a race and keep working in the same places. Toddler Mode always shows its buttons.
+
 | Action | Keyboard | Touch |
 | :--- | :---: | :--- |
 | Accelerate | `W` / `↑` | Automatic |
-| Brake | `S` / `↓` | STOP button |
+| Brake | `S` / `↓` | BRAKE button |
 | Steer | `A` `D` / `←` `→` | Arrow buttons |
 | Pause / resume | `P` | Pause, then Resume |
 | Mute | `M` | |

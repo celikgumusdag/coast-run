@@ -13,6 +13,29 @@ test('pause panel offers Resume, Restart and Main Menu', async ({ game }) => {
   await expect(game.locator('#go')).toHaveText('Start Race');
 });
 
+test('buttons fade after five seconds but still work; Toddler Mode keeps them', async ({
+  game,
+}) => {
+  await game.locator('#go').tap();
+  const brake = game.locator('#pad [data-k=down]');
+  await expect(brake).toHaveText('BRAKE');
+  await expect(brake).toHaveCSS('opacity', '1');
+
+  await game.clock.runFor(6000);
+  await expect(brake).toHaveCSS('opacity', '0');
+  const speed = async () => Number.parseInt((await game.locator('#spd').textContent()) ?? '', 10);
+  const before = await speed();
+  await brake.dispatchEvent('pointerdown');
+  await game.clock.runFor(500);
+  expect(await speed()).toBeLessThan(before);
+  await brake.dispatchEvent('pointerup');
+
+  await runUntilVisible(game, '#toddler');
+  await game.locator('#toddler').tap();
+  await game.clock.runFor(8000);
+  await expect(game.locator('#pad [data-k=left]')).toHaveCSS('opacity', '1');
+});
+
 test('Toddler Mode starts by itself and can be finished', async ({ game }) => {
   test.setTimeout(240_000);
   await game.locator('#go').tap();

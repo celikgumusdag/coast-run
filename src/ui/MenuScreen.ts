@@ -35,6 +35,11 @@ export class MenuScreen {
     this.countdown.textContent = String(seconds);
   }
 
+  /** Hides the touch buttons from view; they keep working where they were. */
+  setPadInvisible(invisible: boolean): void {
+    this.pad.classList.toggle('invisible', invisible);
+  }
+
   showRace(touch: boolean, toddler: boolean): void {
     this.pad.classList.toggle('toddler', toddler);
     this.toddler.hidden = true;

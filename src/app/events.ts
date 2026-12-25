@@ -8,6 +8,8 @@ export interface GameEvents {
   resumed: { toddler: boolean; touch: boolean };
   returnedHome: undefined;
   crashed: undefined;
+  /** Whether the touch buttons should be out of sight; sent every frame. */
+  padInvisible: boolean;
   raceEnded: RaceResult;
   /** Whole seconds until Toddler Mode starts; 0 when not counting. */
   countdown: number;

@@ -27,6 +27,7 @@ export function connectFeedback(
     menu.showHome();
   });
   bus.on('crashed', () => sound.crash());
+  bus.on('padInvisible', (invisible) => menu.setPadInvisible(invisible));
   bus.on('raceEnded', (result) => {
     if (result.won) sound.applause();
     else sound.disappointed();
