@@ -19,7 +19,11 @@ export const CONFIG = Object.freeze({
   METERS_PER_UNIT: 154,
   CHECKPOINT_METERS: 1500,
   CHECKPOINT_COUNT: 4,
-  INITIAL_TIME: 45,
+  INITIAL_TIME: 30,
+  // Extra time for driving over the marker halfway to each checkpoint,
+  // and how far from the road's middle still counts.
+  MARKER_BONUS: 10,
+  MARKER_HALF_WIDTH: 0.33,
   CHECKPOINT_BONUS: 30,
   CRASH_PENALTY: 1,
   // Per difficulty: cars on the road, then the share of them that
@@ -39,6 +43,7 @@ export const CONFIG = Object.freeze({
 
 export const CHECKPOINT_DIST = CONFIG.CHECKPOINT_METERS * CONFIG.METERS_PER_UNIT;
 export const FINISH_DIST = CHECKPOINT_DIST * CONFIG.CHECKPOINT_COUNT;
+export const MARKER_OFFSET = CHECKPOINT_DIST / 2;
 export const PLAYER_Z = CONFIG.CAM * CONFIG.DEPTH;
 
 // Same query the stylesheet uses to hide the keyboard help.

@@ -1,4 +1,4 @@
-import { TOUCH_SCREEN } from '../core/Config.js';
+import { CONFIG, TOUCH_SCREEN } from '../core/Config.js';
 
 export class HudController {
   constructor(storage) {
@@ -33,7 +33,7 @@ export class HudController {
     const { state, time, maxTimeRef, bonusAnim, player } = game;
     const sec = Math.ceil(time);
 
-    this.el.time.textContent = state === 'menu' ? '45.0s' : `${time.toFixed(1)}s`;
+    this.el.time.textContent = state === 'menu' ? `${CONFIG.INITIAL_TIME.toFixed(1)}s` : `${time.toFixed(1)}s`;
     this.el.dist.textContent = `${player.distanceKm.toFixed(2)} km`;
     this.el.spd.textContent = `${player.speedKmh} km/h`;
 

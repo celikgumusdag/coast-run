@@ -1,4 +1,4 @@
-import { CONFIG, CHECKPOINT_DIST, FINISH_DIST, PLAYER_Z, TOUCH_SCREEN } from '../core/Config.js';
+import { CONFIG, CHECKPOINT_DIST, FINISH_DIST, MARKER_OFFSET, PLAYER_Z, TOUCH_SCREEN } from '../core/Config.js';
 import { box, createPalmSprite, drawCar, poly } from './Sprites.js';
 
 const hash = (n) => {
@@ -94,6 +94,8 @@ export class Renderer {
       dx += track.curveAt(base + n);
     }
 
+    let marker = null;
+
     for (let n = CONFIG.DRAW - 1; n > 0; n--) {
       const a = pts[n];
       const b = pts[n + 1];
@@ -142,6 +144,13 @@ export class Renderer {
         strip('#ffd23f', -1, 1);
       }
 
+      // Time marker: a painted pad in the middle lane with a sign above it.
+      const markerAt = segIdx * CONFIG.SEG - game.nextMarker;
+      if (game.nextMarker < FINISH_DIST && markerAt >= 0 && markerAt < CONFIG.SEG * 6) {
+        strip('#35d0a0', -CONFIG.MARKER_HALF_WIDTH, CONFIG.MARKER_HALF_WIDTH);
+        if (markerAt < CONFIG.SEG) marker = { x: a.x, y: a.y, r: a.w * 0.34 };
+      }
+
       if (segIdx * CONFIG.SEG >= FINISH_DIST && segIdx * CONFIG.SEG < FINISH_DIST + CONFIG.SEG * 6) {
         for (let k = 0; k < 8; k++) {
           strip((k + ((segIdx / 3) | 0)) % 2 ? '#17172b' : '#fff', -1 + k / 4, -0.75 + k / 4);
@@ -180,6 +189,9 @@ export class Renderer {
       }
     }
 
+    // Drawn after the road loop so nearer road strips don't paint over it.
+    if (marker) this.drawMarker(marker);
+
     const me = ((CONFIG.DEPTH / PLAYER_Z) * CONFIG.ROAD * PW) / 2;
     const bob = state === 'race' && !this.calmMotion ? Math.sin(elapsed * 26) * (player.speed / CONFIG.MAX_SPEED) * 2.2 : 0;
     const bottomOffset = game.touch ? 100 : 24;
@@ -196,6 +208,7 @@ export class Renderer {
     if (state !== 'menu') this.drawMiniMap(player, nextCheckpoint);
 
     if (game.penaltyAnim > 0 && state === 'race') this.drawPenalty(game.penaltyAnim);
+    if (game.markerAnim > 0 && state === 'race') this.drawMarkerBonus(game.markerAnim);
 
     if (flash > 0) {
       ctx.fillStyle = '#ffd23f';
@@ -228,6 +241,42 @@ export class Renderer {
     ctx.strokeStyle = '#fff6e9';
     ctx.fillStyle = '#e3132c';
     const text = `-${CONFIG.CRASH_PENALTY} s`;
+    ctx.strokeText(text, W / 2, y);
+    ctx.fillText(text, W / 2, y);
+    ctx.restore();
+  }
+
+  drawMarker({ x, y, r }) {
+    const { ctx } = this;
+    if (r < 2) return;
+    ctx.save();
+    ctx.fillStyle = '#35d0a0';
+    ctx.strokeStyle = '#fff6e9';
+    ctx.lineWidth = r * 0.14;
+    ctx.beginPath();
+    ctx.arc(x, y - r * 1.5, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#17172b';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `800 ${r * 0.8}px system-ui, sans-serif`;
+    ctx.fillText(`+${CONFIG.MARKER_BONUS}`, x, y - r * 1.5);
+    ctx.restore();
+  }
+
+  // A rising "+10 s" after picking up a marker; `life` runs from 1 to 0.
+  drawMarkerBonus(life) {
+    const { ctx, width: W, height: H } = this;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, life * 2);
+    const y = H * 0.38 - (this.calmMotion ? 0 : (1 - life) * 60);
+    ctx.textAlign = 'center';
+    ctx.font = "54px 'Racing Sans One', Impact, sans-serif";
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#17172b';
+    ctx.fillStyle = '#35d0a0';
+    const text = `+${CONFIG.MARKER_BONUS} s`;
     ctx.strokeText(text, W / 2, y);
     ctx.fillText(text, W / 2, y);
     ctx.restore();

@@ -1,4 +1,4 @@
-import { CONFIG, CHECKPOINT_DIST, FINISH_DIST, PLAYER_Z, TOUCH_SCREEN } from './Config.js';
+import { CONFIG, CHECKPOINT_DIST, FINISH_DIST, MARKER_OFFSET, PLAYER_Z, TOUCH_SCREEN } from './Config.js';
 import { SoundController } from '../audio/SoundController.js';
 import { StorageService } from './Storage.js';
 import { InputManager } from './InputManager.js';
@@ -30,6 +30,8 @@ export class Game {
     this.flash = 0;
     this.bonusAnim = 0;
     this.penaltyAnim = 0;
+    this.markerAnim = 0;
+    this.nextMarker = MARKER_OFFSET;
     this.party = false;
     this.lastFrame = 0;
 
@@ -140,6 +142,8 @@ export class Game {
     this.flash = 0;
     this.bonusAnim = 0;
     this.penaltyAnim = 0;
+    this.markerAnim = 0;
+    this.nextMarker = MARKER_OFFSET;
     this.player.reset();
     this.traffic.reset();
     this.renderer.resetCelebration();
@@ -196,6 +200,18 @@ export class Game {
       this.over(true);
       return;
     }
+    this.markerAnim = Math.max(0, this.markerAnim - dt);
+    if (cursor >= this.nextMarker) {
+      this.nextMarker += CHECKPOINT_DIST;
+      // One chance only: the car has to be in the middle as it crosses.
+      if (Math.abs(this.player.x) < CONFIG.MARKER_HALF_WIDTH) {
+        this.time += CONFIG.MARKER_BONUS;
+        this.maxTimeRef = Math.max(this.time, this.maxTimeRef);
+        this.markerAnim = 1;
+        this.bonusAnim = 0.9;
+      }
+    }
+
     if (cursor >= this.nextCheckpoint) {
       this.nextCheckpoint += CHECKPOINT_DIST;
       this.time += CONFIG.CHECKPOINT_BONUS;
