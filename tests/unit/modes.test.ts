@@ -3,6 +3,8 @@ import { RaceSession } from '../../src/app/RaceSession';
 import { CONFIG, MARKER_OFFSET, PLAYER_Z } from '../../src/config/game';
 import { PlayerCar } from '../../src/entities/PlayerCar';
 import { Track } from '../../src/entities/Track';
+import { Cruise } from '../../src/entities/traffic/behaviors/Cruise';
+import { TrafficCar } from '../../src/entities/traffic/TrafficCar';
 import { TrafficManager } from '../../src/entities/traffic/TrafficManager';
 import { ClassicMode } from '../../src/modes/ClassicMode';
 import type { World } from '../../src/modes/GameMode';
@@ -34,6 +36,25 @@ describe('ClassicMode', () => {
     const session = new RaceSession();
     new ClassicMode().step(0, session, world(MARKER_OFFSET - PLAYER_Z));
     expect(session.time).toBe(CONFIG.INITIAL_TIME + CONFIG.MARKER_BONUS);
+  });
+
+  it('still gives the bonus when a crash knocks the player off the marker', () => {
+    const session = new RaceSession();
+    const mode = new ClassicMode();
+    const scene = world(MARKER_OFFSET - PLAYER_Z - 500);
+    scene.player.x = 0.2;
+    scene.player.speed = 12000;
+    // A slower car right in front, slightly to the left: the bump throws us right.
+    scene.traffic.cars = [
+      new TrafficCar(scene.player.pos + PLAYER_Z, 0, 3000, '#fff', new Cruise()),
+    ];
+    mode.step(0, session, scene);
+    expect(scene.player.x).toBeGreaterThan(CONFIG.MARKER_HALF_WIDTH);
+
+    scene.player.pos = MARKER_OFFSET - PLAYER_Z;
+    scene.traffic.cars = [];
+    mode.step(0, session, scene);
+    expect(session.time).toBe(CONFIG.INITIAL_TIME - CONFIG.CRASH_PENALTY + CONFIG.MARKER_BONUS);
   });
 
   it('is won at the finish line', () => {

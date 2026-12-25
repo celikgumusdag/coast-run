@@ -30,9 +30,11 @@ export abstract class GameMode {
 
     player.update(dt, input, track);
     session.penaltyAnim = Math.max(0, session.penaltyAnim - dt);
+    const lineX = player.x;
     if (traffic.update(dt, player)) {
       world.onCrash();
       this.penalize(session);
+      this.holdMarker(session, lineX, player.pos + PLAYER_Z);
     }
     session.elapsed += dt;
     this.directTraffic(world);
@@ -61,6 +63,8 @@ export abstract class GameMode {
   }
 
   protected penalize(_session: RaceSession): void {}
+  /** `x` and `cursor` are where the player was when they crashed, before the bump. */
+  protected holdMarker(_session: RaceSession, _x: number, _cursor: number): void {}
   protected directTraffic(_world: World): void {}
   protected collectMarker(_session: RaceSession, _player: PlayerCar, _cursor: number): void {}
   protected rewardCheckpoint(_session: RaceSession): void {}

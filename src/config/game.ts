@@ -19,6 +19,8 @@ export const CONFIG = Object.freeze({
   MARKER_BONUS: 10,
   /** ...and how far from the road's middle still counts. */
   MARKER_HALF_WIDTH: 0.33,
+  /** A crash this close before the marker doesn't cost a driver who was lined up for it. */
+  MARKER_CRASH_GRACE: 2000,
   CHECKPOINT_BONUS: 30,
   CRASH_PENALTY: 1,
   /** Seconds without a tap or key before Toddler Mode starts by itself. */

@@ -8,6 +8,8 @@ export class RaceSession {
   maxTime: number = CONFIG.INITIAL_TIME;
   nextCheckpoint: number = CHECKPOINT_DIST;
   nextMarker: number = MARKER_OFFSET;
+  /** A crash knocked the player aside just short of a marker they would have taken. */
+  markerSecured = false;
   flash = 0;
   bonusAnim = 0;
   penaltyAnim = 0;
