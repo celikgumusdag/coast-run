@@ -1,4 +1,5 @@
 import { CONFIG, CHECKPOINT_DIST, FINISH_DIST, PLAYER_Z } from './Config.js';
+import { SoundController } from '../audio/SoundController.js';
 import { StorageService } from './Storage.js';
 import { InputManager } from './InputManager.js';
 import { Track } from '../entities/Track.js';
@@ -15,6 +16,7 @@ export class Game {
     this.traffic = new TrafficManager();
     this.renderer = new Renderer(canvas, matchMedia('(prefers-reduced-motion: reduce)').matches);
     this.hud = new HudController(this.storage);
+    this.sound = new SoundController();
 
     this.input = new InputManager(padElement, (action) => this.handleInputAction(action));
 
@@ -72,12 +74,21 @@ export class Game {
       case 'home': this.home(); return;
       case 'togglePause':
         this.state = this.state === 'race' ? 'pause' : 'race';
+        if (this.state === 'race') this.sound.unlock();
+        else this.sound.silence();
         return;
       case 'blurPause':
         if (this.state === 'race') this.state = 'pause';
+        this.sound.silence();
         return;
       case 'resumeIfPaused':
-        if (this.state === 'pause') this.state = 'race';
+        if (this.state === 'pause') {
+          this.state = 'race';
+          this.sound.unlock();
+        }
+        return;
+      case 'toggleMute':
+        this.sound.toggleMute();
         return;
     }
   }
@@ -98,6 +109,7 @@ export class Game {
   start() {
     this.reset();
     this.state = 'race';
+    this.sound.unlock();
     this.hud.showRace(this.input.touch);
   }
 
@@ -163,11 +175,25 @@ export class Game {
     this.lastFrame = timestamp;
 
     if (this.state === 'race') this.update(dt);
+    this._syncSound();
     this.renderer.draw(this);
     if (this.party) this.renderer.celebrate(dt);
     this.hud.syncHud(this);
 
     requestAnimationFrame((t) => this.loop(t));
+  }
+
+  _syncSound() {
+    if (this.state !== 'race') {
+      this.sound.silence();
+      return;
+    }
+    const { keys } = this.input;
+    this.sound.update({
+      speed: this.player.speed,
+      gas: Boolean(keys.up) || (this.touch && !keys.down),
+      braking: Boolean(keys.down),
+    });
   }
 
   run() {
