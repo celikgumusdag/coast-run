@@ -60,6 +60,7 @@ export class HudController {
     this.el.heading.textContent = 'Paused';
     this.el.msg.textContent = 'The clock is stopped.';
     this.el.go.textContent = 'Restart';
+    this.el.toMenu.textContent = 'Main Menu';
     this.el.menu.hidden = false;
     this.el.pad.hidden = true;
     this.el.again.hidden = true;
@@ -88,6 +89,7 @@ export class HudController {
       this.el.msg.textContent = `You drove ${km.toFixed(2)} km. Your best is ${bestKm.toFixed(2)} km.`;
     }
     this.el.menu.classList.toggle('over', !won);
+    this.el.toMenu.textContent = 'Menu';
     this.el.go.textContent = won ? 'Race Again' : 'Restart';
     this.el.menu.hidden = false;
     this.el.pad.hidden = true;

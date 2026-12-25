@@ -198,7 +198,8 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 #toMenu, #toMenu:active { background: #fff6e91f; color: var(--ink); box-shadow: none; }
 
 #menu:not(.paused) #resume { display: none; }
-#menu.paused #toMenu { display: none; }
+#menu.paused .cta-row { flex-direction: column; align-items: center; }
+#menu.paused .cta-row button { width: 220px; }
 #menu.paused #go, #menu.paused #go:active { background: #fff6e91f; color: var(--ink); box-shadow: none; }
 
 #again { position: absolute; top: 76px; right: 16px; font-size: 17px; padding: 6px 16px; }
