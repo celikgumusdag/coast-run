@@ -2,6 +2,7 @@
 
 | Version | What changed | Code |
 | :---: | :--- | :---: |
+| **2.0.8** | Move version notes to VERSIONS.md and shorten the README | [compare](https://github.com/celikgumusdag/coast-run/compare/0c97338...1abfe8b) |
 | **2.0.7** | Larger badges | [compare](https://github.com/celikgumusdag/coast-run/compare/68c6805...3606295) |
 | **2.0.6** | A Play button that is really bigger | [compare](https://github.com/celikgumusdag/coast-run/compare/9340604...48aa334) |
 | **2.0.5** | Bigger Play button | [compare](https://github.com/celikgumusdag/coast-run/compare/f6f4472...d3c7c8e) |
