@@ -87,7 +87,7 @@ On touch screens the steering and brake buttons stay until you pass the second c
 
 The game also pauses when its window loses focus. On touch screens the car is picked by swiping it.
 
-## Run it
+## Local development
 
 See [REQUIREMENTS.md](REQUIREMENTS.md) for everything you need.
 
@@ -106,7 +106,7 @@ npm run build      # production build in dist/
 | `npm test` | Unit tests for rules, traffic and records (Vitest) |
 | `npm run test:e2e` | The built game in Chromium (Playwright) |
 
-## How it works
+## Architecture
 
 TypeScript (strict), Canvas 2D and Web Audio, built with Vite. No game engine, no UI framework and no image or audio assets for the game itself: the road, the cars and every sound are generated in code.
 
