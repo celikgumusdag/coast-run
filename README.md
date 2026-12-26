@@ -110,6 +110,7 @@ npm run build      # production build in dist/
 
 | Version | What changed | Code |
 | :---: | :--- | :---: |
+| **2.0.7** | Larger badges | [compare](https://github.com/celikgumusdag/coast-run/compare/68c6805...3606295) |
 | **2.0.6** | A Play button that is really bigger | [compare](https://github.com/celikgumusdag/coast-run/compare/9340604...48aa334) |
 | **2.0.5** | Bigger Play button | [compare](https://github.com/celikgumusdag/coast-run/compare/f6f4472...d3c7c8e) |
 | **2.0.4** | CI and Deploy badges under the Play button | [compare](https://github.com/celikgumusdag/coast-run/compare/e6824ce...decaf8e) |
