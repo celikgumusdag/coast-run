@@ -56,7 +56,7 @@ Offered when time runs out on **Easy**. It starts by itself after 5 seconds with
 
 ## Controls
 
-On touch screens the steering and brake buttons fade out 5 seconds into a race and keep working in the same places. Toddler Mode always shows its buttons.
+On touch screens the steering and brake buttons stay until you pass the second checkpoint (3 km), then fade out and keep working in the same places. Toddler Mode always shows its buttons.
 
 | Action | Keyboard | Touch |
 | :--- | :---: | :--- |

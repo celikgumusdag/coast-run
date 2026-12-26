@@ -13,16 +13,28 @@ test('pause panel offers Resume, Restart and Main Menu', async ({ game }) => {
   await expect(game.locator('#go')).toHaveText('Start Race');
 });
 
-test('buttons fade after five seconds but still work; Toddler Mode keeps them', async ({
+test('buttons fade after the second checkpoint but still work; Toddler Mode keeps them', async ({
   game,
 }) => {
+  test.setTimeout(240_000);
+  // Keep traffic in one lane, so that driving straight reaches the second checkpoint.
+  await game.addInitScript(() => {
+    Math.random = () => 0.2;
+  });
+  await game.reload();
+  await game.locator('.car-dots i').first().waitFor({ state: 'attached' });
   await game.locator('#go').tap();
   const brake = game.locator('#pad [data-k=down]');
   await expect(brake).toHaveText('BRAKE');
   await expect(brake).toHaveCSS('opacity', '1');
 
   await game.clock.runFor(6000);
+  await expect(brake).toHaveCSS('opacity', '1');
+  await runUntilVisible(game, '#pad.invisible');
   await expect(brake).toHaveCSS('opacity', '0');
+  expect(
+    Number.parseFloat((await game.locator('#dist').textContent()) ?? ''),
+  ).toBeGreaterThanOrEqual(3);
   const speed = async () => Number.parseInt((await game.locator('#spd').textContent()) ?? '', 10);
   const before = await speed();
   await brake.dispatchEvent('pointerdown');

@@ -208,7 +208,7 @@ export class Game implements Scene, GameCommands {
     this.state.update(dt);
     this.state.syncSound();
     // Timed races only: Toddler Mode always shows its fish.
-    const learned = this.session.elapsed >= CONFIG.PAD_VISIBLE_SECONDS;
+    const learned = this.session.checkpointsPassed >= CONFIG.PAD_VISIBLE_CHECKPOINTS;
     this.bus.emit('padInvisible', learned && !this.toddler);
     this.renderer.draw(this);
     if (this.session.celebrating) this.renderer.celebrate(dt);

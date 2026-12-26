@@ -26,8 +26,8 @@ export const CONFIG = Object.freeze({
   /** Seconds without a tap or key before Toddler Mode starts by itself. */
   TODDLER_AUTO_START: 5,
   TODDLER_FINISH_KM: 10,
-  /** How long the touch buttons stay visible at the start of a timed race. */
-  PAD_VISIBLE_SECONDS: 5,
+  /** Touch buttons stay on screen until this many checkpoints are behind you. */
+  PAD_VISIBLE_CHECKPOINTS: 2,
 });
 
 export const CHECKPOINT_DIST = CONFIG.CHECKPOINT_METERS * CONFIG.METERS_PER_UNIT;
