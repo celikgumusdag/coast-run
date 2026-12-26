@@ -5,8 +5,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/celikgumusdag/coast-run/actions/workflows/pages.yml"><img src="https://github.com/celikgumusdag/coast-run/actions/workflows/pages.yml/badge.svg" alt="CI and deploy status"></a>
-  <img src="https://img.shields.io/badge/TypeScript-strict-3178c6" alt="TypeScript strict">
+  <a href="https://github.com/celikgumusdag/coast-run/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/celikgumusdag/coast-run/test.yml?branch=main&amp;label=CI&amp;logo=githubactions&amp;logoColor=white" alt="CI status"></a>
+  <a href="https://github.com/celikgumusdag/coast-run/actions/workflows/deploy.yml"><img src="https://img.shields.io/github/actions/workflow/status/celikgumusdag/coast-run/deploy.yml?branch=main&amp;label=Deploy&amp;logo=githubactions&amp;logoColor=white" alt="Deploy status"></a>
+  <a href="https://github.com/celikgumusdag/coast-run/commits/main"><img src="https://img.shields.io/github/package-json/v/celikgumusdag/coast-run?label=version&amp;color=f59e0b" alt="Version"></a>
+  <img src="https://img.shields.io/badge/framework-none-success" alt="No UI framework">
+  <a href="https://vite.dev"><img src="https://img.shields.io/github/package-json/dependency-version/celikgumusdag/coast-run/dev/vite?label=Vite&amp;logo=vite&amp;logoColor=white&amp;color=646cff" alt="Vite version"></a>
+  <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/github/package-json/dependency-version/celikgumusdag/coast-run/dev/typescript?label=TypeScript&amp;logo=typescript&amp;logoColor=white&amp;color=3178c6" alt="TypeScript version"></a>
   <img src="https://img.shields.io/badge/runtime_dependencies-0-35d0a0" alt="No runtime dependencies">
 </p>
 
@@ -111,13 +115,26 @@ npm run build      # production build in dist/
 | `npm test` | Unit tests for rules, traffic and records (Vitest) |
 | `npm run test:e2e` | The built game in Chromium (Playwright) |
 
-Every push to `main` runs all of these, and only a green run is deployed. See [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) before sending a change.
+
+## Tests, deployment and versions
+
+Two separate workflows handle every push to `main`:
+
+| Workflow | What it does |
+| :--- | :--- |
+| [Test](.github/workflows/test.yml) | Lint, types, unit and browser tests. Also runs on pull requests |
+| [Deploy](.github/workflows/deploy.yml) | Starts once Test has passed: raises the patch version, builds and publishes to GitHub Pages |
+
+Nothing is published if a check fails. To publish `main` again without a new version, run Deploy by hand from the Actions tab.
+
+`package.json` holds the version, and the badge at the top reads it from there. Each deployment raises the last number by one (1.0.1, 1.0.2, 1.0.3) in a commit of its own, so run `git pull` before your next push. For a bigger step, run `npm version minor --no-git-tag-version` (or `major`) and commit; the deployment then adds its patch step on top.
 
 ## Project layout
 
 ```text
 coast-run/
-├── .github/workflows/   # Check, then deploy to GitHub Pages
+├── .github/workflows/   # Test, and deploy to GitHub Pages
 ├── src/
 │   ├── main.ts          # Composition root
 │   ├── app/             # Game, loop, events, race session
