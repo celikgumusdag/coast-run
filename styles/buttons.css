@@ -17,7 +17,7 @@ button:active { transform: translateY(2px); box-shadow: 0 2px 0 #9f750d; }
 button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
 /* Time is up: only the result and what to do next */
-#menu:not(.over) #toMenu { display: none; }
+#menu:not(.over, .toddler-win) #toMenu { display: none; }
 #menu.over :is(.eyebrow, .stats-strip, #garage, #levels, .kb-wrap, .mobile-note) { display: none; }
 #toMenu, #toMenu:active { background: #fff6e91f; color: var(--ink); box-shadow: none; }
 

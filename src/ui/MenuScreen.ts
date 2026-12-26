@@ -43,7 +43,7 @@ export class MenuScreen {
   showRace(touch: boolean, toddler: boolean): void {
     this.pad.classList.toggle('toddler', toddler);
     this.toddler.hidden = true;
-    this.menu.classList.remove('over', 'paused');
+    this.menu.classList.remove('over', 'paused', 'toddler-win');
     this.menu.hidden = true;
     this.again.textContent = this.touchScreen ? 'Pause' : 'Restart (R)';
     this.pad.hidden = !touch;
@@ -53,7 +53,7 @@ export class MenuScreen {
   /** Touch screens get a panel with Resume and Restart while paused. */
   showPause(): void {
     this.toddler.hidden = true;
-    this.menu.classList.remove('win');
+    this.menu.classList.remove('win', 'toddler-win');
     this.menu.classList.add('over', 'paused');
     this.fill('Paused', 'The clock is stopped.', 'Restart');
     this.toMenu.textContent = 'Main Menu';
@@ -63,7 +63,7 @@ export class MenuScreen {
   showHome(): void {
     this.toddler.hidden = true;
     this.records.refresh();
-    this.menu.classList.remove('win', 'over', 'paused');
+    this.menu.classList.remove('win', 'over', 'paused', 'toddler-win');
     this.fill('Coast Run', this.intro, 'Start Race');
     this.showOverlay();
   }
@@ -73,6 +73,8 @@ export class MenuScreen {
     this.records.refresh();
     this.menu.classList.toggle('win', won);
     this.menu.classList.toggle('over', !won);
+    // "Race Again" stays in Toddler Mode, so that screen needs a way out.
+    this.menu.classList.toggle('toddler-win', won && toddler);
 
     let message = `You drove ${km.toFixed(2)} km. Your best is ${bestKm.toFixed(2)} km.`;
     if (won) {

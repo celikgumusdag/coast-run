@@ -47,4 +47,18 @@ test('Toddler Mode starts by itself and can be finished', async ({ game }) => {
   await expect(game.locator('#menu h1')).toHaveText('You win!');
   await expect(game.locator('#msg')).toHaveText('You drove all 10 km in Toddler Mode!');
   await expect(game.locator('[data-fastest=easy]')).toBeHidden();
+
+  await game.locator('#go').tap(); // Race Again
+  await game.clock.runFor(100);
+  await expect(game.locator('#time')).toHaveText('∞');
+  await game.locator('#again').tap();
+  await game.locator('#go').tap(); // Restart from the pause panel
+  await game.clock.runFor(100);
+  await expect(game.locator('#time')).toHaveText('∞');
+  await expect(game.locator('#pad')).toHaveClass('toddler');
+  await game.locator('#again').tap();
+  await game.locator('#toMenu').tap();
+  await game.locator('#go').tap(); // from the menu it is a normal race again
+  await game.clock.runFor(100);
+  await expect(game.locator('#time')).not.toHaveText('∞');
 });

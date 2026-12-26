@@ -52,6 +52,7 @@ Offered when time runs out on **Easy**. It starts by itself after 5 seconds with
 - No brake: two big fish steer the car.
 - Traffic is Easy up to 3 km, Medium up to 6 km, then Hard.
 - The finish line is at **10 km**. These runs do not count as records.
+- Restart and Race Again stay in Toddler Mode; go to the menu to leave it.
 
 ## Controls
 

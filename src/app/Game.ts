@@ -130,8 +130,9 @@ export class Game implements Scene, GameCommands {
     return !this.inRace;
   }
 
+  /** A fresh race; restarting a Toddler Mode run stays in Toddler Mode. */
   start(): void {
-    this.reset();
+    this.reset(this.toddler ? this.modes.toddlerMode : this.modes.classic);
     this.enterRace();
   }
 
@@ -268,12 +269,12 @@ export class Game implements Scene, GameCommands {
     this.bus.emit('raceStarted', { touch: this.touch, toddler: this.toddler });
   }
 
-  private reset(): void {
+  private reset(mode: GameMode = this.modes.classic): void {
     this.countdown.cancel();
-    this.mode = this.modes.classic;
+    this.mode = mode;
     this.session = new RaceSession();
     this.player.reset();
-    this.traffic.level = LEVELS[this.storage.getLevel()];
+    this.traffic.level = LEVELS[mode.endless ? 'easy' : this.storage.getLevel()];
     this.traffic.reset();
     this.renderer.resetCelebration();
   }
