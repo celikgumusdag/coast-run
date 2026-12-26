@@ -31,4 +31,4 @@ npm run lint && npm run typecheck && npm test && npm run test:e2e
 - Rendering reads the game through the `Scene` interface and never changes it.
 - Random numbers and storage are injected where tests need to control them.
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
-- Don't raise the patch version; the Deploy workflow does that.
+- Don't raise the patch version; the Deploy workflow does that and writes the version notes from your commit messages.
