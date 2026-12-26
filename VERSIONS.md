@@ -2,6 +2,7 @@
 
 | Version | What changed | Code |
 | :---: | :--- | :---: |
+| **2.1.0** | Readme changes completed | [compare](https://github.com/celikgumusdag/coast-run/compare/15ba7af...c04e135) |
 | **2.0.9** | Rename README sections to Local development and Architecture | [compare](https://github.com/celikgumusdag/coast-run/compare/4429c48...9f3a2ad) |
 | **2.0.8** | Move version notes to VERSIONS.md and shorten the README | [compare](https://github.com/celikgumusdag/coast-run/compare/0c97338...1abfe8b) |
 | **2.0.7** | Larger badges | [compare](https://github.com/celikgumusdag/coast-run/compare/68c6805...3606295) |
