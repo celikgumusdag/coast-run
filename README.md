@@ -102,6 +102,7 @@ npm run build      # production build in dist/
 
 | Version | What changed | Code |
 | :---: | :--- | :---: |
+| **2.0.2** | One page layout for every project, with automatic version notes | [compare](https://github.com/celikgumusdag/coast-run/compare/ef5f1cc...f2c92f6) |
 | **2.0.1** | Tests and deployment run separately. Automatic versions and live badges | [compare](https://github.com/celikgumusdag/coast-run/compare/3325406...7ca2e54) |
 | **2.0.0** | Rebuilt with TypeScript and tests. Fairer traffic, a labelled brake button, touch buttons that fade out later, Toddler Mode restarts | [compare](https://github.com/celikgumusdag/coast-run/compare/6724187...3325406) |
 | **Before 2.0** | The first game: ten cars with their own engine sounds, three difficulty levels, hourglass bonus and Toddler Mode | [code](https://github.com/celikgumusdag/coast-run/tree/6724187) |
