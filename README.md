@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="https://celikgumusdag.github.io/coast-run/"><img src="https://img.shields.io/badge/%E2%96%B6_Play_it-2ea44f" alt="Play it" height="28"></a>
+  <a href="https://celikgumusdag.github.io/coast-run/"><img src="https://img.shields.io/badge/%E2%96%B6_Play_it-2ea44f" alt="Play it" height="44"></a>
 </p>
 
 <p align="center">
