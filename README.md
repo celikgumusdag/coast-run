@@ -7,6 +7,8 @@
 <p align="center">
   <a href="https://github.com/celikgumusdag/coast-run/blob/main/package.json"><img src="https://img.shields.io/github/package-json/v/celikgumusdag/coast-run?label=Version&amp;color=f59e0b" alt="Version"></a>
   <a href="#versions"><img src="https://img.shields.io/badge/Version_notes-8b5bd1" alt="Version notes"></a>
+  <a href="https://github.com/celikgumusdag/coast-run/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/celikgumusdag/coast-run/test.yml?branch=main&amp;label=CI&amp;logo=githubactions&amp;logoColor=white" alt="CI status"></a>
+  <a href="https://github.com/celikgumusdag/coast-run/actions/workflows/deploy.yml"><img src="https://img.shields.io/github/actions/workflow/status/celikgumusdag/coast-run/deploy.yml?branch=main&amp;label=Deploy&amp;logo=githubactions&amp;logoColor=white" alt="Deploy status"></a>
 </p>
 
 <p align="center">
@@ -15,12 +17,10 @@
 </p>
 
 <p align="center">
-  <a href="https://celikgumusdag.github.io/coast-run/"><b>▶ Play it</b></a>
+  <a href="https://celikgumusdag.github.io/coast-run/"><img src="https://img.shields.io/badge/%E2%96%B6_Play_it-2ea44f" alt="Play it" height="28"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/celikgumusdag/coast-run/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/celikgumusdag/coast-run/test.yml?branch=main&amp;label=CI&amp;logo=githubactions&amp;logoColor=white" alt="CI status"></a>
-  <a href="https://github.com/celikgumusdag/coast-run/actions/workflows/deploy.yml"><img src="https://img.shields.io/github/actions/workflow/status/celikgumusdag/coast-run/deploy.yml?branch=main&amp;label=Deploy&amp;logo=githubactions&amp;logoColor=white" alt="Deploy status"></a>
   <a href="https://vite.dev"><img src="https://img.shields.io/github/package-json/dependency-version/celikgumusdag/coast-run/dev/vite?label=Vite&amp;logo=vite&amp;logoColor=white&amp;color=646cff" alt="Vite version"></a>
   <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/github/package-json/dependency-version/celikgumusdag/coast-run/dev/typescript?label=TypeScript&amp;logo=typescript&amp;logoColor=white&amp;color=3178c6" alt="TypeScript version"></a>
 </p>
@@ -82,6 +82,8 @@ On touch screens the steering and brake buttons stay until you pass the second c
 The game also pauses when its window loses focus. On touch screens the car is picked by swiping it.
 
 ## Run it
+
+See [REQUIREMENTS.md](REQUIREMENTS.md) for everything you need.
 
 Needs Node.js 22.12 or newer.
 
