@@ -1,0 +1,18 @@
+# Versions
+
+| Version | What changed | Code |
+| :---: | :--- | :---: |
+| **2.0.7** | Larger badges | [compare](https://github.com/celikgumusdag/coast-run/compare/68c6805...3606295) |
+| **2.0.6** | A Play button that is really bigger | [compare](https://github.com/celikgumusdag/coast-run/compare/9340604...48aa334) |
+| **2.0.5** | Bigger Play button | [compare](https://github.com/celikgumusdag/coast-run/compare/f6f4472...d3c7c8e) |
+| **2.0.4** | CI and Deploy badges under the Play button | [compare](https://github.com/celikgumusdag/coast-run/compare/e6824ce...decaf8e) |
+| **2.0.3** | Status badges on top, a Play button, contributing and requirements pages | [compare](https://github.com/celikgumusdag/coast-run/compare/238e674...105d82d) |
+| **2.0.2** | One page layout for every project, with automatic version notes | [compare](https://github.com/celikgumusdag/coast-run/compare/ef5f1cc...f2c92f6) |
+| **2.0.1** | Tests and deployment run separately. Automatic versions and live badges | [compare](https://github.com/celikgumusdag/coast-run/compare/3325406...7ca2e54) |
+| **2.0.0** | Rebuilt with TypeScript and tests. Fairer traffic, a labelled brake button, touch buttons that fade out later, Toddler Mode restarts | [compare](https://github.com/celikgumusdag/coast-run/compare/6724187...3325406) |
+| **Before 2.0** | The first game: ten cars with their own engine sounds, three difficulty levels, hourglass bonus and Toddler Mode | [code](https://github.com/celikgumusdag/coast-run/tree/6724187) |
+
+`package.json` holds the version, and the badge in the README reads it from there. You do not have to do anything for a new version:
+
+- Every deployment raises the last number by one and adds a row to this table from the commit messages. It does so in a commit of its own, so run `git pull` before your next push.
+- For a bigger step, run `npm version minor --no-git-tag-version` (or `major`) and commit it. The deployment then keeps that number.
