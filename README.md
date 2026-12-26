@@ -72,6 +72,8 @@ Offered when time runs out on **Easy**. It starts by itself after 5 seconds with
 
 ### Controls
 
+While a steering key or button is held, the car keeps its speed.
+
 On touch screens the steering and brake buttons stay until you pass the second checkpoint (3 km), then fade out and keep working in the same places. Toddler Mode always shows its buttons.
 
 | Action | Keyboard | Touch |

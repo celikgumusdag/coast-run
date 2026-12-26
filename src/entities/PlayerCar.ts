@@ -33,9 +33,11 @@ export class PlayerCar<C extends CarSpec = CarSpec> {
     const steer = (input.keys.right ? 1 : 0) - (input.keys.left ? 1 : 0);
     const ratio = this.speed / CONFIG.MAX_SPEED;
 
-    const accel = input.keys.down ? -11000 : gas ? 4200 * (1.15 - ratio) : -2500;
+    // While a steering key is held the car keeps its speed; only the brake changes it.
+    const turning = Boolean(input.keys.left || input.keys.right);
+    const accel = input.keys.down ? -11000 : turning ? 0 : gas ? 4200 * (1.15 - ratio) : -2500;
 
-    this.speed += (accel - (steer ? 500 : 0)) * dt;
+    this.speed += accel * dt;
 
     const targetTilt = steer * Math.min(1, ratio * 1.4 + 0.25);
     this.steerTilt += (targetTilt - this.steerTilt) * Math.min(1, dt * 12);
