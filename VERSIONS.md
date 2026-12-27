@@ -2,6 +2,7 @@
 
 | Version | What changed | Code |
 | :---: | :--- | :---: |
+| **3.0.2** | No zoom when a button is tapped twice quickly | [compare](https://github.com/celikgumusdag/coast-run/compare/0787750...8634f0d) |
 | **3.0.1** | Explain when the browser cannot draw in 3D | [compare](https://github.com/celikgumusdag/coast-run/compare/d36d2a5...9d8c34c) |
 | **3.0.0** | The whole game in 3D with Three.js | [compare](https://github.com/celikgumusdag/coast-run/compare/766a6bc...c4136bc) |
 | **2.1.11** | Current phone and tablet screenshots, one layout for the technical sections | [compare](https://github.com/celikgumusdag/coast-run/compare/3acbca3...4e6a728) |
