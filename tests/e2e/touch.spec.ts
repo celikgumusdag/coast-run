@@ -83,8 +83,8 @@ test('Toddler Mode starts by itself and can be finished', async ({ game }) => {
   await expect(game.locator('#msg')).toHaveText('You drove all 10 km in Toddler Mode!');
   await expect(game.locator('[data-fastest=easy]')).toBeHidden();
 
-  // One big button is left for the child.
-  expect((await game.locator('#toddler').boundingBox())?.height).toBeGreaterThan(220);
+  // The other car arrows and one big button are left for the child.
+  expect((await game.locator('#toddler').boundingBox())?.height).toBeGreaterThan(160);
   await expect(game.locator('#go')).toBeHidden();
   await game.locator('#toddler').tap();
   await game.clock.runFor(100);

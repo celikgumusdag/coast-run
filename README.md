@@ -48,11 +48,13 @@
 
 ### Tablet
 
-| Garage | Race | Toddler Mode |
-| :---: | :---: | :---: |
-| <img src="docs/screenshots/tablet-menu.png" alt="Welcome screen on an iPad" width="260"> | <img src="docs/screenshots/tablet-race.png" alt="Race on an iPad with large steering buttons" width="260"> | <img src="docs/screenshots/tablet-toddler.png" alt="Toddler Mode on an iPad with two large fish" width="260"> |
+On an iPad held sideways.
 
-<img src="docs/screenshots/tablet-landscape.png" alt="Race on an iPad held sideways" width="820">
+| Garage | Race |
+| :---: | :---: |
+| <img src="docs/screenshots/tablet-menu.png" alt="Welcome screen on an iPad held sideways" width="400"> | <img src="docs/screenshots/tablet-race.png" alt="Race on an iPad with large steering buttons" width="400"> |
+| **Toddler Mode** | **End of a Toddler Mode race** |
+| <img src="docs/screenshots/tablet-toddler.png" alt="Toddler Mode on an iPad with two large fish" width="400"> | <img src="docs/screenshots/tablet-toddler-win.png" alt="Choosing the next car and the shark button after a Toddler Mode win" width="400"> |
 
 ### Desktop
 
@@ -96,7 +98,7 @@ Start it from the home screen. It is also offered when time runs out on **Easy**
 - The car stays in the three lanes and never drives onto the grass.
 - Traffic is Easy up to 3 km, Medium up to 6 km, then Hard.
 - The finish line is at **10 km**. These runs do not count as records.
-- At the finish one huge shark button starts the next race. Restart stays in Toddler Mode too; go to the menu to leave it.
+- At the finish, big arrows pick the next car and a huge shark button starts the next race. Restart stays in Toddler Mode too; go to the menu to leave it.
 
 ### Controls
 

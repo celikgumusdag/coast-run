@@ -10,15 +10,28 @@
 #pad.toddler .fish { display: block; filter: drop-shadow(0 8px 0 #0006); }
 #pad.toddler [data-k="right"] .fish { transform: scaleX(-1); }
 
-/* The end of a Toddler Mode race: one huge shark to press, and a small way out in the corner */
+/* The end of a Toddler Mode race: pick a car, press the huge shark. A small way out in the corner */
 #game:has(#menu.toddler-win:not([hidden])) #hud { visibility: hidden; }
 #menu.toddler-win {
-  .title-card { display: flex; flex-direction: column; align-items: center; }
-  :is(.eyebrow, .stats-strip, #garage, #levels, .kb-wrap, .mobile-note) { display: none; }
-  #toddler { flex-direction: column; gap: 6px; width: min(100%, 340px); min-height: 0; margin: 14px auto 10px; padding: 18px 10px 14px; border-radius: 28px; font-size: 38px; }
-  #toddler svg { width: min(170px, 25vh); animation: shark .8s ease-in-out infinite alternate; }
+  .title-card { display: flex; flex-direction: column; align-items: center; padding-inline: 12px; }
+  :is(.eyebrow, .stats-strip, .legend, #levels, .kb-wrap, .mobile-note) { display: none; }
+  #garage { width: 100%; margin: 4px 0 0; }
+  .car-stage { flex-basis: 250px; }
+  .car-arrow, .car-arrow:active { width: 64px; height: 84px; font-size: 48px; border-radius: 18px; background: var(--sun); color: var(--night); box-shadow: 0 5px 0 #9f5a12; }
+  #toddler { flex-direction: column; gap: 4px; width: min(100%, 340px); min-height: 0; margin: 14px auto 10px; padding: 12px 10px 10px; border-radius: 28px; font-size: 36px; }
+  #toddler svg { width: min(130px, 17vh); animation: shark .8s ease-in-out infinite alternate; }
   .cta-row { position: fixed; top: 12px; left: 12px; margin: 0; }
   #toMenu { font-size: 16px; padding: 8px 16px; }
+}
+/* A phone on its side: the car on the left, the shark on the right */
+@media (orientation: landscape) and (max-height: 560px) {
+  #menu.toddler-win {
+    .title-card { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: center; column-gap: 20px; }
+    h1, #msg { grid-column: 1 / -1; }
+    #msg { margin: 6px auto; }
+    #toddler { margin: 0 auto; }
+    #toddler svg { width: min(120px, 28vh); }
+  }
 }
 @keyframes shark { from { transform: rotate(-6deg) scale(.96); } to { transform: rotate(6deg) scale(1.04); } }
 @media (prefers-reduced-motion: reduce) { #menu.toddler-win #toddler svg { animation: none; } }
