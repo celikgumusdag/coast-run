@@ -48,6 +48,24 @@ test('buttons fade after the second checkpoint but still work; Toddler Mode keep
   await expect(game.locator('#pad [data-k=left]')).toHaveCSS('opacity', '1');
 });
 
+test('Toddler Mode starts from the home screen, on any difficulty', async ({ game }) => {
+  await game.locator('input[value=hard]').check({ force: true });
+  await game.locator('#toddler').tap();
+  await game.clock.runFor(3000);
+  await expect(game.locator('#menu')).toBeHidden();
+  await expect(game.locator('#time')).toHaveText('∞');
+  await expect(game.locator('#pad')).toHaveClass('toddler');
+  await expect(game.locator('#spd')).not.toHaveText('0 km/h');
+
+  await game.locator('#again').tap();
+  await expect(game.locator('#toddler')).toBeHidden();
+  await game.locator('#toMenu').tap();
+  await expect(game.locator('#toddler')).toBeVisible();
+  await game.locator('#go').tap();
+  await game.clock.runFor(100);
+  await expect(game.locator('#time')).not.toHaveText('∞');
+});
+
 test('Toddler Mode starts by itself and can be finished', async ({ game }) => {
   test.setTimeout(240_000);
   await game.locator('#go').tap();

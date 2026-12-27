@@ -136,11 +136,18 @@ export class Game implements Scene, GameCommands {
     this.enterRace();
   }
 
-  /** Carries on from where time ran out: no clock, no finish line until 10 km. */
+  /**
+   * No clock, no finish line until 10 km. Carries on from where time ran out;
+   * from the home screen it is a fresh race.
+   */
   startToddler(): void {
     this.countdown.cancel();
-    this.mode = this.modes.toddlerMode;
-    this.session.continueFrom(this.player.pos + PLAYER_Z);
+    if (this.session.time > 0) {
+      this.reset(this.modes.toddlerMode);
+    } else {
+      this.mode = this.modes.toddlerMode;
+      this.session.continueFrom(this.player.pos + PLAYER_Z);
+    }
     this.input.clear();
     this.enterRace();
   }

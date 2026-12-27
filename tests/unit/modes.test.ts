@@ -71,6 +71,30 @@ describe('ToddlerMode', () => {
     expect(session.time).toBe(0.5);
   });
 
+  it.each([
+    ['left', -CONFIG.TODDLER_ROAD_LIMIT],
+    ['right', CONFIG.TODDLER_ROAD_LIMIT],
+  ] as const)('keeps the car on the road with %s held', (side, edge) => {
+    const scene = world();
+    scene.player.speed = CONFIG.MAX_SPEED;
+    const mode = new ToddlerMode();
+    const steering = { ...scene, input: { keys: { [side]: true }, touch: true } };
+    for (let i = 0; i < 120; i++) mode.step(1 / 60, new RaceSession(), steering);
+    expect(scene.player.x).toBe(edge);
+  });
+
+  it('keeps the car on the road when another car bumps it', () => {
+    const scene = world();
+    scene.player.x = CONFIG.TODDLER_ROAD_LIMIT;
+    scene.player.speed = CONFIG.MAX_SPEED;
+    scene.traffic.cars = [
+      new TrafficCar(scene.player.pos + PLAYER_Z, 0.4, 3000, '#fff', new Cruise()),
+    ];
+    new ToddlerMode().step(0, new RaceSession(), scene);
+    expect(scene.player.speed).toBe(1500);
+    expect(scene.player.x).toBe(CONFIG.TODDLER_ROAD_LIMIT);
+  });
+
   it('brings in Hard traffic after 6 km', () => {
     const km = CONFIG.METERS_PER_UNIT * 1000;
     const scene = world(7 * km);

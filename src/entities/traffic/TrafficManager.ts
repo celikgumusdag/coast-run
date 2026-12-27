@@ -133,6 +133,7 @@ export class TrafficManager {
     const direction = car.x >= player.x ? 1 : -1;
     player.speed = car.speed * 0.5;
     player.x += player.x < car.x ? -0.18 : 0.18;
+    player.keepWithinLimit();
     player.shake = 14;
     car.crash = { time: 0, duration: 1.2, direction };
   }

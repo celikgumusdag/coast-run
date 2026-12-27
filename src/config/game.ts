@@ -26,6 +26,8 @@ export const CONFIG = Object.freeze({
   /** Seconds without a tap or key before Toddler Mode starts by itself. */
   TODDLER_AUTO_START: 5,
   TODDLER_FINISH_KM: 10,
+  /** Farthest from the road's middle in Toddler Mode: all wheels stay in the three lanes. */
+  TODDLER_ROAD_LIMIT: 0.55,
   /** Touch buttons stay on screen until this many checkpoints are behind you. */
   PAD_VISIBLE_CHECKPOINTS: 2,
 });

@@ -61,7 +61,7 @@ export class MenuScreen {
   }
 
   showHome(): void {
-    this.toddler.hidden = true;
+    this.toddler.hidden = false;
     this.records.refresh();
     this.menu.classList.remove('win', 'over', 'paused', 'toddler-win');
     this.fill('Coast Run', this.intro, 'Start Race');

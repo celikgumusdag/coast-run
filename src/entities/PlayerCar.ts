@@ -2,6 +2,9 @@ import { CONFIG, PLAYER_Z } from '../config/game';
 import type { InputState } from '../input/InputState';
 import type { Track } from './Track';
 
+/** How far off the asphalt a car can get in a normal race. */
+const ROADSIDE = 1.8;
+
 export interface CarSpec {
   readonly id: string;
   readonly name: string;
@@ -17,6 +20,8 @@ export class PlayerCar<C extends CarSpec = CarSpec> {
   speed = 0;
   steerTilt = 0;
   shake = 0;
+  /** How far from the middle of the road the car can go. */
+  limit = ROADSIDE;
 
   constructor(public car: C) {}
 
@@ -26,6 +31,12 @@ export class PlayerCar<C extends CarSpec = CarSpec> {
     this.speed = 0;
     this.steerTilt = 0;
     this.shake = 0;
+    this.limit = ROADSIDE;
+  }
+
+  /** Puts the car back between its limits, after steering or a bump. */
+  keepWithinLimit(): void {
+    this.x = Math.max(-this.limit, Math.min(this.limit, this.x));
   }
 
   update(dt: number, input: InputState, track: Track): void {
@@ -52,7 +63,7 @@ export class PlayerCar<C extends CarSpec = CarSpec> {
       this.shake = Math.max(this.shake, 3);
     }
 
-    this.x = Math.max(-1.8, Math.min(1.8, this.x));
+    this.keepWithinLimit();
     this.speed = Math.max(0, Math.min(CONFIG.MAX_SPEED, this.speed));
     this.pos += this.speed * dt;
     this.shake *= 0.88;

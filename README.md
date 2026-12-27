@@ -62,10 +62,11 @@
 
 ### Toddler Mode
 
-Offered when time runs out on **Easy**. It starts by itself after 5 seconds without a tap or key press, and carries on from where the race stopped.
+Start it from the home screen. It is also offered when time runs out on **Easy**: there it starts by itself after 5 seconds without a tap or key press, and carries on from where the race stopped.
 
 - No clock and no crash penalty.
 - No brake: two big fish steer the car.
+- The car stays in the three lanes and never drives onto the grass.
 - Traffic is Easy up to 3 km, Medium up to 6 km, then Hard.
 - The finish line is at **10 km**. These runs do not count as records.
 - Restart and Race Again stay in Toddler Mode; go to the menu to leave it.
