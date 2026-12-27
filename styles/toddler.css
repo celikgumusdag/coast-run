@@ -9,3 +9,16 @@
 #pad.toddler button, #pad.toddler button:active { flex: 0 1 48%; height: 136px; background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 #pad.toddler .fish { display: block; filter: drop-shadow(0 8px 0 #0006); }
 #pad.toddler [data-k="right"] .fish { transform: scaleX(-1); }
+
+/* The end of a Toddler Mode race: one huge shark to press, and a small way out in the corner */
+#game:has(#menu.toddler-win:not([hidden])) #hud { visibility: hidden; }
+#menu.toddler-win {
+  .title-card { display: flex; flex-direction: column; align-items: center; }
+  :is(.eyebrow, .stats-strip, #garage, #levels, .kb-wrap, .mobile-note) { display: none; }
+  #toddler { flex-direction: column; gap: 6px; width: min(100%, 340px); min-height: 0; margin: 14px auto 10px; padding: 18px 10px 14px; border-radius: 28px; font-size: 38px; }
+  #toddler svg { width: min(170px, 25vh); animation: shark .8s ease-in-out infinite alternate; }
+  .cta-row { position: fixed; top: 12px; left: 12px; margin: 0; }
+  #toMenu { font-size: 16px; padding: 8px 16px; }
+}
+@keyframes shark { from { transform: rotate(-6deg) scale(.96); } to { transform: rotate(6deg) scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { #menu.toddler-win #toddler svg { animation: none; } }

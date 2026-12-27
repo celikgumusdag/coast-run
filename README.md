@@ -77,7 +77,7 @@ Start it from the home screen. It is also offered when time runs out on **Easy**
 - The car stays in the three lanes and never drives onto the grass.
 - Traffic is Easy up to 3 km, Medium up to 6 km, then Hard.
 - The finish line is at **10 km**. These runs do not count as records.
-- Restart and Race Again stay in Toddler Mode; go to the menu to leave it.
+- At the finish one huge shark button starts the next race. Restart stays in Toddler Mode too; go to the menu to leave it.
 
 ### Controls
 

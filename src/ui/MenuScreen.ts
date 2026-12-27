@@ -69,11 +69,12 @@ export class MenuScreen {
   }
 
   showResult({ won, km, bestKm, elapsed, fastestTime, offerToddler, toddler }: RaceResult): void {
-    this.toddler.hidden = !offerToddler;
+    // At the end of a Toddler Mode race the shark is the way to drive again.
+    this.toddler.hidden = !offerToddler && !(won && toddler);
     this.records.refresh();
     this.menu.classList.toggle('win', won);
     this.menu.classList.toggle('over', !won);
-    // "Race Again" stays in Toddler Mode, so that screen needs a way out.
+    // One big button for the child, and a small way out for a parent.
     this.menu.classList.toggle('toddler-win', won && toddler);
 
     let message = `You drove ${km.toFixed(2)} km. Your best is ${bestKm.toFixed(2)} km.`;

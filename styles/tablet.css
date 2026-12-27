@@ -25,6 +25,12 @@
   #menu.paused .cta-row button { width: 340px; }
   #menu:is(.over, .win) #toddler { width: 480px; min-height: 132px; margin-top: 28px; gap: 18px; font-size: 40px; }
   #menu:is(.over, .win) #toddler svg { width: 84px; }
+  #menu.toddler-win {
+    #toddler { width: 520px; padding: 28px; font-size: 58px; }
+    #toddler svg { width: min(270px, 32vh); }
+    .cta-row { top: 24px; left: 24px; }
+    .cta-row #toMenu { font-size: 20px; padding: 10px 22px; }
+  }
   #toddlerCount { width: 54px; height: 54px; font-size: 32px; line-height: 54px; }
 
   /* Garage */

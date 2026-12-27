@@ -18,6 +18,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
 /* Time is up: only the result and what to do next */
 #menu:not(.over, .toddler-win) #toMenu { display: none; }
+#menu.toddler-win #go { display: none; }
 #menu.over :is(.eyebrow, .stats-strip, #garage, #levels, .kb-wrap, .mobile-note) { display: none; }
 #toMenu, #toMenu:active { background: #fff6e91f; color: var(--ink); box-shadow: none; }
 
