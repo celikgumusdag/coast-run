@@ -51,3 +51,18 @@ test('draws the coast in 3D', async ({ page }) => {
     .toBeGreaterThan(60_000);
   expect(problems).toEqual([]);
 });
+
+test('says so when the browser cannot draw in 3D', async ({ page }) => {
+  await page.addInitScript(() => {
+    const canvas = HTMLCanvasElement.prototype as unknown as {
+      getContext: (type: string) => unknown;
+    };
+    const original = canvas.getContext;
+    canvas.getContext = function (type) {
+      return type.startsWith('webgl') ? null : original.call(this, type);
+    };
+  });
+  await page.goto('/');
+  await expect(page.locator('#msg')).toContainText('needs WebGL 2');
+  await expect(page.locator('#go')).toBeHidden();
+});

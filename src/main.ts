@@ -20,12 +20,20 @@ import { Hud } from './ui/Hud';
 import { KeyGuide } from './ui/KeyGuide';
 import { LevelPicker } from './ui/LevelPicker';
 import { MenuScreen } from './ui/MenuScreen';
+import { need3D } from './ui/need3D';
 import { Records } from './ui/Records';
 
 // iOS Safari ignores user-scalable=no, so cancel its pinch gesture too.
 if (navigator.maxTouchPoints > 0) {
   document.addEventListener('gesturestart', (event) => event.preventDefault());
 }
+
+const canvas = find<HTMLCanvasElement>('#c');
+const renderer = need3D(
+  () => new Renderer(canvas, find<HTMLCanvasElement>('#overlay'), PREFERS_CALM_MOTION),
+);
+// A tablet can take the graphics memory back while the game is in the background.
+canvas.addEventListener('webglcontextrestored', () => location.reload());
 
 const bus = new EventBus<GameEvents>();
 const storage = new StorageService();
@@ -44,11 +52,7 @@ const game = new Game({
   player,
   track: new Track(),
   traffic: new TrafficManager(),
-  renderer: new Renderer(
-    find<HTMLCanvasElement>('#c'),
-    find<HTMLCanvasElement>('#overlay'),
-    PREFERS_CALM_MOTION,
-  ),
+  renderer,
   hud: new Hud(),
   touchScreen: TOUCH_SCREEN,
 });
