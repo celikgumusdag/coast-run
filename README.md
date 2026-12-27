@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  Arcade Sunset Grand Prix: a retro racing game for phones and desktops.<br>
+  Arcade Sunset Grand Prix: a retro racing game for phones, tablets and desktops.<br>
   Dodge the traffic, catch the checkpoints and reach the finish before time runs out.
 </p>
 
@@ -36,7 +36,7 @@
   <img src="docs/screenshots/gameplay.png" alt="Racing along the coast road at sunset" width="820">
 </p>
 
-### Mobile
+### Phone
 
 | Garage | Race | Paused |
 | :---: | :---: | :---: |
@@ -61,6 +61,8 @@ On an iPad held sideways.
 <img src="docs/screenshots/welcome.png" alt="Desktop welcome screen with keyboard guide" width="820">
 
 ## The game
+
+Made for phones and tablets. It works in a desktop browser with a keyboard too.
 
 - **Time attack**: start with **30 s** and reach the finish at **6 km**. Checkpoints every 1.5 km add `+30 s`.
 - **Hourglass bonus**: drive over the hourglass in the middle of the road, halfway between checkpoints, for `+10 s`.
@@ -124,20 +126,24 @@ The game also pauses when its window loses focus. On touch screens the car is pi
 
 See [REQUIREMENTS.md](REQUIREMENTS.md) for everything you need.
 
-Needs Node.js 22.12 or newer.
+You need Node.js 22.12 or newer.
 
 ```bash
-npm install
-npm run dev        # local server with hot reload
-npm run build      # production build in dist/
+git clone https://github.com/celikgumusdag/coast-run.git
+cd coast-run
+npm ci
+npm run dev
 ```
 
-| Command | Checks |
+| Command | What it does |
 | :--- | :--- |
-| `npm run lint` | Biome: lint and formatting |
-| `npm run typecheck` | TypeScript |
-| `npm test` | Unit tests for rules, traffic and records (Vitest) |
-| `npm run test:e2e` | The built game in Chromium (Playwright) |
+| `npm run dev` | Development server with instant reload |
+| `npm run build` | Production build in `dist/` |
+| `npm run preview` | Serves the production build |
+| `npm run lint` / `npm run format` | Check or fix style with Biome |
+| `npm run typecheck` | TypeScript in strict mode |
+| `npm test` | Unit tests for rules, traffic, records and engines (Vitest) |
+| `npm run test:e2e` | Browser tests (Playwright; run `npx playwright install chromium` once) |
 
 ## Architecture
 
@@ -166,23 +172,22 @@ flowchart LR
 ### Project structure
 
 ```text
-coast-run/
-├── .github/workflows/   # Test, and deploy to GitHub Pages
-├── src/
-│   ├── main.ts          # Composition root
-│   ├── app/             # Game, loop, events, race session
-│   ├── states/          # Menu, race, paused
-│   ├── modes/           # Classic and Toddler rules
-│   ├── entities/        # Player, track, traffic and driving behaviours
-│   ├── rendering/       # Renderer, road layers, one module per car
-│   ├── audio/           # Engine model (engine/), siren, brakes, crash, crowd
-│   ├── input/           # Keyboard and touch pad
-│   ├── ui/              # HUD, menu screens, pickers
-│   ├── services/        # Saved records
-│   └── config/          # Tuning values and difficulty levels
-├── styles/              # One stylesheet per part of the interface
-├── tests/               # unit/ and e2e/
-└── index.html
+src/
+├── app/          # Game, loop, events, race session
+├── states/       # Menu, race, paused
+├── modes/        # Classic and Toddler rules
+├── entities/     # Player, track, traffic and driving behaviours
+├── rendering/    # Renderer, road layers, one module per car
+├── audio/        # Engine model (engine/), siren, brakes, crash, crowd
+├── input/        # Keyboard and touch pad
+├── ui/           # HUD, menu screens, pickers
+├── services/     # Saved records
+├── config/       # Tuning values and difficulty levels
+├── utils/        # Seedable random numbers
+└── main.ts       # Composition root
+styles/           # One stylesheet per part of the interface
+tests/unit/       # Vitest
+tests/e2e/        # Playwright
 ```
 
 ### Tuning
