@@ -2,6 +2,7 @@
 
 | Version | What changed | Code |
 | :---: | :--- | :---: |
+| **3.1.0** | Round sunset arrows to change cars | [compare](https://github.com/celikgumusdag/coast-run/compare/d9bdd04...b51d148) |
 | **3.0.4** | Shared links show a picture and an invitation | [compare](https://github.com/celikgumusdag/coast-run/compare/a2bdaaf...703d49f) |
 | **3.0.3** | Change cars without waiting, and equal boxes for time, distance and speed. No zoom when a button is tapped twice quickly | [compare](https://github.com/celikgumusdag/coast-run/compare/95b00b3...913157c) |
 | **3.0.2** | No zoom when a button is tapped twice quickly | [compare](https://github.com/celikgumusdag/coast-run/compare/0787750...8634f0d) |
