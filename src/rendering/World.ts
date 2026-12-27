@@ -148,7 +148,12 @@ export class World {
 
   private placePlayer(scene: Scene, at: number, time: number): void {
     const { player } = scene;
-    if (this.player?.id !== player.car.id) {
+    // The menu shows the car itself.
+    const visible = scene.inRace || player.pos > 0;
+    if (this.player) this.player.view.group.visible = visible;
+    if (!visible) return;
+    // Picking a car after a win does not touch this one until the next race.
+    if (!this.player || (scene.racing && this.player.id !== player.car.id)) {
       if (this.player) {
         this.scene.remove(this.player.view.group);
         this.player.view.dispose();
@@ -157,8 +162,6 @@ export class World {
       this.scene.add(this.player.view.group);
     }
     const { view } = this.player;
-    // The menu shows the car itself.
-    view.group.visible = scene.inRace || player.pos > 0;
     view.moveTo(player.x * ROAD, PLAYER_AT);
     const speed = player.speed / CONFIG.MAX_SPEED;
     const bob =

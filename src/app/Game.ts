@@ -196,8 +196,8 @@ export class Game implements Scene, GameCommands {
   selectCar(car: Car): void {
     this.player.car = car;
     this.storage.setCar(car.id);
+    // The next race lines up new traffic; doing it here would slow the picker down.
     this.traffic.playerPaint = car.traffic;
-    this.traffic.reset();
   }
 
   selectLevel(level: LevelName): void {

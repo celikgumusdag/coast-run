@@ -1,11 +1,10 @@
 /* Tablets: everything to read or press grows. The canvas uses the same query (config/device.ts). */
 @media (hover: none) and (pointer: coarse) and (min-width: 600px) and (min-height: 600px) {
   #hud { top: 18px; left: 24px; right: 24px; }
-  .hud-box { min-width: 150px; padding: 10px 22px; border-radius: 16px; }
+  .hud-box { min-width: 206px; padding: 10px 22px 14px; border-radius: 16px; }
   .hud-label { font-size: 13px; }
   .hud-val { font-size: 40px; }
-  .timer-wrap { min-width: 210px; }
-  .timer-bar { height: 9px; margin-top: 6px; }
+  .timer-bar { height: 7px; }
   #again { top: 116px; right: 24px; font-size: 25px; padding: 10px 28px; }
 
   #pad { bottom: 24px; left: 24px; right: 24px; }

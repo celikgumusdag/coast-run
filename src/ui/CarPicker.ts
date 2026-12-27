@@ -44,6 +44,11 @@ export class CarPicker {
     });
     this.bindSwipe();
     this.show();
+    // The nearest cars first: those are one tap away.
+    const near = CARS.map((_, i) => (i % 2 ? (i + 1) / 2 : CARS.length - i / 2));
+    void this.studio.prepare(
+      near.flatMap((away) => CARS[(this.index + away) % CARS.length]?.id ?? []),
+    );
   }
 
   step(direction: number): void {
@@ -57,7 +62,7 @@ export class CarPicker {
           { transform: `translateX(${direction * 60}px)`, opacity: 0 },
           { transform: 'none', opacity: 1 },
         ],
-        { duration: 220, easing: 'ease-out' },
+        { duration: 150, easing: 'ease-out' },
       );
     }
   }
