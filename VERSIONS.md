@@ -2,6 +2,7 @@
 
 | Version | What changed | Code |
 | :---: | :--- | :---: |
+| **2.1.9** | Pick the next car at the end of a Toddler Mode race | [compare](https://github.com/celikgumusdag/coast-run/compare/5baa8a7...223a4a2) |
 | **2.1.8** | Ten new engine sounds from a physical model, one real engine type per car | [compare](https://github.com/celikgumusdag/coast-run/compare/c192bd0...4660834) |
 | **2.1.7** | One huge shark button at the end of a Toddler Mode race | [compare](https://github.com/celikgumusdag/coast-run/compare/4059013...de28af9) |
 | **2.1.6** | Tablet layout, a larger Toddler Mode button on top, and gas while steering in Toddler Mode | [compare](https://github.com/celikgumusdag/coast-run/compare/cea4f3e...f3f63bf) |
