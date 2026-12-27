@@ -11,6 +11,7 @@ import { PlayerCar } from './entities/PlayerCar';
 import { Track } from './entities/Track';
 import { TrafficManager } from './entities/traffic/TrafficManager';
 import { InputController } from './input/InputController';
+import { stopZoom } from './input/stopZoom';
 import { findCar } from './rendering/cars';
 import { Renderer } from './rendering/Renderer';
 import { StorageService } from './services/Storage';
@@ -23,10 +24,7 @@ import { MenuScreen } from './ui/MenuScreen';
 import { need3D } from './ui/need3D';
 import { Records } from './ui/Records';
 
-// iOS Safari ignores user-scalable=no, so cancel its pinch gesture too.
-if (navigator.maxTouchPoints > 0) {
-  document.addEventListener('gesturestart', (event) => event.preventDefault());
-}
+if (navigator.maxTouchPoints > 0) stopZoom();
 
 const canvas = find<HTMLCanvasElement>('#c');
 const renderer = need3D(

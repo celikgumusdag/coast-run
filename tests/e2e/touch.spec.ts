@@ -101,3 +101,24 @@ test('Toddler Mode starts by itself and can be finished', async ({ game }) => {
   await game.clock.runFor(100);
   await expect(game.locator('#time')).not.toHaveText('∞');
 });
+
+test('tapping an arrow quickly changes the car every time, without zooming', async ({ game }) => {
+  await game.evaluate(() => {
+    const seen: boolean[] = [];
+    Object.assign(window, { seen });
+    window.addEventListener('touchend', (event) => seen.push(event.defaultPrevented));
+  });
+  const current = () =>
+    game
+      .locator('.car-dots i')
+      .evaluateAll((dots) => dots.findIndex((dot) => dot.classList.contains('on')));
+  expect(await current()).toBe(0);
+  const next = game.locator('.car-arrow[data-step="1"]');
+  for (let i = 0; i < 3; i++) await next.tap();
+  expect(await current()).toBe(3);
+  // The first tap is an ordinary one; the browser never sees a double tap after it.
+  const seen = await game.evaluate(() => (window as unknown as { seen: boolean[] }).seen);
+  expect(seen).toEqual([false, true, true]);
+  await game.locator('label', { hasText: 'Hard' }).tap();
+  await expect(game.locator('input[value=hard]')).toBeChecked();
+});

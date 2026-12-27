@@ -1,5 +1,6 @@
 /* No pinch or double-tap zoom on touch screens; the menu still scrolls */
 html { touch-action: pan-x pan-y; }
+button, label { touch-action: manipulation; }
 
 /* Keyboard help is useless on touch screens */
 @media (hover: none) and (pointer: coarse) {
