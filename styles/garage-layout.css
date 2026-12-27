@@ -37,10 +37,11 @@
   #levels { margin: 0 0 14px; }
   .level-row span { min-width: 100px; padding: 12px; }
 
-  .cta-row { margin: 0; }
+  /* Toddler Mode comes first here, though it follows the buttons on the other screens */
+  .cta-row { order: 1; margin: 0; }
   #go { width: 100%; font-size: 28px; padding: 14px; }
-  #toddler { width: 100%; min-height: 0; gap: 12px; margin: 16px 0 6px; padding: 7px; font-size: 24px; }
-  #toddler svg { width: 42px; }
+  #toddler { width: 100%; min-height: 0; gap: 12px; margin: 0 0 16px; padding: 10px; font-size: min(9vw, 36px); }
+  #toddler svg { width: 63px; }
 
   .kb-wrap { margin-top: 22px; }
 }
@@ -75,6 +76,7 @@
     #levels { margin: clamp(12px, 4vh, 24px) 0 14px; }
     .car-stage { flex-basis: 380px; }
     .level-row span { min-width: 0; }
+    #toddler { font-size: min(4vw, 36px); }
     .level-row label { flex: 1; }
   }
 }

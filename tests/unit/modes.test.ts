@@ -71,6 +71,15 @@ describe('ToddlerMode', () => {
     expect(session.time).toBe(0.5);
   });
 
+  it('gets going with a finger on the fish', () => {
+    const scene = world();
+    const steering = { ...scene, input: { keys: { left: true }, touch: true } };
+    for (let i = 0; i < 60; i++) {
+      new ToddlerMode().step(1 / 60, new RaceSession(), steering);
+    }
+    expect(scene.player.speed).toBeGreaterThan(3000);
+  });
+
   it.each([
     ['left', -CONFIG.TODDLER_ROAD_LIMIT],
     ['right', CONFIG.TODDLER_ROAD_LIMIT],

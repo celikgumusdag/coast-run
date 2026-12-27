@@ -22,6 +22,8 @@ export class PlayerCar<C extends CarSpec = CarSpec> {
   shake = 0;
   /** How far from the middle of the road the car can go. */
   limit = ROADSIDE;
+  /** Steering also gives gas, instead of holding the speed. */
+  gasWhileSteering = false;
 
   constructor(public car: C) {}
 
@@ -32,6 +34,7 @@ export class PlayerCar<C extends CarSpec = CarSpec> {
     this.steerTilt = 0;
     this.shake = 0;
     this.limit = ROADSIDE;
+    this.gasWhileSteering = false;
   }
 
   /** Puts the car back between its limits, after steering or a bump. */
@@ -40,13 +43,17 @@ export class PlayerCar<C extends CarSpec = CarSpec> {
   }
 
   update(dt: number, input: InputState, track: Track): void {
-    const gas = Boolean(input.keys.up) || (input.touch && !input.keys.down);
+    const turning = Boolean(input.keys.left || input.keys.right);
+    const gas =
+      Boolean(input.keys.up) ||
+      (input.touch && !input.keys.down) ||
+      (this.gasWhileSteering && turning);
     const steer = (input.keys.right ? 1 : 0) - (input.keys.left ? 1 : 0);
     const ratio = this.speed / CONFIG.MAX_SPEED;
 
     // While a steering key is held the car keeps its speed; only the brake changes it.
-    const turning = Boolean(input.keys.left || input.keys.right);
-    const accel = input.keys.down ? -11000 : turning ? 0 : gas ? 4200 * (1.15 - ratio) : -2500;
+    const holding = turning && !this.gasWhileSteering;
+    const accel = input.keys.down ? -11000 : holding ? 0 : gas ? 4200 * (1.15 - ratio) : -2500;
 
     this.speed += accel * dt;
 

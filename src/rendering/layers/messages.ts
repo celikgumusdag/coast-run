@@ -26,7 +26,7 @@ function outlinedText(
 export function drawPenalty(
   ctx: CanvasRenderingContext2D,
   life: number,
-  { width: W, height: H }: Viewport,
+  { width: W, height: H, scale }: Viewport,
   calmMotion: boolean,
 ): void {
   ctx.save();
@@ -36,7 +36,7 @@ export function drawPenalty(
   }
   ctx.globalAlpha = Math.min(1, life * 2);
   const y = H * 0.45 - (calmMotion ? 0 : (1 - life) * 60);
-  outlinedText(ctx, `-${CONFIG.CRASH_PENALTY} s`, W / 2, y, 64, '#e3132c', '#fff6e9');
+  outlinedText(ctx, `-${CONFIG.CRASH_PENALTY} s`, W / 2, y, 64 * scale, '#e3132c', '#fff6e9');
   ctx.restore();
 }
 
@@ -44,24 +44,24 @@ export function drawPenalty(
 export function drawMarkerBonus(
   ctx: CanvasRenderingContext2D,
   life: number,
-  { width: W, height: H }: Viewport,
+  { width: W, height: H, scale }: Viewport,
   calmMotion: boolean,
 ): void {
   ctx.save();
   ctx.globalAlpha = Math.min(1, life * 2);
   const y = H * 0.38 - (calmMotion ? 0 : (1 - life) * 60);
-  outlinedText(ctx, `+${CONFIG.MARKER_BONUS} s`, W / 2, y, 54, '#35d0a0', '#17172b');
+  outlinedText(ctx, `+${CONFIG.MARKER_BONUS} s`, W / 2, y, 54 * scale, '#35d0a0', '#17172b');
   ctx.restore();
 }
 
 export function drawCheckpoint(
   ctx: CanvasRenderingContext2D,
   toddler: boolean,
-  { width, height }: Viewport,
+  { width, height, scale }: Viewport,
 ): void {
   ctx.fillStyle = '#ffd23f';
   ctx.textAlign = 'center';
-  ctx.font = `34px ${DISPLAY_FONT}`;
+  ctx.font = `${34 * scale}px ${DISPLAY_FONT}`;
   ctx.fillText(
     toddler ? 'Checkpoint!' : `Checkpoint! +${CONFIG.CHECKPOINT_BONUS} s`,
     width / 2,

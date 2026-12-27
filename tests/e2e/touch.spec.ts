@@ -49,6 +49,11 @@ test('buttons fade after the second checkpoint but still work; Toddler Mode keep
 });
 
 test('Toddler Mode starts from the home screen, on any difficulty', async ({ game }) => {
+  const [toddler, go] = await Promise.all(
+    ['#toddler', '#go'].map((button) => game.locator(button).boundingBox()),
+  );
+  expect(toddler?.y).toBeLessThan(go?.y ?? 0);
+  expect(toddler?.height).toBeGreaterThan(go?.height ?? 0);
   await game.locator('input[value=hard]').check({ force: true });
   await game.locator('#toddler').tap();
   await game.clock.runFor(3000);

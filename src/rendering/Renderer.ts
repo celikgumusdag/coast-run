@@ -1,4 +1,4 @@
-import { TOUCH_SCREEN } from '../config/device';
+import { isTablet, TOUCH_SCREEN } from '../config/device';
 import { CONFIG, PLAYER_Z } from '../config/game';
 import { defaultRandom, type Random } from '../utils/random';
 import { drawPlayerCar } from './cars/drawPlayerCar';
@@ -13,7 +13,7 @@ import type { Scene, Viewport } from './Scene';
 /** Composes a frame from the layers, back to front. */
 export class Renderer {
   private readonly ctx: CanvasRenderingContext2D;
-  private readonly view: Viewport = { width: 0, height: 0, projectionWidth: 0 };
+  private readonly view: Viewport = { width: 0, height: 0, projectionWidth: 0, scale: 1 };
   private readonly road: RoadLayer;
   private readonly fireworks: Fireworks;
 
@@ -39,6 +39,7 @@ export class Renderer {
     canvas.height = view.height * dpr;
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     view.projectionWidth = Math.min(view.width, view.height * 1.4);
+    view.scale = isTablet() ? 1.4 : 1;
   }
 
   resetCelebration(): void {
@@ -70,7 +71,7 @@ export class Renderer {
     this.drawPlayer(scene);
     ctx.restore();
 
-    if (scene.inRace && !scene.toddler) drawMiniMap(ctx, player, scene.nextCheckpoint, view.height);
+    if (scene.inRace && !scene.toddler) drawMiniMap(ctx, player, scene.nextCheckpoint, view);
     if (scene.penaltyAnim > 0 && scene.racing)
       drawPenalty(ctx, scene.penaltyAnim, view, calmMotion);
     if (scene.markerAnim > 0 && scene.racing)
@@ -88,7 +89,7 @@ export class Renderer {
       scene.racing && !this.calmMotion ? Math.sin(scene.elapsed * 26) * speedRatio * 2.2 : 0;
     // On touch screens the car sits above the steering buttons when upright,
     // and between them when sideways.
-    const bottomOffset = !scene.touch || W > H ? 24 : scene.toddler ? 160 : 140;
+    const bottomOffset = !scene.touch || W > H ? 24 : (scene.toddler ? 160 : 140) * this.view.scale;
 
     drawPlayerCar(this.ctx, W / 2, H - bottomOffset + bob, size * 0.44, player.car, {
       brake: scene.braking,

@@ -46,6 +46,14 @@
 | :---: | :---: |
 | <img src="docs/screenshots/mobile-time-up.png" alt="Time is up, with the Toddler Mode countdown" width="260"> | <img src="docs/screenshots/mobile-toddler.png" alt="Toddler Mode with two fish steering buttons" width="260"> |
 
+### Tablet
+
+| Garage | Race | Toddler Mode |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/tablet-menu.png" alt="Welcome screen on an iPad" width="260"> | <img src="docs/screenshots/tablet-race.png" alt="Race on an iPad with large steering buttons" width="260"> | <img src="docs/screenshots/tablet-toddler.png" alt="Toddler Mode on an iPad with two large fish" width="260"> |
+
+<img src="docs/screenshots/tablet-landscape.png" alt="Race on an iPad held sideways" width="820">
+
 ### Desktop
 
 <img src="docs/screenshots/welcome.png" alt="Desktop welcome screen with keyboard guide" width="820">
@@ -65,7 +73,7 @@
 Start it from the home screen. It is also offered when time runs out on **Easy**: there it starts by itself after 5 seconds without a tap or key press, and carries on from where the race stopped.
 
 - No clock and no crash penalty.
-- No brake: two big fish steer the car.
+- No brake: two big fish steer the car, which also speeds up while they are held.
 - The car stays in the three lanes and never drives onto the grass.
 - Traffic is Easy up to 3 km, Medium up to 6 km, then Hard.
 - The finish line is at **10 km**. These runs do not count as records.
@@ -73,7 +81,9 @@ Start it from the home screen. It is also offered when time runs out on **Easy**
 
 ### Controls
 
-While a steering key or button is held, the car keeps its speed.
+While a steering key or button is held, the car keeps its speed, except in Toddler Mode.
+
+On tablets the menus, readouts and buttons grow, upright and sideways.
 
 On touch screens the steering and brake buttons stay until you pass the second checkpoint (3 km), then fade out and keep working in the same places. Toddler Mode always shows its buttons.
 

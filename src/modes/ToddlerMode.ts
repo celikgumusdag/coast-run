@@ -10,6 +10,8 @@ export class ToddlerMode extends GameMode {
 
   override step(dt: number, session: RaceSession, world: World): Outcome {
     world.player.limit = CONFIG.TODDLER_ROAD_LIMIT;
+    // Small children keep their finger on the fish; the car should still get going.
+    world.player.gasWhileSteering = true;
     return super.step(dt, session, world);
   }
 

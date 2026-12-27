@@ -32,6 +32,8 @@ export interface Viewport {
   height: number;
   /** Width used for perspective; capped so wide screens don't stretch the road. */
   projectionWidth: number;
+  /** Size of text and the progress map; 1 on phones and desktops. */
+  scale: number;
 }
 
 /** A point of the road projected to the screen: centre x, y and half-width. */
