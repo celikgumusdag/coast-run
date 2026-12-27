@@ -2,6 +2,7 @@
 
 | Version | What changed | Code |
 | :---: | :--- | :---: |
+| **3.0.4** | Shared links show a picture and an invitation | [compare](https://github.com/celikgumusdag/coast-run/compare/a2bdaaf...703d49f) |
 | **3.0.3** | Change cars without waiting, and equal boxes for time, distance and speed. No zoom when a button is tapped twice quickly | [compare](https://github.com/celikgumusdag/coast-run/compare/95b00b3...913157c) |
 | **3.0.2** | No zoom when a button is tapped twice quickly | [compare](https://github.com/celikgumusdag/coast-run/compare/0787750...8634f0d) |
 | **3.0.1** | Explain when the browser cannot draw in 3D | [compare](https://github.com/celikgumusdag/coast-run/compare/d36d2a5...9d8c34c) |
