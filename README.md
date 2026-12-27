@@ -65,8 +65,27 @@
 - **Crash penalty**: every collision costs `1 s`.
 - **Difficulty**: Easy, Medium and Hard put 9, 14 or 18 cars on the road. On Medium some change lanes; on Hard some also swerve into your path.
 - **Ten cars**: muscle car, formula, sports car, dune buggy, pickup, retro beetle, surf van, off-road 4x4, cyber wedge and night patrol. They look and sound different but drive the same.
-- **Sound**: each car has its own engine voice (the patrol car has a siren), plus brakes, crashes, applause and a disappointed crowd, all synthesized with the Web Audio API.
+- **Sound**: ten different [engines](#engines) (the patrol car also has a siren), plus brakes, crashes, applause and a disappointed crowd, all synthesized with the Web Audio API.
 - **Records**: the fastest finish is kept for each difficulty.
+
+### Engines
+
+The engines are not recordings. A small physical model runs on the audio thread: every cylinder sends a pressure pulse into its exhaust pipe at its own moment, the pipe echoes it, and gears, throttle, intake, valves and turbo do the rest.
+
+| Car | Engine | Listen for |
+| :--- | :--- | :--- |
+| Muscle car | Crossplane V8 | The uneven burble |
+| Formula | V10, 18,000 rpm | The scream and split-second gear changes |
+| Sports car | Flat-plane V8 | A clean, rising howl, and pops when you lift |
+| Dune buggy | 270° parallel twin | A galloping beat |
+| Pickup | Inline-six turbo diesel | Clatter, and the turbo's whistle |
+| Retro beetle | Air-cooled flat four | The chirp of its tail pipes |
+| Surf van | Boxer with unequal headers | An off-beat rumble |
+| Off-road 4x4 | Straight six | A deep growl and whining gears |
+| Cyber wedge | Electric motor | Motor and gear whine, no gear changes |
+| Night patrol | Twin-turbo V6 | A smooth snarl under the siren |
+
+Sources: [Baldan et al., *Physically informed car engine sound synthesis*](https://core.ac.uk/download/53578982.pdf); [Doerfler and Wyse, *Pulse-Train-Resonator model*](https://arxiv.org/abs/2603.09391); [engine-sim](https://github.com/ange-yaghi/engine-sim), whose exhaust recordings were measured for how long and how darkly a pipe rings (none are included); and [measured noise orders of an electric drive](https://saemobilus.sae.org/papers/experimental-analysis-noise-vibration-electric-drive-system-focusing-order-contribution-ratio-2024-01-2339).
 
 ### Toddler Mode
 
@@ -154,7 +173,7 @@ coast-run/
 │   ├── modes/           # Classic and Toddler rules
 │   ├── entities/        # Player, track, traffic and driving behaviours
 │   ├── rendering/       # Renderer, road layers, one module per car
-│   ├── audio/           # Synthesized engine, siren, brakes, crash, crowd
+│   ├── audio/           # Engine model (engine/), siren, brakes, crash, crowd
 │   ├── input/           # Keyboard and touch pad
 │   ├── ui/              # HUD, menu screens, pickers
 │   ├── services/        # Saved records

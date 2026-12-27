@@ -20,7 +20,7 @@ npm run lint && npm run typecheck && npm test && npm run test:e2e
 
 | To add... | Do this |
 | :--- | :--- |
-| a car | A module in `src/rendering/cars/`, list it in `cars/index.ts`, and give it a voice in `src/audio/voices.ts` (the compiler insists) |
+| a car | A module in `src/rendering/cars/`, list it in `cars/index.ts`, and give it an engine in `src/audio/engine/profiles.ts` (the compiler insists) |
 | a traffic driving style | Implement `DrivingBehavior` and pick it in `TrafficFactory` |
 | a game mode | Extend `GameMode` and override its hooks |
 | a reaction to something in the game | Subscribe to the event in `src/app/feedback.ts` |

@@ -4,9 +4,9 @@ import { BrakeSound } from './BrakeSound';
 import { playCrash } from './crash';
 import { type CrowdSound, playApplause, playDisappointment, stopCrowd } from './crowd';
 import { EngineSound } from './EngineSound';
+import { PROFILES } from './engine/profiles';
 import { createNoise } from './noise';
 import { Siren } from './Siren';
-import { VOICES } from './voices';
 
 export interface DrivingSound {
   car: CarId;
@@ -57,9 +57,8 @@ export class SoundController {
     if (!this.graph || this.muted) return;
     const { engine, siren, brake } = this.graph;
     const ratio = speed / CONFIG.MAX_SPEED;
-    const voice = VOICES[car];
-    engine.update(voice, ratio, gas);
-    siren.on = Boolean(voice.siren);
+    engine.update(car, ratio, gas);
+    siren.on = Boolean(PROFILES[car].siren);
     brake.update(braking, ratio);
   }
 
@@ -101,7 +100,6 @@ function build(ctx: AudioContext): Graph {
   const loop = ctx.createBufferSource();
   loop.buffer = noise;
   loop.loop = true;
-  engine.addRasp(loop);
   const brake = new BrakeSound(ctx, loop);
   loop.start();
 
