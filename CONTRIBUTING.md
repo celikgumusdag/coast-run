@@ -32,3 +32,4 @@ npm run lint && npm run typecheck && npm test && npm run test:e2e
 - Random numbers and storage are injected where tests need to control them.
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
 - Don't raise the patch version; the Deploy workflow does that and writes the version notes from your commit messages.
+- `scripts/badges.mjs` draws the README badges; no outside badge service is used. They follow new versions by themselves.

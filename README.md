@@ -5,8 +5,8 @@
 <h1 align="center">Coast Run</h1>
 
 <p align="center">
-  <a href="https://github.com/celikgumusdag/coast-run/blob/main/package.json"><img src="https://img.shields.io/github/package-json/v/celikgumusdag/coast-run?label=Version&amp;color=f59e0b&amp;style=for-the-badge" alt="Version"></a>
-  <a href="https://github.com/celikgumusdag/coast-run/blob/main/VERSIONS.md"><img src="https://img.shields.io/badge/Version_notes-8b5bd1?style=for-the-badge" alt="Version notes"></a>
+  <a href="https://github.com/celikgumusdag/coast-run/blob/main/package.json"><img src="docs/badges/version.svg" alt="Version"></a>
+  <a href="https://github.com/celikgumusdag/coast-run/blob/main/VERSIONS.md"><img src="docs/badges/version-notes.svg" alt="Version notes"></a>
 </p>
 
 <p align="center">
@@ -20,14 +20,14 @@
 
 <p align="center">
   <br>
-  <a href="https://github.com/celikgumusdag/coast-run/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/celikgumusdag/coast-run/test.yml?branch=main&amp;label=CI&amp;logo=githubactions&amp;logoColor=white&amp;style=for-the-badge" alt="CI status"></a>
-  <a href="https://github.com/celikgumusdag/coast-run/actions/workflows/deploy.yml"><img src="https://img.shields.io/github/actions/workflow/status/celikgumusdag/coast-run/deploy.yml?branch=main&amp;label=Deploy&amp;logo=githubactions&amp;logoColor=white&amp;style=for-the-badge" alt="Deploy status"></a>
+  <a href="https://github.com/celikgumusdag/coast-run/actions/workflows/test.yml"><img src="https://raw.githubusercontent.com/celikgumusdag/coast-run/badges/ci.svg" alt="CI status"></a>
+  <a href="https://github.com/celikgumusdag/coast-run/actions/workflows/deploy.yml"><img src="https://raw.githubusercontent.com/celikgumusdag/coast-run/badges/deploy.svg" alt="Deploy status"></a>
   <br>
 </p>
 
 <p align="center">
-  <a href="https://vite.dev"><img src="https://img.shields.io/github/package-json/dependency-version/celikgumusdag/coast-run/dev/vite?label=Vite&amp;logo=vite&amp;logoColor=white&amp;color=646cff&amp;style=for-the-badge" alt="Vite version"></a>
-  <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/github/package-json/dependency-version/celikgumusdag/coast-run/dev/typescript?label=TypeScript&amp;logo=typescript&amp;logoColor=white&amp;color=3178c6&amp;style=for-the-badge" alt="TypeScript version"></a>
+  <a href="https://vite.dev"><img src="docs/badges/vite.svg" alt="Vite version"></a>
+  <a href="https://www.typescriptlang.org"><img src="docs/badges/typescript.svg" alt="TypeScript version"></a>
 </p>
 
 ## Screenshots
