@@ -26,7 +26,7 @@
   #menu:is(.over, .win) #toddler svg { width: 84px; }
   #menu.toddler-win {
     .car-stage { flex-basis: 380px; }
-    .car-arrow, .car-arrow:active { width: 100px; height: 128px; font-size: 72px; border-radius: 24px; }
+    .car-arrow { --arrow: 120px; }
     #toddler { width: 520px; padding: 24px; font-size: 58px; }
     #toddler svg { width: min(220px, 22vh); }
     .cta-row { top: 24px; left: 24px; }
@@ -41,7 +41,7 @@
     .stats-strip { font-size: 18px; gap: 12px; }
     .stats-strip span { padding: 8px 18px; }
     .car-stage { flex-basis: 460px; }
-    .car-arrow { width: 72px; height: 72px; font-size: 46px; border-radius: 16px; }
+    .car-arrow { --arrow: 84px; }
     .car-dots { gap: 10px; margin-top: 10px; }
     .car-dots i { width: 11px; height: 11px; }
     #levels { margin-bottom: 22px; }

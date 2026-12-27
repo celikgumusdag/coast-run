@@ -17,7 +17,7 @@
   :is(.eyebrow, .stats-strip, .legend, #levels, .kb-wrap, .mobile-note) { display: none; }
   #garage { width: 100%; margin: 4px 0 0; }
   .car-stage { flex-basis: 250px; }
-  .car-arrow, .car-arrow:active { width: 64px; height: 84px; font-size: 48px; border-radius: 18px; background: var(--sun); color: var(--night); box-shadow: 0 5px 0 #9f5a12; }
+  .car-arrow { --arrow: 76px; }
   #toddler { flex-direction: column; gap: 4px; width: min(100%, 340px); min-height: 0; margin: 14px auto 10px; padding: 12px 10px 10px; border-radius: 28px; font-size: 36px; }
   #toddler svg { width: min(130px, 17vh); animation: shark .8s ease-in-out infinite alternate; }
   .cta-row { position: fixed; top: 12px; left: 12px; margin: 0; }
