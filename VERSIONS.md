@@ -2,6 +2,7 @@
 
 | Version | What changed | Code |
 | :---: | :--- | :---: |
+| **2.1.5** | Toddler Mode on the home screen, and its car stays on the road | [compare](https://github.com/celikgumusdag/coast-run/compare/f58e68b...2041466) |
 | **2.1.4** | Pick up new versions the same way as Shoppie, and tidy the app icons | [compare](https://github.com/celikgumusdag/coast-run/compare/9155eb9...dca5df0) |
 | **2.1.3** | Add a classic favicon.ico | [compare](https://github.com/celikgumusdag/coast-run/compare/768ab1d...29f784c) |
 | **2.1.2** | The app icon shows in Safari and in shared links | [compare](https://github.com/celikgumusdag/coast-run/compare/7624a36...7b77083) |
