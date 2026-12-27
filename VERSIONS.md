@@ -2,6 +2,7 @@
 
 | Version | What changed | Code |
 | :---: | :--- | :---: |
+| **2.1.11** | Current phone and tablet screenshots, one layout for the technical sections | [compare](https://github.com/celikgumusdag/coast-run/compare/3acbca3...4e6a728) |
 | **2.1.10** | Draw the README badges in the project itself, without shields.io | [compare](https://github.com/celikgumusdag/coast-run/compare/8780866...7a5eb84) |
 | **2.1.9** | Pick the next car at the end of a Toddler Mode race | [compare](https://github.com/celikgumusdag/coast-run/compare/5baa8a7...223a4a2) |
 | **2.1.8** | Ten new engine sounds from a physical model, one real engine type per car | [compare](https://github.com/celikgumusdag/coast-run/compare/c192bd0...4660834) |
