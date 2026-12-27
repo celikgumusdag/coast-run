@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>Coast Run — Arcade Sunset Grand Prix</title>
-  <meta name="description" content="Arcade racing game in the browser. Pick a car color, steer along a winding seaside road at dusk, dodge traffic, hit checkpoints, and cross the finish line before time runs out.">
+  <meta name="description" content="Arcade racing game in the browser. Pick a car, steer along a winding seaside road at dusk, dodge traffic, hit checkpoints, and cross the finish line before time runs out.">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <script>
     // GitHub Pages can't turn caching off, so reload when a newer deployment exists.
@@ -33,7 +33,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://celikgumusdag.github.io/coast-run/">
   <meta property="og:title" content="Coast Run">
-  <meta property="og:description" content="A retro racing game for phones and desktops.">
+  <meta property="og:description" content="A 3D racing game along a sunset coast, for phones, tablets and desktops.">
   <meta property="og:image" content="https://celikgumusdag.github.io/coast-run/icon-512.png">
   <meta name="twitter:card" content="summary">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,6 +44,7 @@
 <body>
   <div id="game">
     <canvas id="c" aria-label="Racing road"></canvas>
+    <canvas id="overlay" aria-hidden="true"></canvas>
 
     <header id="hud" aria-live="off">
       <div id="timerBox" class="hud-box timer-wrap">
@@ -78,7 +79,7 @@
           <div class="legend">Choose Your Ride</div>
           <div class="car-row">
             <button type="button" class="car-arrow" data-step="-1" aria-label="Previous car">‹</button>
-            <div class="car-stage"><canvas width="220" height="155" aria-hidden="true"></canvas></div>
+            <div class="car-stage"><canvas width="720" height="440" aria-hidden="true"></canvas></div>
             <button type="button" class="car-arrow" data-step="1" aria-label="Next car">›</button>
           </div>
           <div class="car-name" aria-live="polite"></div>

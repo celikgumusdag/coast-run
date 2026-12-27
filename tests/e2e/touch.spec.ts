@@ -19,7 +19,7 @@ test('buttons fade after the second checkpoint but still work; Toddler Mode keep
   test.setTimeout(240_000);
   // Keep traffic in one lane, so that driving straight reaches the second checkpoint.
   await game.addInitScript(() => {
-    Math.random = () => 0.2;
+    Math.random = () => 0.3;
   });
   await game.reload();
   await game.locator('.car-dots i').first().waitFor({ state: 'attached' });
@@ -40,9 +40,10 @@ test('buttons fade after the second checkpoint but still work; Toddler Mode keep
   await brake.dispatchEvent('pointerdown');
   await game.clock.runFor(500);
   expect(await speed()).toBeLessThan(before);
-  await brake.dispatchEvent('pointerup');
 
+  // Still braking, so the clock runs out before the next checkpoint.
   await runUntilVisible(game, '#toddler');
+  await brake.dispatchEvent('pointerup');
   await game.locator('#toddler').tap();
   await game.clock.runFor(8000);
   await expect(game.locator('#pad [data-k=left]')).toHaveCSS('opacity', '1');

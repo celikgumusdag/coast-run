@@ -1,8 +1,8 @@
 {
   "name": "coast-run",
-  "version": "2.1.11",
+  "version": "3.0.0",
   "private": true,
-  "description": "Retro pseudo-3D racing game for phones and desktops",
+  "description": "3D arcade racing game along a sunset coast, for phones, tablets and desktops",
   "license": "MIT",
   "author": "Çelik Gümüşdağ <celikgumusdag@gmail.com>",
   "type": "module",
@@ -13,6 +13,7 @@
     "@biomejs/biome": "^2.6.12",
     "@playwright/test": "^1.66.1",
     "@types/node": "^22.20.8",
+    "@types/three": "^0.188.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
@@ -26,5 +27,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "typecheck": "tsc"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
   }
 }

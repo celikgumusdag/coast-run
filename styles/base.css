@@ -27,4 +27,5 @@ body {
 
 #game { position: relative; height: 100%; }
 canvas { display: block; width: 100%; height: 100%; }
+#overlay { position: absolute; inset: 0; pointer-events: none; }
 h1, #hud, button, .badge { font-family: 'Racing Sans One', Impact, sans-serif; font-weight: 400; }

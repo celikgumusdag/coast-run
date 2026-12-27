@@ -1,0 +1,209 @@
+import {
+  ACESFilmicToneMapping,
+  Color,
+  DirectionalLight,
+  FogExp2,
+  HalfFloatType,
+  HemisphereLight,
+  MathUtils,
+  PCFShadowMap,
+  PerspectiveCamera,
+  Scene as ThreeScene,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+  WebGLRenderTarget,
+} from 'three';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { CONFIG } from '../config/game';
+import type { CarId } from './cars';
+import { CarView } from './cars/CarView';
+import { TrafficView } from './cars/TrafficView';
+import { Quality } from './Quality';
+import type { Scene, Viewport } from './Scene';
+import { installBend, updateBend } from './world/bend';
+import { Coast, Horizon } from './world/Coast';
+import { Landmarks } from './world/landmarks';
+import { Sea } from './world/sea';
+import { HAZE, Sky, SUN, skyReflections } from './world/sky';
+import { PLAYER_AT, ROAD, toMetres } from './world/units';
+
+const DISTANCE = 9.4;
+const HEIGHT = 3.9;
+
+export const createRenderer = (canvas: HTMLCanvasElement, alpha = false): WebGLRenderer => {
+  const renderer = new WebGLRenderer({ canvas, alpha, antialias: true });
+  renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  return renderer;
+};
+
+/** Low sun from ahead, the evening sky all around, and a little light from behind. */
+export function addLights(scene: ThreeScene): DirectionalLight {
+  scene.add(new HemisphereLight('#c4b0ff', '#5a4a28', 1));
+  const sun = new DirectionalLight('#ff9a48', 2.4);
+  sun.position
+    .copy(SUN)
+    .multiplyScalar(120)
+    .add(new Vector3(-30, 14, 0));
+  const fill = new DirectionalLight('#ffd0dc', 1.7);
+  fill.position.set(8, 10, 20);
+  scene.add(sun, sun.target, fill);
+  return sun;
+}
+
+/** The three-dimensional coast, seen from behind the player's car. */
+export class World {
+  private readonly renderer: WebGLRenderer;
+  private readonly scene = new ThreeScene();
+  private readonly camera = new PerspectiveCamera(56, 1, 0.3, 1800);
+  private readonly sky: Sky;
+  private readonly sea = new Sea();
+  private readonly coast = new Coast();
+  private readonly horizon = new Horizon();
+  private readonly landmarks = new Landmarks();
+  private readonly traffic: TrafficView;
+  private readonly quality = new Quality();
+  private composer: EffectComposer | null = null;
+  private player: { id: CarId; view: CarView } | null = null;
+  private turn = 0;
+
+  constructor(
+    canvas: HTMLCanvasElement,
+    private readonly calm: boolean,
+  ) {
+    installBend();
+    this.renderer = createRenderer(canvas);
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = PCFShadowMap;
+    this.traffic = new TrafficView(calm);
+    this.sky = new Sky(this.renderer);
+    canvas.addEventListener('webglcontextrestored', () => this.sky.paint());
+
+    const { scene } = this;
+    scene.environment = skyReflections(this.renderer);
+    scene.environmentIntensity = 0.55;
+    scene.fog = new FogExp2(new Color(HAZE), 0.0036);
+    const sun = addLights(scene);
+    sun.target.position.set(0, 0, -25);
+    sun.castShadow = true;
+    Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 40, bottom: -26, far: 260 });
+    sun.shadow.mapSize.setScalar(2048);
+    sun.shadow.bias = -0.0005;
+    sun.shadow.normalBias = 0.05;
+    scene.add(this.sky.mesh, this.sea.mesh, this.horizon.group, this.coast.group);
+    scene.add(this.landmarks.group, this.traffic.group);
+  }
+
+  resize({ width, height }: Viewport): void {
+    if (!width || !height) return;
+    const { level } = this.quality;
+    const wanted = Math.min(devicePixelRatio || 1, 2);
+    const ratio = Math.min(wanted, Math.sqrt(level.pixels / (width * height)));
+    this.renderer.setPixelRatio(ratio);
+    this.renderer.setSize(width, height, false);
+    this.camera.aspect = width / height;
+    this.composer?.dispose();
+    this.composer = level.bloom ? this.createComposer(width, height, ratio) : null;
+    if (this.renderer.shadowMap.enabled !== level.shadows) {
+      this.renderer.shadowMap.enabled = level.shadows;
+      this.scene.traverse((object) => {
+        const { material } = object as { material?: { needsUpdate: boolean } };
+        if (material) material.needsUpdate = true;
+      });
+    }
+  }
+
+  draw(scene: Scene, view: Viewport): void {
+    const now = performance.now();
+    if (this.quality.measure(now)) this.resize(view);
+    const { player } = scene;
+    const at = toMetres(player.pos);
+    const time = now / 1000;
+
+    updateBend(scene.track, player.pos);
+    this.coast.update(at);
+    this.sea.update(at, this.calm ? 0 : time);
+    this.landmarks.update(scene, at);
+    this.traffic.update(
+      [...scene.traffic.cars, ...scene.traffic.passed],
+      player.pos,
+      player.car.id,
+    );
+    this.placePlayer(scene, at, time);
+    this.placeCamera(scene, view);
+
+    // In a bend the horizon slides sideways, as it does when a car turns.
+    const curve = scene.track.curveAt(Math.floor(player.pos / CONFIG.SEG) + 20);
+    this.turn += (curve * 0.022 - this.turn) * 0.02;
+    this.horizon.update(this.turn);
+    this.sky.mesh.rotation.y = this.turn * 0.35;
+
+    if (this.composer) this.composer.render();
+    else this.renderer.render(this.scene, this.camera);
+  }
+
+  private placePlayer(scene: Scene, at: number, time: number): void {
+    const { player } = scene;
+    if (this.player?.id !== player.car.id) {
+      if (this.player) {
+        this.scene.remove(this.player.view.group);
+        this.player.view.dispose();
+      }
+      this.player = { id: player.car.id, view: new CarView(player.car.id, true) };
+      this.scene.add(this.player.view.group);
+    }
+    const { view } = this.player;
+    // The menu shows the car itself.
+    view.group.visible = scene.inRace || player.pos > 0;
+    view.moveTo(player.x * ROAD, PLAYER_AT);
+    const speed = player.speed / CONFIG.MAX_SPEED;
+    const bob =
+      scene.racing && !this.calm ? Math.abs(Math.sin(scene.elapsed * 26)) * speed * 0.025 : 0;
+    view.drive(at, scene.braking, player.steerTilt, bob, this.calm ? 0 : time);
+  }
+
+  private placeCamera(scene: Scene, { width, height, scale }: Viewport): void {
+    const { camera } = this;
+    const { player } = scene;
+    const upright = width < height;
+    const speed = player.speed / CONFIG.MAX_SPEED;
+
+    // A narrow screen needs a taller view to keep the road in sight.
+    const across = MathUtils.degToRad(43);
+    const down = MathUtils.degToRad(54 + (this.calm ? 0 : speed * 5));
+    const angle = Math.max(down, 2 * Math.atan(Math.tan(across / 2) / camera.aspect));
+    camera.fov = MathUtils.radToDeg(angle);
+
+    let [x, y] = [player.x * ROAD * 0.88, HEIGHT];
+    // Only during the race: the shake fades as the player moves, so it would freeze on otherwise.
+    if (scene.racing && player.shake > 0.5 && !this.calm) {
+      x += (Math.random() - 0.5) * player.shake * 0.035;
+      y += (Math.random() - 0.5) * player.shake * 0.035;
+    }
+    camera.position.set(x, y, PLAYER_AT + DISTANCE);
+
+    // On touch screens the car sits above the steering buttons when upright,
+    // and between them when sideways.
+    const buttons = scene.touch && upright ? (scene.toddler ? 168 : 146) * scale : 0;
+    const bottom = Math.max(buttons, height * (upright ? 0.12 : 0.1));
+    const below = Math.atan(HEIGHT / (DISTANCE - 2.2));
+    const pitch = below - Math.atan((1 - (2 * bottom) / height) * Math.tan(angle / 2));
+    camera.rotation.set(-pitch, 0, this.calm ? 0 : -player.steerTilt * 0.012);
+    camera.updateProjectionMatrix();
+  }
+
+  private createComposer(width: number, height: number, ratio: number): EffectComposer {
+    const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 });
+    const composer = new EffectComposer(this.renderer, target);
+    composer.setPixelRatio(ratio);
+    composer.setSize(width, height);
+    composer.addPass(new RenderPass(this.scene, this.camera));
+    composer.addPass(new UnrealBloomPass(new Vector2(width, height), 0.26, 0.5, 0.96));
+    composer.addPass(new OutputPass());
+    return composer;
+  }
+}

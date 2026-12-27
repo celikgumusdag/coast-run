@@ -1,9 +1,9 @@
 import { CARS, type Car } from '../rendering/cars';
-import { drawPlayerCar } from '../rendering/cars/drawPlayerCar';
+import { Studio } from '../rendering/Studio';
 import { find, findAll } from './dom';
 
-const WIDTH = 220;
-const HEIGHT = 155;
+const WIDTH = 720;
+const HEIGHT = 440;
 const SWIPE_MIN = 40;
 
 /** Menu car preview. Swipe, use the arrow buttons or arrow keys to change cars. */
@@ -14,6 +14,7 @@ export class CarPicker {
   private readonly name: HTMLElement;
   private readonly dots: HTMLElement;
   private readonly ctx: CanvasRenderingContext2D;
+  private readonly studio = new Studio(WIDTH, HEIGHT);
 
   constructor(
     root: HTMLElement,
@@ -28,13 +29,11 @@ export class CarPicker {
     this.dots = find('.car-dots', root);
     this.dots.append(...CARS.map(() => document.createElement('i')));
 
-    const dpr = Math.min(devicePixelRatio || 1, 3);
-    this.canvas.width = WIDTH * dpr;
-    this.canvas.height = HEIGHT * dpr;
+    this.canvas.width = WIDTH;
+    this.canvas.height = HEIGHT;
     const ctx = this.canvas.getContext('2d');
     if (!ctx) throw new Error('This browser cannot draw on a canvas');
     this.ctx = ctx;
-    this.ctx.scale(dpr, dpr);
 
     for (const button of findAll('[data-step]', root)) {
       button.addEventListener('click', () => this.step(Number(button.dataset.step)));
@@ -94,7 +93,7 @@ export class CarPicker {
 
   private show(): void {
     this.ctx.clearRect(0, 0, WIDTH, HEIGHT);
-    drawPlayerCar(this.ctx, WIDTH / 2, HEIGHT - 7, 140, this.selected);
+    this.ctx.drawImage(this.studio.photo(this.selected.id), 0, 0);
     this.name.textContent = this.selected.name;
     for (const [i, dot] of [...this.dots.children].entries()) {
       dot.classList.toggle('on', i === this.index);

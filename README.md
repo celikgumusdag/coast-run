@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  Arcade Sunset Grand Prix: a retro racing game for phones, tablets and desktops.<br>
+  Arcade Sunset Grand Prix: a 3D racing game for phones, tablets and desktops.<br>
   Dodge the traffic, catch the checkpoints and reach the finish before time runs out.
 </p>
 
@@ -26,6 +26,7 @@
 </p>
 
 <p align="center">
+  <a href="https://threejs.org"><img src="docs/badges/three.svg" alt="Three.js version"></a>
   <a href="https://vite.dev"><img src="docs/badges/vite.svg" alt="Vite version"></a>
   <a href="https://www.typescriptlang.org"><img src="docs/badges/typescript.svg" alt="TypeScript version"></a>
 </p>
@@ -33,18 +34,18 @@
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/gameplay.png" alt="Racing along the coast road at sunset" width="820">
+  <img src="docs/screenshots/gameplay.jpg" alt="Racing along the coast road at sunset" width="820">
 </p>
 
 ### Phone
 
 | Garage | Race | Paused |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/mobile-menu.png" alt="Welcome screen with car and difficulty pickers" width="260"> | <img src="docs/screenshots/mobile-race.png" alt="Race with frosted glass steering buttons" width="260"> | <img src="docs/screenshots/mobile-pause.png" alt="Pause panel" width="260"> |
+| <img src="docs/screenshots/mobile-menu.jpg" alt="Welcome screen with car and difficulty pickers" width="260"> | <img src="docs/screenshots/mobile-race.jpg" alt="Race with frosted glass steering buttons" width="260"> | <img src="docs/screenshots/mobile-pause.jpg" alt="Pause panel" width="260"> |
 
 | Time is up | Toddler Mode |
 | :---: | :---: |
-| <img src="docs/screenshots/mobile-time-up.png" alt="Time is up, with the Toddler Mode countdown" width="260"> | <img src="docs/screenshots/mobile-toddler.png" alt="Toddler Mode with two fish steering buttons" width="260"> |
+| <img src="docs/screenshots/mobile-time-up.jpg" alt="Time is up, with the Toddler Mode countdown" width="260"> | <img src="docs/screenshots/mobile-toddler.jpg" alt="Toddler Mode with two fish steering buttons" width="260"> |
 
 ### Tablet
 
@@ -52,13 +53,17 @@ On an iPad held sideways.
 
 | Garage | Race |
 | :---: | :---: |
-| <img src="docs/screenshots/tablet-menu.png" alt="Welcome screen on an iPad held sideways" width="400"> | <img src="docs/screenshots/tablet-race.png" alt="Race on an iPad with large steering buttons" width="400"> |
+| <img src="docs/screenshots/tablet-menu.jpg" alt="Welcome screen on an iPad held sideways" width="400"> | <img src="docs/screenshots/tablet-race.jpg" alt="Race on an iPad with large steering buttons" width="400"> |
 | **Toddler Mode** | **End of a Toddler Mode race** |
-| <img src="docs/screenshots/tablet-toddler.png" alt="Toddler Mode on an iPad with two large fish" width="400"> | <img src="docs/screenshots/tablet-toddler-win.png" alt="Choosing the next car and the shark button after a Toddler Mode win" width="400"> |
+| <img src="docs/screenshots/tablet-toddler.jpg" alt="Toddler Mode on an iPad with two large fish" width="400"> | <img src="docs/screenshots/tablet-toddler-win.jpg" alt="Choosing the next car and the shark button after a Toddler Mode win" width="400"> |
 
 ### Desktop
 
-<img src="docs/screenshots/welcome.png" alt="Desktop welcome screen with keyboard guide" width="820">
+<img src="docs/screenshots/welcome.jpg" alt="Desktop welcome screen with keyboard guide" width="820">
+
+**All ten cars**
+
+<img src="docs/screenshots/cars.jpg" alt="The ten 3D cars seen from behind" width="820">
 
 ## The game
 
@@ -69,6 +74,7 @@ Made for phones and tablets. It works in a desktop browser with a keyboard too.
 - **Crash penalty**: every collision costs `1 s`.
 - **Difficulty**: Easy, Medium and Hard put 9, 14 or 18 cars on the road. On Medium some change lanes; on Hard some also swerve into your path.
 - **Ten cars**: muscle car, formula, sports car, dune buggy, pickup, retro beetle, surf van, off-road 4x4, cyber wedge and night patrol. They look and sound different but drive the same.
+- **The coast**: a sea that mirrors the sunset, a lighthouse, sailing boats, palms, meadows full of flowers and villages on the hills, all in 3D.
 - **Sound**: ten different [engines](#engines) (the patrol car also has a siren), plus brakes, crashes, applause and a disappointed crowd, all synthesized with the Web Audio API.
 - **Records**: the fastest finish is kept for each difficulty.
 
@@ -147,7 +153,7 @@ npm run dev
 
 ## Architecture
 
-TypeScript (strict), Canvas 2D and Web Audio, built with Vite. No game engine, no UI framework and no image or audio assets for the game itself: the road, the cars and every sound are generated in code.
+TypeScript (strict), Three.js and Web Audio, built with Vite. No game engine, no UI framework, and no model, image or audio files for the game itself: the coast, the cars and every sound are generated in code.
 
 ```mermaid
 flowchart LR
@@ -156,7 +162,7 @@ flowchart LR
   game --> states["states<br>menu, race, paused"]
   game --> modes["modes<br>classic, toddler"]
   modes --> entities["entities<br>player, track, traffic"]
-  game -- read-only Scene --> rendering["rendering<br>layers"]
+  game -- read-only Scene --> rendering["rendering<br>3D world, map"]
   game -- events --> feedback["audio and ui"]
   game --> services["services<br>storage, records"]
 ```
@@ -177,7 +183,7 @@ src/
 ├── states/       # Menu, race, paused
 ├── modes/        # Classic and Toddler rules
 ├── entities/     # Player, track, traffic and driving behaviours
-├── rendering/    # Renderer, road layers, one module per car
+├── rendering/    # 3D world (world/), cars (cars/), map and messages (layers/)
 ├── audio/        # Engine model (engine/), siren, brakes, crash, crowd
 ├── input/        # Keyboard and touch pad
 ├── ui/           # HUD, menu screens, pickers
@@ -189,6 +195,20 @@ styles/           # One stylesheet per part of the interface
 tests/unit/       # Vitest
 tests/e2e/        # Playwright
 ```
+
+### The 3D world
+
+Drawn with [Three.js](https://threejs.org) on WebGL 2. There are no models or pictures to download: the cars, the plants, the village, the sea and the sky are all made in code when the game starts.
+
+| Technique | Where | What it does |
+| :--- | :--- | :--- |
+| Bent world | `world/bend.ts` | The coast is built along a straight road and the graphics card bends it, so everything beside the road, shadows included, follows each curve |
+| Endless road | `world/Coast.ts` | Eight stretches of 50 m take turns: what falls behind the camera is put back in front |
+| One mesh per stretch | `world/mesh.ts` | Hundreds of plants and houses are merged with vertex colours into a handful of draw calls |
+| Lofted bodywork | `cars/CarBuilder.ts` | A smooth skin over a few cross-sections; the shader cuts out windows and wheel arches |
+| Baked sky | `world/sky.ts` | The clouds are painted once, and the same sky lights the paint and glass of the cars |
+| Sea | `world/sea.ts` | Two layers of ripples reflect the dusk and the path of the sun |
+| Adaptive quality | `Quality.ts` | Starts with bloom, soft shadows and full sharpness, and gives them up step by step on a device that cannot keep up |
 
 ### Tuning
 

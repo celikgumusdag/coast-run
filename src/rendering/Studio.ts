@@ -1,0 +1,49 @@
+import { PerspectiveCamera, Scene, type WebGLRenderer } from 'three';
+import type { CarId } from './cars';
+import { CarView } from './cars/CarView';
+import { addLights, createRenderer } from './World';
+import { installBend } from './world/bend';
+import { skyReflections } from './world/sky';
+
+/** Photographs the cars for the menu, each one only once. */
+export class Studio {
+  private readonly scene = new Scene();
+  private readonly camera = new PerspectiveCamera(14.6, 1, 0.1, 60);
+  private readonly renderer: WebGLRenderer;
+  private readonly photos = new Map<CarId, HTMLCanvasElement>();
+
+  constructor(
+    private readonly width: number,
+    private readonly height: number,
+  ) {
+    installBend();
+    this.renderer = createRenderer(document.createElement('canvas'), true);
+    // Twice the size, scaled down afterwards, for smooth edges.
+    this.renderer.setSize(width * 2, height * 2, false);
+    this.scene.environment = skyReflections(this.renderer);
+    addLights(this.scene).intensity = 1.6;
+    this.camera.aspect = width / height;
+    // From behind and to the side, the way the car is seen in the race.
+    this.camera.position.set(-6.2, 3.6, 21.5);
+    this.camera.lookAt(0, 0.98, 10);
+    this.camera.updateProjectionMatrix();
+  }
+
+  photo(id: CarId): HTMLCanvasElement {
+    const known = this.photos.get(id);
+    if (known) return known;
+    const car = new CarView(id, true);
+    // Behind the starting point of the road, where nothing bends.
+    car.group.position.z = 10;
+    this.scene.add(car.group);
+    this.renderer.render(this.scene, this.camera);
+    const photo = document.createElement('canvas');
+    photo.width = this.width;
+    photo.height = this.height;
+    photo.getContext('2d')?.drawImage(this.renderer.domElement, 0, 0, this.width, this.height);
+    this.scene.remove(car.group);
+    car.dispose();
+    this.photos.set(id, photo);
+    return photo;
+  }
+}

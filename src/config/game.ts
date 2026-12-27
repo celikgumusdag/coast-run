@@ -21,6 +21,10 @@ export const CONFIG = Object.freeze({
   MARKER_HALF_WIDTH: 0.33,
   /** A crash this close before the marker doesn't cost a driver who was lined up for it. */
   MARKER_CRASH_GRACE: 2000,
+  /** Two cars closer than this, and next to each other by less than their width, touch. */
+  CAR_LENGTH: 650,
+  /** In road half-widths. */
+  CAR_WIDTH: 0.34,
   CHECKPOINT_BONUS: 30,
   CRASH_PENALTY: 1,
   /** Seconds without a tap or key before Toddler Mode starts by itself. */

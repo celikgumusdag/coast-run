@@ -9,7 +9,9 @@ import { TrafficFactory } from './TrafficFactory';
 /** Cars further back than this are forgotten. */
 const FORGET_BEHIND = 30_000;
 /** A car coming up from behind waits this close until its way is clear. */
-const FOLLOW_GAP = 320;
+const FOLLOW_GAP = CONFIG.CAR_LENGTH + 150;
+/** Traffic slows down for a car this close ahead in its lane. */
+const QUEUE_GAP = CONFIG.CAR_LENGTH + 700;
 
 /** Keeps the road populated, moves the traffic and detects collisions. */
 export class TrafficManager {
@@ -49,9 +51,10 @@ export class TrafficManager {
 
   /** Returns true if the player hit a car during this step. */
   update(dt: number, player: PlayerCar): boolean {
-    let hit = this.updatePassed(dt, player);
+    const all = this.all;
+    let hit = this.updatePassed(dt, player, all);
     this.cars.forEach((car, i) => {
-      car.z += car.speed * dt;
+      car.z += this.pace(car, all) * dt;
       const gap = car.z - player.pos - PLAYER_Z;
 
       if (car.crash) {
@@ -93,10 +96,22 @@ export class TrafficManager {
     return car;
   }
 
-  private updatePassed(dt: number, player: PlayerCar): boolean {
+  /** As fast as it likes, or as the car in front of it lets it. */
+  private pace(car: TrafficCar, all: readonly TrafficCar[]): number {
+    let pace = car.speed;
+    for (const other of all) {
+      const gap = other.z - car.z;
+      if (gap > 0 && gap < QUEUE_GAP && !other.crash && Math.abs(other.x - car.x) < 0.4) {
+        pace = Math.min(pace, other.speed * (gap < CONFIG.CAR_LENGTH ? 0.6 : 1));
+      }
+    }
+    return pace;
+  }
+
+  private updatePassed(dt: number, player: PlayerCar, all: readonly TrafficCar[]): boolean {
     let hit = false;
     this.passed = this.passed.filter((car) => {
-      car.z += car.speed * dt;
+      car.z += this.pace(car, all) * dt;
       const gap = car.z - player.pos - PLAYER_Z;
 
       if (car.crash) {
@@ -123,7 +138,8 @@ export class TrafficManager {
     car.steer(dt, { gap, playerX: player.x, playerSpeed: player.speed });
     // No lane change that would shut the last way through.
     if (car.targetX !== targetX && closesRoad(car, this.all)) car.targetX = targetX;
-    const touching = Math.abs(gap) < 220 && Math.abs(car.x - player.x) < 0.4;
+    const touching =
+      Math.abs(gap) < CONFIG.CAR_LENGTH && Math.abs(car.x - player.x) < CONFIG.CAR_WIDTH;
     if (!touching || player.speed <= car.speed) return false;
     this.collide(car, player);
     return true;

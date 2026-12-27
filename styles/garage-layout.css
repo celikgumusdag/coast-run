@@ -3,7 +3,7 @@
 #game:has(#menu:not(.over, .win, [hidden])) #hud { visibility: hidden; }
 
 #menu:not(.over, .win) {
-  background: radial-gradient(ellipse at 50% 46%, #5b4a9a 0%, #232558 40%, #0f1026 100%);
+  background: linear-gradient(180deg, #1a1440d0 0%, #1d1648a6 45%, #0f1026e6 100%);
 }
 
 #menu:not(.over, .win) {
@@ -30,7 +30,7 @@
   .car-row {
     gap: 0;
     padding: 20px 0;
-    background: radial-gradient(ellipse 45% 18% at 50% 88%, #ffd23f55, transparent 100%);
+    background: radial-gradient(ellipse 48% 15% at 50% 80%, #ffd9a066, #ffb45e22 60%, transparent 100%);
   }
   .car-stage { flex-basis: 270px; }
 

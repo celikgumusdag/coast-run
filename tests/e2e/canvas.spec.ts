@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
+import { skipDrawing } from './fixtures';
 
 test.use({ viewport: { width: 390, height: 740 }, isMobile: true, hasTouch: true });
 
@@ -14,6 +15,7 @@ const isSharp = (page: Page) =>
   });
 
 test('draws at full size when the stylesheet arrives late', async ({ page }) => {
+  await page.addInitScript(skipDrawing);
   await page.route('**/*.css', async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 1500));
     await route.continue();
@@ -23,9 +25,29 @@ test('draws at full size when the stylesheet arrives late', async ({ page }) => 
 });
 
 test('follows the canvas when it changes size without a window resize', async ({ page }) => {
+  await page.addInitScript(skipDrawing);
   await page.goto('/');
   await page.locator('#game').evaluate((game) => {
     game.style.height = '400px';
   });
   await expect.poll(() => isSharp(page)).toBe(true);
+});
+
+test('draws the coast in 3D', async ({ page }) => {
+  const problems: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error' && /shader|WebGL/i.test(message.text())) {
+      problems.push(message.text());
+    }
+  });
+  await page.setViewportSize({ width: 300, height: 500 });
+  await page.goto('/');
+  await page.locator('#go').tap();
+  // An empty canvas is a few hundred bytes; a sunset is not.
+  await expect
+    .poll(async () => (await page.locator('#c').screenshot({ type: 'png' })).length, {
+      timeout: 60_000,
+    })
+    .toBeGreaterThan(60_000);
+  expect(problems).toEqual([]);
 });

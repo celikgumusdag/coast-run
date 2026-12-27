@@ -1,5 +1,16 @@
 import { test as base, expect, type Page } from '@playwright/test';
 
+/**
+ * Drawing the 3D world without a graphics card takes most of a second a frame.
+ * Shaders still compile and the game runs as usual; only the drawing is left out.
+ */
+export function skipDrawing(): void {
+  const gl = WebGL2RenderingContext.prototype as unknown as Record<string, () => void>;
+  for (const call of ['clear', 'drawArrays', 'drawElements', 'blitFramebuffer', 'generateMipmap']) {
+    gl[call] = () => undefined;
+  }
+}
+
 /** A game with repeatable traffic and a clock that only moves when told to. */
 export const test = base.extend<{ game: Page }>({
   game: async ({ page }, use) => {
@@ -9,6 +20,7 @@ export const test = base.extend<{ game: Page }>({
       (url) => url.hostname !== 'localhost',
       (route) => route.abort(),
     );
+    await page.addInitScript(skipDrawing);
     await page.addInitScript(() => {
       let seed = 1;
       Math.random = () => {

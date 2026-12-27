@@ -4,7 +4,7 @@ What you need to use or work on Coast Run.
 
 ## To use it
 
-- A current browser with Canvas and Web Audio. The styles are built for Safari 15 and newer.
+- A current browser with WebGL 2 and Web Audio. The styles are built for Safari 15 and newer.
 - Touch buttons or a keyboard.
 
 ## To develop it

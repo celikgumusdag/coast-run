@@ -3,7 +3,7 @@ import type { InputState } from '../input/InputState';
 import type { Track } from './Track';
 
 /** How far off the asphalt a car can get in a normal race. */
-const ROADSIDE = 1.8;
+const ROADSIDE = 1.45;
 
 export interface CarSpec {
   readonly id: string;

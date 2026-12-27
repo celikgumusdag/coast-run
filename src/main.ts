@@ -44,7 +44,11 @@ const game = new Game({
   player,
   track: new Track(),
   traffic: new TrafficManager(),
-  renderer: new Renderer(find<HTMLCanvasElement>('#c'), PREFERS_CALM_MOTION),
+  renderer: new Renderer(
+    find<HTMLCanvasElement>('#c'),
+    find<HTMLCanvasElement>('#overlay'),
+    PREFERS_CALM_MOTION,
+  ),
   hud: new Hud(),
   touchScreen: TOUCH_SCREEN,
 });

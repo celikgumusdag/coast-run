@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { skipDrawing } from './fixtures';
 
 /** Listens in on whatever reaches the speakers. */
 async function tapSpeakers(page: Page): Promise<void> {
@@ -27,6 +28,7 @@ const loudness = (page: Page): Promise<number> =>
   });
 
 test('the engine runs during a race and falls silent when paused', async ({ page }) => {
+  await page.addInitScript(skipDrawing);
   await tapSpeakers(page);
   await page.goto('/');
   await page.locator('.car-dots i').first().waitFor({ state: 'attached' });
