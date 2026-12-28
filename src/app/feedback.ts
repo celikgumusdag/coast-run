@@ -1,4 +1,5 @@
 import type { SoundController } from '../audio/SoundController';
+import type { Portal } from '../services/portal';
 import type { CarPicker } from '../ui/CarPicker';
 import type { MenuScreen } from '../ui/MenuScreen';
 import type { GameBus } from './events';
@@ -38,5 +39,18 @@ export function connectFeedback(
     else sound.disappointed();
     menu.showResult(result);
     cars.refresh();
+  });
+}
+
+/** Tells the site around the game when someone is playing, and obeys its sound button. */
+export function connectSite(bus: GameBus, portal: Portal, sound: SoundController): void {
+  portal.onMute((muted) => sound.muteFromOutside(muted));
+  bus.on('raceStarted', () => portal.tell('gameplayStart'));
+  bus.on('resumed', () => portal.tell('gameplayStart'));
+  bus.on('paused', () => portal.tell('gameplayStop'));
+  bus.on('returnedHome', () => portal.tell('gameplayStop'));
+  bus.on('raceEnded', ({ won }) => {
+    portal.tell('gameplayStop');
+    if (won) portal.tell('happytime');
   });
 }

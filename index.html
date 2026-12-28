@@ -34,7 +34,7 @@
     // On a poor connection the game itself may not arrive: say so, and offer another try.
     addEventListener('error', ({ target }) => {
       const loading = document.getElementById('loading');
-      if (!loading || !(target instanceof HTMLScriptElement)) return;
+      if (!loading || !(target instanceof HTMLScriptElement) || 'optional' in target.dataset) return;
       loading.classList.add('failed');
       loading.querySelector('span').textContent = 'The game could not be loaded.';
       loading.querySelector('button').hidden = false;

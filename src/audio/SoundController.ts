@@ -28,7 +28,8 @@ interface Graph {
 export class SoundController {
   private graph: Graph | null = null;
   private crowd: CrowdSound | null = null;
-  private muted = false;
+  private mutedHere = false;
+  private mutedOutside = false;
   private coinsInRow = 0;
   private lastCoin = 0;
 
@@ -49,11 +50,24 @@ export class SoundController {
   }
 
   toggleMute(): void {
-    this.muted = !this.muted;
-    if (this.muted) {
-      this.silence();
-      this.stopApplause();
-    }
+    this.mutedHere = !this.mutedHere;
+    this.hush();
+  }
+
+  /** The sound button of the site around the game; the M key cannot undo it. */
+  muteFromOutside(muted: boolean): void {
+    this.mutedOutside = muted;
+    this.hush();
+  }
+
+  private get muted(): boolean {
+    return this.mutedHere || this.mutedOutside;
+  }
+
+  private hush(): void {
+    if (!this.muted) return;
+    this.silence();
+    this.stopApplause();
   }
 
   update({ car, speed, gas, burning }: DrivingSound): void {

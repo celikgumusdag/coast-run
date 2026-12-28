@@ -78,6 +78,7 @@ Made for phones and tablets. It works in a desktop browser with a keyboard too.
 - **Difficulty**: Easy, Medium and Hard put 9, 14 or 18 cars on the road. On Medium some change lanes; on Hard some also swerve into your path.
 - **The coast**: a sea that mirrors the sunset, a lighthouse, sailing boats, palms, meadows full of flowers and villages on the hills, all in 3D.
 - **Sound**: ten different [engines](#engines) (the patrol car also has a siren), plus NOS, coins, crashes, applause and a disappointed crowd, all synthesized with the Web Audio API.
+- **On CrazyGames**: progress is saved with the player's account there, and the site's sound button mutes the game. Elsewhere it is kept in the browser.
 - **Records**: the fastest finish is kept for each difficulty.
 
 ### Cars

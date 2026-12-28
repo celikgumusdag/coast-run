@@ -2,7 +2,7 @@
 import { bindButtons } from './app/bindButtons';
 import { EventBus } from './app/EventBus';
 import type { GameEvents } from './app/events';
-import { connectFeedback } from './app/feedback';
+import { connectFeedback, connectSite } from './app/feedback';
 import { Game } from './app/Game';
 import { GameLoop } from './app/GameLoop';
 import { SoundController } from './audio/SoundController';
@@ -15,6 +15,7 @@ import { stopZoom } from './input/stopZoom';
 import { Renderer } from './rendering/Renderer';
 import { DailyChallenge } from './services/DailyChallenge';
 import { Garage } from './services/Garage';
+import { connectPortal, isPortal } from './services/portal';
 import { StorageService } from './services/Storage';
 import { CarPicker } from './ui/CarPicker';
 import { find } from './ui/dom';
@@ -36,7 +37,9 @@ const renderer = need3D(
 canvas.addEventListener('webglcontextrestored', () => location.reload());
 
 const bus = new EventBus<GameEvents>();
-const storage = new StorageService();
+const portal = isPortal(location, document.referrer) ? await connectPortal() : null;
+portal?.tell('loadingStart');
+const storage = new StorageService(portal?.store);
 const garage = new Garage(storage);
 const daily = new DailyChallenge(storage);
 const sound = new SoundController();
@@ -71,8 +74,10 @@ const cars = new CarPicker(
   () => menu.refreshTotals(),
 );
 connectFeedback(bus, menu, sound, cars, TOUCH_SCREEN);
+if (portal) connectSite(bus, portal, sound);
 new LevelPicker(storage.getLevel(), (level) => game.selectLevel(level));
 menu.showHome();
 
 new GameLoop((dt) => game.frame(dt)).start();
 finishLoading();
+portal?.tell('loadingStop');
