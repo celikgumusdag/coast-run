@@ -45,15 +45,6 @@ export class TrafficManager {
     );
   }
 
-  /** Changes difficulty mid-race; extra cars join out of sight. */
-  setLevel(level: Level, player: PlayerCar): void {
-    this.level = level;
-    while (this.cars.length < level.cars) {
-      const z = player.pos + CONFIG.DRAW * CONFIG.SEG * (1 + this.random() * 1.5);
-      this.cars.push(this.placeAhead(this.factory.create(z, this.cars.length, level)));
-    }
-  }
-
   /** Returns true if the player hit a car during this step. */
   update(dt: number, player: PlayerCar): boolean {
     const all = this.all;

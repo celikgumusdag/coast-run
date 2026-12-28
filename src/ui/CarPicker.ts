@@ -17,7 +17,6 @@ export class CarPicker {
   private index: number;
   /** The car the next race starts in. */
   private driven: Car;
-  private ownOnly = false;
   private readonly stage: HTMLElement;
   private readonly canvas: HTMLCanvasElement;
   private readonly name: HTMLElement;
@@ -73,8 +72,7 @@ export class CarPicker {
   }
 
   step(direction: number): void {
-    do this.index = (this.index + direction + CARS.length) % CARS.length;
-    while (this.ownOnly && !this.garage.owns(this.selected.id));
+    this.index = (this.index + direction + CARS.length) % CARS.length;
     if (this.garage.owns(this.selected.id)) {
       this.driven = this.selected;
       this.onChange(this.selected);
@@ -98,9 +96,8 @@ export class CarPicker {
     this.show();
   }
 
-  /** Money and cars may have changed. `ownOnly` makes the arrows skip cars for sale. */
-  refresh(ownOnly = false): void {
-    this.ownOnly = ownOnly;
+  /** Money and cars may have changed. */
+  refresh(): void {
     this.show();
   }
 

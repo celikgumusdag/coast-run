@@ -7,10 +7,7 @@ export abstract class GameState {
 
   constructor(protected readonly game: Game) {}
 
-  /** Outside a race only the Toddler Mode countdown moves. */
-  update(dt: number): void {
-    this.game.tickCountdown(dt);
-  }
+  update(_dt: number): void {}
 
   syncSound(): void {
     this.game.sound.silence();

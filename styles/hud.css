@@ -51,6 +51,12 @@
 #nos.burning { border-color: #19e6ff; color: #8ff5ff; }
 #nos.nos-empty { opacity: .55; }
 
+/* The first race: what to press, one line at a time */
+#hint { position: absolute; top: 132px; left: 50%; translate: -50%; margin: 0; width: max-content; max-width: calc(100% - 136px); padding: 9px 20px; border-radius: 16px; background: #121326e0; border: 2px solid var(--sun); font-size: 18px; font-weight: 800; line-height: 1.25; text-align: center; pointer-events: none; }
+#hint:empty, #game:has(#menu:not([hidden])) #hint { display: none; }
+@media (orientation: landscape) and (max-height: 430px) { #hint { top: 114px; } }
+@media (orientation: portrait) and (max-width: 599px) { #hint { max-width: calc(100% - 172px); padding-inline: 14px; } }
+
 /* Along the bottom edge, so that this box is as large as the others. */
 .timer-wrap { border-color: #ffd23f66; }
 .timer-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: #fff6e922; }

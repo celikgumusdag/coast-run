@@ -14,17 +14,17 @@ export const PRIZES: Readonly<Record<LevelName, number>> = Object.freeze({
   hard: 300,
 });
 
-/** Cars that cost nothing are there from the start. */
+/** Only the first car is there from the start. */
 export const PRICES: Readonly<Record<CarId, number>> = Object.freeze({
   muscle: 0,
-  formula: 0,
-  supercar: 0,
-  buggy: 500,
-  pickup: 1000,
-  beetle: 1500,
-  van: 2500,
-  offroad: 3500,
-  cyber: 5000,
+  formula: 250,
+  supercar: 500,
+  buggy: 900,
+  pickup: 1400,
+  beetle: 2000,
+  van: 2800,
+  offroad: 3800,
+  cyber: 5200,
   patrol: 7000,
 });
 

@@ -20,8 +20,6 @@ export type Outcome = 'won' | 'lost' | null;
  * the hooks are where the modes differ.
  */
 export abstract class GameMode {
-  /** No clock: nothing to lose and nothing to record. */
-  abstract readonly endless: boolean;
   /** Distance of the finish line. */
   abstract readonly finish: number;
 
@@ -39,7 +37,6 @@ export abstract class GameMode {
     session.elapsed += dt;
     session.cashAnim = Math.max(0, session.cashAnim - dt * 1.3);
     session.closeAnim = Math.max(0, session.closeAnim - dt * 1.4);
-    this.directTraffic(world);
 
     const cursor = player.pos + PLAYER_Z;
     if (cursor >= this.finish) return 'won';
@@ -67,7 +64,6 @@ export abstract class GameMode {
   protected penalize(_session: RaceSession): void {}
   /** `x` and `cursor` are where the player was when they crashed, before the bump. */
   protected holdMarker(_session: RaceSession, _x: number, _cursor: number): void {}
-  protected directTraffic(_world: World): void {}
   protected collectMarker(_session: RaceSession, _player: PlayerCar, _cursor: number): void {}
   protected rewardCheckpoint(_session: RaceSession): void {}
   protected tickClock(_session: RaceSession, _dt: number): void {}

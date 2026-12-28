@@ -5,6 +5,7 @@ export function need3D<T>(start: () => T): T {
   try {
     return start();
   } catch (error) {
+    find('#loading').remove();
     find('#menu').classList.add('over');
     find('#menu h1').textContent = 'No 3D Here';
     find('#msg').textContent =

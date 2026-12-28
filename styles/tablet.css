@@ -7,13 +7,12 @@
   .timer-bar { height: 7px; }
   #extras { font-size: 26px; margin-top: 12px; }
   #nos i { width: 90px; height: 12px; }
+  #hint { top: 184px; padding: 14px 30px; font-size: 28px; }
   #again { top: 116px; right: 24px; font-size: 25px; padding: 10px 28px; }
 
   #pad { bottom: 24px; left: 24px; right: 24px; }
   #pad button { flex-basis: 190px; height: 160px; border-radius: 40px; }
   #pad [data-k="nos"] { flex-basis: 116px; height: 116px; font-size: 26px; }
-  #pad.toddler { left: 24px; }
-  #pad.toddler button, #pad.toddler button:active { flex: 0 1 270px; height: 200px; }
 
   /* Paused, time up and win */
   #menu:is(.over, .win) {
@@ -24,17 +23,6 @@
     .cta-row button { font-size: 34px; padding: 16px 48px; border-radius: 14px; }
   }
   #menu.paused .cta-row button { width: 340px; }
-  #menu:is(.over, .win) #toddler { width: 480px; min-height: 132px; margin-top: 28px; gap: 18px; font-size: 40px; }
-  #menu:is(.over, .win) #toddler svg { width: 84px; }
-  #menu.toddler-win {
-    .car-stage { flex-basis: 380px; }
-    .car-arrow { --arrow: 120px; }
-    #toddler { width: 520px; padding: 24px; font-size: 58px; }
-    #toddler svg { width: min(220px, 22vh); }
-    .cta-row { top: 24px; left: 24px; }
-    .cta-row #toMenu { font-size: 20px; padding: 10px 22px; }
-  }
-  #toddlerCount { width: 54px; height: 54px; font-size: 32px; line-height: 54px; }
 
   /* Garage */
   #menu:not(.over, .win) {
@@ -44,7 +32,10 @@
     .stats-strip { font-size: 18px; gap: 12px; }
     .stats-strip span { padding: 8px 18px; }
     .car-stage { flex-basis: 460px; }
-    .car-lock .car-buy { font-size: 32px; padding: 10px 30px; }
+    .car-name { font-size: 34px; }
+    .car-lock { gap: 16px; margin-top: 20px; }
+    .car-lock svg { width: 34px; }
+    .car-lock .car-buy { font-size: 30px; padding: 10px 30px; }
     .car-lock span { font-size: 20px; }
     .car-stats { width: min(100%, 460px); font-size: 19px; gap: 8px 28px; margin-top: 18px; }
     .car-stats i { flex-basis: 110px; height: 10px; }
@@ -56,8 +47,6 @@
     .level-row label { flex: 1; }
     .level-row span { padding: 18px 10px; font-size: 23px; border-radius: 14px; }
     #go { font-size: 42px; padding: 20px; border-radius: 14px; }
-    #toddler { margin: 0 0 22px; padding: 17px; gap: 18px; font-size: min(7vw, 54px); border-radius: 18px; }
-    #toddler svg { width: 93px; }
   }
 }
 
@@ -70,15 +59,6 @@
     & h1 { font-size: clamp(72px, 8.4vw, 104px); margin: 0; }
     .stats-strip { margin-top: 18px; }
     #levels { margin-top: 26px; }
-    #toddler { font-size: min(4vw, 54px); }
-  }
-
-  /* Sideways: the car on the left, the shark on the right */
-  #menu.toddler-win {
-    .title-card { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; column-gap: 32px; max-width: 1100px; }
-    h1, #msg { grid-column: 1 / -1; }
-    #toddler { width: 100%; margin: 0; }
-    #toddler svg { width: min(270px, 34vh); }
   }
 }
 
@@ -89,7 +69,6 @@
     #daily, .stats-strip { margin-top: 10px; }
     #levels { margin: 16px 0; }
     .level-row span { padding: 13px 8px; }
-    #toddler { margin-bottom: 16px; padding: 10px; }
     #go { padding: 14px; }
   }
 }

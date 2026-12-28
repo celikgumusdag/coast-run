@@ -33,11 +33,6 @@ export const CONFIG = Object.freeze({
   /** An empty bottle has to fill this far before it lights again. */
   NOS_MIN: 0.2,
   CRASH_PENALTY: 1,
-  /** Seconds without a tap or key before Toddler Mode starts by itself. */
-  TODDLER_AUTO_START: 5,
-  TODDLER_FINISH_KM: 10,
-  /** Farthest from the road's middle in Toddler Mode: all wheels stay in the three lanes. */
-  TODDLER_ROAD_LIMIT: 0.55,
   /** Touch buttons stay on screen until this many checkpoints are behind you. */
   PAD_VISIBLE_CHECKPOINTS: 1,
 });

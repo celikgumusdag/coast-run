@@ -37,7 +37,7 @@ export class DailyChallenge {
 
   /** Returns the dollars earned: nothing if the race missed it or it was done already. */
   finish(race: RaceReport): number {
-    if (this.done || race.toddler || !this.challenge.done(race)) return 0;
+    if (this.done || !this.challenge.done(race)) return 0;
     const { reward, streak } = this;
     this.storage.setStreak({ day: dayNumber(this.now()), length: streak });
     return reward;

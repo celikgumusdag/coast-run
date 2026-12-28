@@ -17,7 +17,6 @@ export interface Scene {
   readonly paused: boolean;
   /** Race or pause: the progress map is shown. */
   readonly inRace: boolean;
-  readonly toddler: boolean;
   readonly touch: boolean;
   readonly elapsed: number;
   readonly flash: number;

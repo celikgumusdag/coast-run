@@ -95,17 +95,12 @@ export function drawClosePass(
 
 export function drawCheckpoint(
   ctx: CanvasRenderingContext2D,
-  toddler: boolean,
   { width, height, scale }: Viewport,
 ): void {
   ctx.fillStyle = '#ffd23f';
   ctx.textAlign = 'center';
   ctx.font = `${34 * scale}px ${DISPLAY_FONT}`;
-  ctx.fillText(
-    toddler ? 'Checkpoint!' : `Checkpoint! +${CONFIG.CHECKPOINT_BONUS} s`,
-    width / 2,
-    height * 0.3,
-  );
+  ctx.fillText(`Checkpoint! +${CONFIG.CHECKPOINT_BONUS} s`, width / 2, height * 0.3);
 }
 
 export function drawPauseHint(ctx: CanvasRenderingContext2D, { width, height }: Viewport): void {

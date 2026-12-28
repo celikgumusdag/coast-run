@@ -192,7 +192,7 @@ export class Landmarks {
     put(this.finish, scene.finish);
     put(this.chequers, scene.finish);
 
-    const marker = !scene.toddler && scene.nextMarker < FINISH_DIST ? scene.nextMarker : null;
+    const marker = scene.nextMarker < FINISH_DIST ? scene.nextMarker : null;
     put(this.pad, marker);
     put(this.hourglass, marker);
     this.hourglass.position.y = 2.9 + Math.sin(at * 0.05) * 0.12;

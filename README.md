@@ -43,9 +43,9 @@
 | :---: | :---: | :---: |
 | <img src="docs/screenshots/mobile-menu.jpg" alt="Welcome screen with car and difficulty pickers" width="260"> | <img src="docs/screenshots/mobile-race.jpg" alt="Race with frosted glass steering buttons" width="260"> | <img src="docs/screenshots/mobile-pause.jpg" alt="Pause panel" width="260"> |
 
-| Time is up | Toddler Mode |
-| :---: | :---: |
-| <img src="docs/screenshots/mobile-time-up.jpg" alt="Time is up, with the Toddler Mode countdown" width="260"> | <img src="docs/screenshots/mobile-toddler.jpg" alt="Toddler Mode with two fish steering buttons" width="260"> |
+| Time is up |
+| :---: |
+| <img src="docs/screenshots/mobile-time-up.jpg" alt="Time is up, with the dollars earned" width="260"> |
 
 ### Tablet
 
@@ -54,8 +54,6 @@ On an iPad held sideways.
 | Garage | Race |
 | :---: | :---: |
 | <img src="docs/screenshots/tablet-menu.jpg" alt="Welcome screen on an iPad held sideways" width="400"> | <img src="docs/screenshots/tablet-race.jpg" alt="Race on an iPad with large steering buttons" width="400"> |
-| **Toddler Mode** | **End of a Toddler Mode race** |
-| <img src="docs/screenshots/tablet-toddler.jpg" alt="Toddler Mode on an iPad with two large fish" width="400"> | <img src="docs/screenshots/tablet-toddler-win.jpg" alt="Choosing the next car and the shark button after a Toddler Mode win" width="400"> |
 
 ### Desktop
 
@@ -72,10 +70,11 @@ Made for phones and tablets. It works in a desktop browser with a keyboard too.
 - **Time attack**: start with **70 s** and reach the finish at **15 km**. Four checkpoints, one every 3 km, add `+70 s` each.
 - **Hourglass bonus**: drive over the hourglass in the middle of the road, halfway between checkpoints, for `+10 s`.
 - **Dollars**: every coin on the road is worth `$10`, and squeezing past a car at speed `$20`. The finish pays `$100`, `$200` or `$300` on Easy, Medium or Hard.
-- **Ten cars to buy**: three are free, the others cost `$500` to `$7,000`. Each has its own speed limit, boost, grip, strength and NOS.
+- **Ten cars**: you start with the muscle car and buy the others for `$250` to `$7,000`. Look at every car, its name and its strong points before you pay. Each has its own speed limit, boost, grip, strength and NOS.
 - **NOS**: goes past the speed limit until the bottle is empty; it fills up again by itself. Every car burns in its own way, from fire and shock rings to hearts, bubbles and lightning.
 - **Crash penalty**: every collision costs `1 s` and speed. The first car all but stops; the last one keeps 70% of its speed.
 - **Challenge of the day**: a new one every day, for `$200` and up to `$500` for a week in a row.
+- **Learn by driving**: the first race explains the controls, one short hint at a time.
 - **Difficulty**: Easy, Medium and Hard put 9, 14 or 18 cars on the road. On Medium some change lanes; on Hard some also swerve into your path.
 - **The coast**: a sea that mirrors the sunset, a lighthouse, sailing boats, palms, meadows full of flowers and villages on the hills, all in 3D.
 - **Sound**: ten different [engines](#engines) (the patrol car also has a siren), plus NOS, coins, crashes, applause and a disappointed crowd, all synthesized with the Web Audio API.
@@ -86,14 +85,14 @@ Made for phones and tablets. It works in a desktop browser with a keyboard too.
 | Car | Price | Speed limit | Speed left after a crash | NOS |
 | :--- | ---: | ---: | ---: | :--- |
 | Muscle car | free | 240 km/h | 9% | Fire |
-| Formula | free | 250 km/h | 16% | Shock rings |
-| Sports car | free | 260 km/h | 22% | Blue jets |
-| Dune buggy | $500 | 270 km/h | 29% | Stars |
-| Pickup truck | $1,000 | 280 km/h | 36% | Mint sparks |
-| Retro beetle | $1,500 | 290 km/h | 43% | Hearts |
-| Surf van | $2,500 | 300 km/h | 50% | Bubbles |
-| Off-road 4x4 | $3,500 | 310 km/h | 56% | Jungle |
-| Cyber wedge | $5,000 | 325 km/h | 63% | Lightning |
+| Formula | $250 | 250 km/h | 16% | Shock rings |
+| Sports car | $500 | 260 km/h | 22% | Blue jets |
+| Dune buggy | $900 | 270 km/h | 29% | Stars |
+| Pickup truck | $1,400 | 280 km/h | 36% | Mint sparks |
+| Bubble car | $2,000 | 290 km/h | 43% | Hearts |
+| Surf van | $2,800 | 300 km/h | 50% | Bubbles |
+| Off-road 4x4 | $3,800 | 310 km/h | 56% | Jungle |
+| Cyber wedge | $5,200 | 325 km/h | 63% | Lightning |
 | Night patrol | $7,000 | 340 km/h | 70% | Red and blue |
 
 ### Engines
@@ -107,7 +106,7 @@ The engines are not recordings. A small physical model runs on the audio thread:
 | Sports car | Flat-plane V8 | A clean, rising howl, and pops when you lift |
 | Dune buggy | 270° parallel twin | A galloping beat |
 | Pickup | Inline-six turbo diesel | Clatter, and the turbo's whistle |
-| Retro beetle | Air-cooled flat four | The chirp of its tail pipes |
+| Bubble car | Air-cooled flat four | The chirp of its tail pipes |
 | Surf van | Boxer with unequal headers | An off-beat rumble |
 | Off-road 4x4 | Straight six | A deep growl and whining gears |
 | Cyber wedge | Electric motor | Motor and gear whine, no gear changes |
@@ -115,25 +114,13 @@ The engines are not recordings. A small physical model runs on the audio thread:
 
 Sources: [Baldan et al., *Physically informed car engine sound synthesis*](https://core.ac.uk/download/53578982.pdf); [Doerfler and Wyse, *Pulse-Train-Resonator model*](https://arxiv.org/abs/2603.09391); [engine-sim](https://github.com/ange-yaghi/engine-sim), whose exhaust recordings were measured for how long and how darkly a pipe rings (none are included); and [measured noise orders of an electric drive](https://saemobilus.sae.org/papers/experimental-analysis-noise-vibration-electric-drive-system-focusing-order-contribution-ratio-2024-01-2339).
 
-### Toddler Mode
-
-Start it from the home screen. It is also offered when time runs out on **Easy**: there it starts by itself after 5 seconds without a tap or key press, and carries on from where the race stopped.
-
-- No clock and no crash penalty.
-- No NOS: two big fish steer the car, which also speeds up while they are held.
-- The car stays in the three lanes and never drives onto the grass.
-- Traffic is Easy up to 3 km, Medium up to 6 km, then Hard.
-- The finish line is at **10 km**, or at 15 km if time ran out after 7 km. These runs do not count as records, but the dollars do.
-- It is left out inside CrazyGames, which does not take games for children.
-- At the finish, big arrows pick the next car and a huge shark button starts the next race. Restart stays in Toddler Mode too; go to the menu to leave it.
-
 ### Controls
 
-While a steering key or button is held, the car keeps its speed, except in Toddler Mode.
+While a steering key or button is held, the car keeps its speed.
 
 On tablets the menus, readouts and buttons grow, upright and sideways.
 
-On touch screens the steering and NOS buttons stay until you pass the first checkpoint (3 km), then fade out and keep working in the same places. Toddler Mode always shows its buttons.
+On touch screens the steering and NOS buttons stay until you pass the first checkpoint (3 km), then fade out and keep working in the same places.
 
 | Action | Keyboard | Touch |
 | :--- | :---: | :--- |
@@ -179,7 +166,7 @@ flowchart LR
   main["main.ts<br>composition root"] --> game["Game"]
   input["input<br>keyboard, touch"] -- commands --> game
   game --> states["states<br>menu, race, paused"]
-  game --> modes["modes<br>classic, toddler"]
+  game --> modes["modes<br>race rules"]
   modes --> entities["entities<br>player, track, traffic"]
   game -- read-only Scene --> rendering["rendering<br>3D world, map"]
   game -- events --> feedback["audio and ui"]
@@ -189,7 +176,7 @@ flowchart LR
 | Pattern | Where | What it buys |
 | :--- | :--- | :--- |
 | State | `states/` | Each screen decides what a frame and a key press mean |
-| Template Method | `modes/GameMode.ts` | One frame order, with hooks where Classic and Toddler differ |
+| Template Method | `modes/GameMode.ts` | One frame order, with hooks for the rules of a race |
 | Strategy | `entities/traffic/behaviors/` | Cruise, weave and cut-in drivers |
 | Observer | `app/EventBus.ts` | Sound and menus react to events; the game doesn't call them |
 | Dependency injection | `main.ts` | Parts receive what they need, so rules are testable without a browser |
@@ -200,7 +187,7 @@ flowchart LR
 src/
 ├── app/          # Game, loop, events, race session
 ├── states/       # Menu, race, paused
-├── modes/        # Classic and Toddler rules
+├── modes/        # Race rules
 ├── entities/     # Player, track, traffic and driving behaviours
 ├── rendering/    # 3D world (world/), cars (cars/), map and messages (layers/)
 ├── audio/        # Engine model (engine/), siren, NOS, coins, crash, crowd
@@ -231,4 +218,4 @@ Drawn with [Three.js](https://threejs.org) on WebGL 2. There are no models or pi
 
 ### Tuning
 
-Race rules are in `src/config/game.ts` (`INITIAL_TIME`, `CHECKPOINT_BONUS`, `MARKER_BONUS`, `CRASH_PENALTY`, `NOS_BOOST`, `NOS_REFILL`, `TODDLER_AUTO_START`, `TODDLER_FINISH_KM`); difficulty is in `src/config/levels.ts` (`LEVELS`, `TODDLER_STAGES`), prices and rewards in `src/config/money.ts`, the cars' strong points in `src/config/stats.ts`, and the daily challenges in `src/config/challenges.ts`.
+Race rules are in `src/config/game.ts` (`INITIAL_TIME`, `CHECKPOINT_BONUS`, `MARKER_BONUS`, `CRASH_PENALTY`, `NOS_BOOST`, `NOS_REFILL`); difficulty is in `src/config/levels.ts` (`LEVELS`), prices and rewards in `src/config/money.ts`, the cars' strong points in `src/config/stats.ts`, and the daily challenges in `src/config/challenges.ts`.

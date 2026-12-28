@@ -5,7 +5,6 @@ export interface RaceReport {
   readonly cash: number;
   readonly crashes: number;
   readonly nosUses: number;
-  readonly toddler: boolean;
 }
 
 export interface Challenge {

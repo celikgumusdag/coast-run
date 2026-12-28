@@ -28,11 +28,4 @@ export class RaceSession {
   get checkpointsPassed(): number {
     return this.nextCheckpoint / CHECKPOINT_DIST - 1;
   }
-
-  /** Refills the clock and carries on towards the next checkpoint after `position`. */
-  continueFrom(position: number): void {
-    this.time = this.maxTime = CONFIG.INITIAL_TIME;
-    this.flash = this.bonusAnim = this.penaltyAnim = this.markerAnim = 0;
-    this.nextCheckpoint = (Math.floor(position / CHECKPOINT_DIST) + 1) * CHECKPOINT_DIST;
-  }
 }

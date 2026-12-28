@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { CHALLENGES, challengeReward } from '../../src/config/challenges';
-import { isPortal } from '../../src/config/portal';
 import { DailyChallenge } from '../../src/services/DailyChallenge';
 import { StorageService } from '../../src/services/Storage';
 
-const perfect = { won: true, km: 15, cash: 2000, crashes: 0, nosUses: 20, toddler: false };
+const perfect = { won: true, km: 15, cash: 2000, crashes: 0, nosUses: 20 };
 
 function setUp() {
   const data = new Map<string, string>();
@@ -34,25 +33,13 @@ describe('DailyChallenge', () => {
     expect(on(4).finish(perfect)).toBe(challengeReward(1));
   });
 
-  it('is not for Toddler Mode, nor for a race that misses it', () => {
+  it('pays nothing for a race that misses it', () => {
     const on = setUp();
-    expect(on(1).finish({ ...perfect, toddler: true })).toBe(0);
-    const poor = { won: false, km: 1, cash: 0, crashes: 9, nosUses: 0, toddler: false };
+    const poor = { won: false, km: 1, cash: 0, crashes: 9, nosUses: 0 };
     for (let day = 1; day <= 7; day++) expect(on(day).finish(poor)).toBe(0);
   });
 
   it('stops growing after a week', () => {
     expect(challengeReward(30)).toBe(challengeReward(7));
-  });
-});
-
-describe('isPortal', () => {
-  it('knows CrazyGames, by its own address or by the page around the game', () => {
-    expect(isPortal('coast-run.game-files.crazygames.com')).toBe(true);
-    expect(isPortal('www.crazygames.co.id')).toBe(true);
-    expect(isPortal('files.example.com', 'https://www.crazygames.com/game/coast-run')).toBe(true);
-    expect(isPortal('celikgumusdag.github.io', 'https://github.com/')).toBe(false);
-    expect(isPortal('notcrazygames.com')).toBe(false);
-    expect(isPortal('localhost')).toBe(false);
   });
 });

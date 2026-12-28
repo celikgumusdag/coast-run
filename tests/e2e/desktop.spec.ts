@@ -1,10 +1,13 @@
-import { expect, runUntilVisible, test } from './fixtures';
+import { expect, reload, runUntilVisible, test } from './fixtures';
 
 test('picks a car and a difficulty and remembers both', async ({ game }) => {
+  await game.evaluate(() => localStorage.setItem('coast-money', '250'));
+  await reload(game);
   await game.getByRole('button', { name: 'Next car' }).click();
+  await game.locator('.car-buy').click();
   await game.locator('input[value=hard]').check();
   await expect(game.locator('.car-name')).toHaveText('Formula');
-  await game.reload();
+  await reload(game);
   await expect(game.locator('.car-name')).toHaveText('Formula');
   await expect(game.locator('input[value=hard]')).toBeChecked();
 });
@@ -29,13 +32,10 @@ test('races, pauses and returns to the menu from the keyboard', async ({ game })
   await expect(game.locator('#go')).toHaveText('Start Race');
 });
 
-test('ends when the clock runs out and offers Toddler Mode on Easy', async ({ game }) => {
+test('ends when the clock runs out', async ({ game }) => {
   await game.keyboard.press('Space');
   await runUntilVisible(game, '#menu');
   await expect(game.locator('#menu h1')).toHaveText('Time is Up');
-  await expect(game.locator('#toddler')).toBeVisible();
-
-  await game.keyboard.press('Shift'); // any key cancels the countdown
   await game.clock.runFor(8000);
-  await expect(game.locator('#menu')).toBeVisible();
+  await expect(game.locator('#menu')).toBeVisible(); // nothing starts by itself
 });

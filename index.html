@@ -27,6 +27,16 @@
       document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
     })();
   </script>
+  <script>
+    // On a poor connection the game itself may not arrive: say so, and offer another try.
+    addEventListener('error', ({ target }) => {
+      const loading = document.getElementById('loading');
+      if (!loading || !(target instanceof HTMLScriptElement)) return;
+      loading.classList.add('failed');
+      loading.querySelector('span').textContent = 'The game could not be loaded.';
+      loading.querySelector('button').hidden = false;
+    }, true);
+  </script>
   <link rel="icon" href="./favicon.ico?v=3" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
@@ -46,6 +56,13 @@
 </head>
 <body>
   <div id="game">
+    <!-- Covers the menu until the scripts have run and the car stands in the garage -->
+    <div id="loading" role="status">
+      <strong>Coast Run</strong>
+      <i aria-hidden="true"></i>
+      <span>Loading...</span>
+      <button type="button" onclick="location.reload()" hidden>Try Again</button>
+    </div>
     <canvas id="c" aria-label="Racing road"></canvas>
     <canvas id="overlay" aria-hidden="true"></canvas>
 
@@ -69,6 +86,8 @@
       </div>
     </header>
 
+    <p id="hint" role="status"></p>
+
     <button id="again" type="button" hidden>Restart (R)</button>
 
     <section id="menu" aria-label="Race menu">
@@ -89,14 +108,13 @@
           <div class="legend">Choose Your Ride</div>
           <div class="car-row">
             <button type="button" class="car-arrow" data-step="-1" aria-label="Previous car"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
-            <div class="car-stage"><canvas width="720" height="440" aria-hidden="true"></canvas>
-              <div class="car-lock" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="5" y="11" width="14" height="10" rx="2.5"/></svg><button type="button" class="car-buy"></button><span aria-live="polite"></span></div>
-            </div>
+            <div class="car-stage"><canvas width="720" height="440" aria-hidden="true"></canvas></div>
             <button type="button" class="car-arrow" data-step="1" aria-label="Next car"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
           </div>
           <div class="car-name" aria-live="polite"></div>
           <div class="car-dots" aria-hidden="true"></div>
           <div class="car-stats"></div>
+          <div class="car-lock" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="5" y="11" width="14" height="10" rx="2.5"/></svg><button type="button" class="car-buy"></button><span aria-live="polite"></span></div>
         </div>
         <fieldset id="levels">
           <legend class="legend">Difficulty</legend>
@@ -111,19 +129,6 @@
           <button id="go" type="button">Start Race</button>
           <button id="toMenu" type="button">Menu</button>
         </div>
-        <button id="toddler" type="button"><svg viewBox="0 0 64 64" aria-hidden="true">
-            <circle cx="32" cy="32" r="31" fill="#fff6e9"/>
-            <path d="M25 17Q34 3 41 6Q39 12 42 19Z" fill="#3f7fc4"/>
-            <path d="M48 36L60 24Q58 34 55 38Q59 43 59 50Z" fill="#3f7fc4"/>
-            <ellipse cx="30" cy="36" rx="23" ry="19" fill="#5b9fe0"/>
-            <path d="M9 40Q30 34 52 40Q45 55 30 55Q14 54 9 40Z" fill="#fff"/>
-            <circle cx="20" cy="30" r="5.5" fill="#fff"/><circle cx="36" cy="30" r="5.5" fill="#fff"/>
-            <circle cx="21" cy="31" r="3.6" fill="#1c2548"/><circle cx="35" cy="31" r="3.6" fill="#1c2548"/>
-            <circle cx="22.3" cy="29.6" r="1.2" fill="#fff"/><circle cx="36.3" cy="29.6" r="1.2" fill="#fff"/>
-            <path d="M21 42Q28 50 36 42Z" fill="#b8325a"/>
-            <path d="M24 42.3l2 2.6 2-2.6zM30 42.3l2 2.6 2-2.6z" fill="#fff"/>
-            <circle cx="14" cy="39" r="3" fill="#ff9bb3"/><circle cx="43" cy="39" r="3" fill="#ff9bb3"/>
-          </svg> Toddler Mode <b id="toddlerCount" hidden></b></button>
       </div>
 
       <div class="kb-wrap" role="img" aria-label="Keyboard controls: W or Up accelerate, A or Left steer left, S, Down or Shift nitrous, D or Right steer right, P pause, R menu, Space start race">
@@ -147,26 +152,10 @@
     <div id="pad" hidden>
       <button type="button" data-k="left" aria-label="Steer left">
       <svg class="glass" viewBox="0 0 100 100" aria-hidden="true"><path d="M62 24L36 50L62 76"/></svg>
-      <svg class="fish" viewBox="0 0 120 90" aria-hidden="true">
-        <path d="M82 45L114 18Q106 45 114 72Z" fill="#3f7fc4" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
-        <path d="M42 16Q58 0 70 6L66 22Z" fill="#3f7fc4" stroke="#fff" stroke-width="4"/>
-        <ellipse cx="50" cy="47" rx="44" ry="33" fill="#5b9fe0" stroke="#fff" stroke-width="5"/>
-        <circle cx="28" cy="38" r="10" fill="#fff"/><circle cx="26" cy="39" r="6" fill="#1c2548"/><circle cx="24" cy="36" r="2" fill="#fff"/>
-        <path d="M12 56Q24 68 38 58" fill="none" stroke="#1c2548" stroke-width="4" stroke-linecap="round"/>
-        <path d="M76 47H50M60 36L49 47L60 58" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
       </button>
       <button type="button" data-k="nos" aria-label="Nitrous">NOS</button>
       <button type="button" data-k="right" aria-label="Steer right">
       <svg class="glass" viewBox="0 0 100 100" aria-hidden="true"><path d="M38 24L64 50L38 76"/></svg>
-      <svg class="fish" viewBox="0 0 120 90" aria-hidden="true">
-        <path d="M82 45L114 18Q106 45 114 72Z" fill="#e8742a" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
-        <path d="M42 16Q58 0 70 6L66 22Z" fill="#e8742a" stroke="#fff" stroke-width="4"/>
-        <ellipse cx="50" cy="47" rx="44" ry="33" fill="#ff9f43" stroke="#fff" stroke-width="5"/>
-        <circle cx="28" cy="38" r="10" fill="#fff"/><circle cx="26" cy="39" r="6" fill="#1c2548"/><circle cx="24" cy="36" r="2" fill="#fff"/>
-        <path d="M12 56Q24 68 38 58" fill="none" stroke="#1c2548" stroke-width="4" stroke-linecap="round"/>
-        <path d="M76 47H50M60 36L49 47L60 58" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
       </button>
     </div>
   </div>

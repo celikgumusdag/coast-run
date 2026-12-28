@@ -37,11 +37,8 @@
   #levels { margin: 0 0 14px; }
   .level-row span { min-width: 100px; padding: 12px; }
 
-  /* Toddler Mode comes first here, though it follows the buttons on the other screens */
-  .cta-row { order: 1; margin: 0; }
+  .cta-row { margin: 0; }
   #go { width: 100%; font-size: 28px; padding: 14px; }
-  #toddler { width: 100%; min-height: 0; gap: 12px; margin: 0 0 16px; padding: 10px; font-size: min(9vw, 36px); }
-  #toddler svg { width: 63px; }
 
   .kb-wrap { margin-top: 22px; }
 }
@@ -70,13 +67,12 @@
     }
 
     #garage { grid-column: 1; grid-row: 1 / span 6; align-self: center; }
-    .title-card > :is(h1, #daily, .stats-strip, #levels, .cta-row, #toddler) { grid-column: 2; }
+    .title-card > :is(h1, #daily, .stats-strip, #levels, .cta-row) { grid-column: 2; }
     & h1 { font-size: clamp(40px, min(7vw, 13vh), 96px); margin: 0; white-space: nowrap; }
     .stats-strip { margin: 12px 0 0; }
     #levels { margin: clamp(12px, 4vh, 24px) 0 14px; }
     .car-stage { flex-basis: 380px; }
     .level-row span { min-width: 0; }
-    #toddler { font-size: min(4vw, 36px); }
     .level-row label { flex: 1; }
   }
 }
@@ -96,8 +92,6 @@
     .kb-wrap, .stats-strip span:not(:first-child) { display: none; }
     #levels { margin: 12px 0 10px; }
     .level-row span { padding: 10px 6px; }
-    #toddler { margin-bottom: 12px; padding: 7px; }
-    #toddler svg { width: 52px; }
     #go { padding: 10px; }
   }
 }
@@ -107,12 +101,13 @@
   #menu:not(.over, .win) {
     padding-block: 10px;
 
+    .car-stage { flex-basis: 270px; }
+    .car-row { padding: 6px 0; }
+    .car-lock { margin-top: 6px; }
     .stats-strip { margin-top: 8px; }
     .stats-strip span:not(:first-child) { display: none; }
     #levels { margin: 10px 0; }
     .level-row span { padding: 8px; }
-    #toddler { margin-bottom: 12px; padding: 5px; }
-    #toddler svg { width: 48px; }
     #go { padding: 8px; }
   }
 }
@@ -127,8 +122,6 @@
     .stats-strip span:not(:first-child) { display: none; }
     .car-row { padding: 4px 0; }
     #levels { margin: 12px 0 10px; }
-    #toddler { margin-bottom: 12px; padding: 6px; }
-    #toddler svg { width: 52px; }
     #go { padding: 10px; }
   }
 }
@@ -150,6 +143,4 @@
     & p { margin-block: 5px; line-height: 1.3; }
     #earned strong { font-size: 28px; }
   }
-  #menu.over:not(.win) #toddler { min-height: 0; margin: 8px auto 4px; padding: 5px 10px; }
-  #menu.over:not(.win) #toddler svg { width: 48px; }
 }

@@ -15,9 +15,9 @@ function setUp(saved: Record<string, string> = {}) {
 const owned = (garage: Garage) => CARS.filter((car) => garage.owns(car.id)).map((car) => car.id);
 
 describe('Garage', () => {
-  it('starts with three free cars and no money', () => {
+  it('starts with one car and no money, and every other car has a price', () => {
     const garage = setUp().open();
-    expect(owned(garage)).toEqual(['muscle', 'formula', 'supercar']);
+    expect(owned(garage)).toEqual(['muscle']);
     expect(garage.money).toBe(0);
   });
 
@@ -30,7 +30,7 @@ describe('Garage', () => {
     garage.earn(30);
     expect(garage.buy('buggy')).toBe(true);
     expect(garage.buy('buggy')).toBe(false);
-    expect(garage.next()?.id).toBe('pickup');
+    expect(garage.next()?.id).toBe('formula');
 
     const later = open();
     expect(later.owns('buggy')).toBe(true);
@@ -60,7 +60,7 @@ describe('Garage', () => {
         throw new Error('blocked');
       }),
     );
-    garage.earn(500);
+    garage.earn(PRICES.buggy);
     expect(garage.buy('buggy')).toBe(true);
     expect(garage.owns('buggy')).toBe(true);
   });

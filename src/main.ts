@@ -7,7 +7,6 @@ import { Game } from './app/Game';
 import { GameLoop } from './app/GameLoop';
 import { SoundController } from './audio/SoundController';
 import { PREFERS_CALM_MOTION, TOUCH_SCREEN } from './config/device';
-import { isPortal } from './config/portal';
 import { PlayerCar } from './entities/PlayerCar';
 import { Track } from './entities/Track';
 import { TrafficManager } from './entities/traffic/TrafficManager';
@@ -22,6 +21,7 @@ import { find } from './ui/dom';
 import { Hud } from './ui/Hud';
 import { KeyGuide } from './ui/KeyGuide';
 import { LevelPicker } from './ui/LevelPicker';
+import { finishLoading } from './ui/loading';
 import { MenuScreen } from './ui/MenuScreen';
 import { need3D } from './ui/need3D';
 import { Records } from './ui/Records';
@@ -39,10 +39,9 @@ const bus = new EventBus<GameEvents>();
 const storage = new StorageService();
 const garage = new Garage(storage);
 const daily = new DailyChallenge(storage);
-const toddlerMode = !isPortal(location.hostname, document.referrer);
 const sound = new SoundController();
 const records = new Records(storage);
-const menu = new MenuScreen(records, garage, daily, toddlerMode, TOUCH_SCREEN);
+const menu = new MenuScreen(records, garage, daily, TOUCH_SCREEN);
 const input = new InputController(find('#pad'), new KeyGuide());
 const player = new PlayerCar(garage.drivenCar());
 
@@ -51,7 +50,6 @@ const game = new Game({
   storage,
   garage,
   daily,
-  toddlerMode,
   sound,
   input,
   player,
@@ -77,3 +75,4 @@ new LevelPicker(storage.getLevel(), (level) => game.selectLevel(level));
 menu.showHome();
 
 new GameLoop((dt) => game.frame(dt)).start();
+finishLoading();

@@ -3,7 +3,7 @@ import { type Handling, handling, REFERENCE_KMH, type Stats } from '../config/st
 import type { InputState } from '../input/InputState';
 import type { Track } from './Track';
 
-/** How far off the asphalt a car can get in a normal race. */
+/** How far off the asphalt a car can get. */
 const ROADSIDE = 1.45;
 
 export interface CarSpec {
@@ -22,15 +22,9 @@ export class PlayerCar<C extends CarSpec = CarSpec> {
   speed = 0;
   steerTilt = 0;
   shake = 0;
-  /** How far from the middle of the road the car can go. */
-  limit = ROADSIDE;
-  /** Steering also gives gas, instead of holding the speed. */
-  gasWhileSteering = false;
   /** What is left in the nitrous bottle, from 0 to 1. */
   nos = 1;
   burning = false;
-  /** Off in Toddler Mode. */
-  hasNos = true;
   private handling: Handling;
 
   constructor(private spec: C) {
@@ -52,31 +46,27 @@ export class PlayerCar<C extends CarSpec = CarSpec> {
     this.speed = 0;
     this.steerTilt = 0;
     this.shake = 0;
-    this.limit = ROADSIDE;
-    this.gasWhileSteering = false;
     this.nos = 1;
     this.burning = false;
-    this.hasNos = true;
   }
 
   /** Puts the car back between its limits, after steering or a bump. */
   keepWithinLimit(): void {
-    this.x = Math.max(-this.limit, Math.min(this.limit, this.x));
+    this.x = Math.max(-ROADSIDE, Math.min(ROADSIDE, this.x));
   }
 
   update(dt: number, input: InputState, track: Track): void {
     this.burnNos(dt, Boolean(input.keys.nos));
     const { topSpeed, acceleration, steering } = this.handling;
     const turning = Boolean(input.keys.left || input.keys.right);
-    const gas = Boolean(input.keys.up) || input.touch || (this.gasWhileSteering && turning);
+    const gas = Boolean(input.keys.up) || input.touch;
     const steer = (input.keys.right ? 1 : 0) - (input.keys.left ? 1 : 0);
     const ratio = this.speed / CONFIG.MAX_SPEED;
 
     const limit = CONFIG.MAX_SPEED * topSpeed * (this.burning ? CONFIG.NOS_BOOST : 1);
     // While a steering key is held the car keeps its speed; only nitrous changes it.
-    const holding = turning && !this.gasWhileSteering;
     let accel = gas ? 4200 * acceleration * (1.15 - this.speed / limit) : -2500;
-    if (holding) accel = 0;
+    if (turning) accel = 0;
     if (this.burning) accel = 9000;
     // The extra speed of the nitrous runs out gradually.
     if (this.speed > limit) accel = -3500;
@@ -112,8 +102,7 @@ export class PlayerCar<C extends CarSpec = CarSpec> {
   }
 
   private burnNos(dt: number, pressed: boolean): void {
-    this.burning =
-      this.hasNos && pressed && this.nos > 0 && (this.burning || this.nos >= CONFIG.NOS_MIN);
+    this.burning = pressed && this.nos > 0 && (this.burning || this.nos >= CONFIG.NOS_MIN);
     this.nos += this.burning ? -dt / this.handling.nosSeconds : dt / CONFIG.NOS_REFILL;
     this.nos = Math.max(0, Math.min(1, this.nos));
   }

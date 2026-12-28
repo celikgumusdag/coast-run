@@ -11,19 +11,19 @@ export function connectFeedback(
   cars: CarPicker,
   touchScreen: boolean,
 ): void {
-  bus.on('raceStarted', ({ touch, toddler }) => {
+  bus.on('raceStarted', ({ touch }) => {
     sound.stopApplause();
     sound.unlock();
-    menu.showRace(touch, toddler);
+    menu.showRace(touch);
     cars.showDriven();
   });
   bus.on('paused', () => {
     sound.silence();
     if (touchScreen) menu.showPause();
   });
-  bus.on('resumed', ({ touch, toddler }) => {
+  bus.on('resumed', ({ touch }) => {
     sound.unlock();
-    if (touchScreen) menu.showRace(touch, toddler);
+    if (touchScreen) menu.showRace(touch);
   });
   bus.on('returnedHome', () => {
     sound.stopApplause();
@@ -37,8 +37,6 @@ export function connectFeedback(
     if (result.won) sound.applause();
     else sound.disappointed();
     menu.showResult(result);
-    // A small child gets cars to drive, not cars to save up for.
-    cars.refresh(result.won && result.toddler);
+    cars.refresh();
   });
-  bus.on('countdown', (seconds) => menu.showCountdown(seconds));
 }

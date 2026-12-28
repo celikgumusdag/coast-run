@@ -3,16 +3,15 @@
 .car-row { display: flex; align-items: center; justify-content: center; gap: 4px; }
 .car-stage { position: relative; flex: 0 1 220px; min-width: 0; overflow: hidden; cursor: grab; touch-action: pan-y; }
 .car-stage canvas { width: 100%; height: auto; touch-action: pan-y; filter: drop-shadow(0 0 6px #fff6e966); }
-/* A car for sale: a dark shape with its price */
-.car-stage.locked canvas { filter: brightness(.28) saturate(.5) drop-shadow(0 0 6px #fff6e966); }
-.car-lock { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; pointer-events: none; font-weight: 800; text-shadow: 0 1px 4px #000; }
-.car-lock[hidden] { display: none; }
-.car-lock svg { width: 13%; max-width: 48px; fill: var(--sun); stroke: var(--sun); stroke-width: 2.4; stroke-linecap: round; filter: drop-shadow(0 2px 3px #000a); }
+/* A car for sale shows its price below; the row keeps its place for the cars you own */
+.car-lock { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; font-weight: 800; white-space: nowrap; }
+.car-lock[hidden] { visibility: hidden; }
+.car-lock svg { width: 24px; flex: none; fill: var(--sun); stroke: var(--sun); stroke-width: 2.4; stroke-linecap: round; }
 .car-lock path { fill: none; }
-.car-lock .car-buy { pointer-events: auto; padding: 6px 18px; font-size: 20px; }
-.car-buy:disabled { filter: grayscale(.7); cursor: default; transform: none; }
+.car-lock .car-buy { padding: 6px 18px; font-size: 20px; }
+.car-buy:disabled { background: #fff6e91f; color: var(--ink); box-shadow: none; cursor: default; transform: none; filter: none; }
 .car-lock span[hidden] { display: none; }
-.car-lock span { padding: 2px 12px; border-radius: 999px; background: #0f1026cc; font-size: 14px; }
+.car-lock span { font-size: 14px; }
 /* Round sunset buttons that sink when pressed. Sizes elsewhere only set --arrow. */
 .car-arrow {
   --arrow: 54px;
@@ -29,7 +28,7 @@
 }
 .car-arrow:active { transform: translateY(calc(var(--lip) * .7)); box-shadow: inset 0 0 0 2px #fff6e966, 0 calc(var(--lip) * .3) 0 #92204f, 0 4px 10px #00000066; }
 .car-arrow svg { width: 62%; fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1.5px 0 #92204f); }
-.car-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* screen readers only */
+.car-name { margin-top: -6px; font: 400 22px/1.2 'Racing Sans One', Impact, sans-serif; text-align: center; }
 .car-dots { display: flex; justify-content: center; gap: 6px; margin-top: 4px; }
 .car-dots i { width: 7px; height: 7px; border-radius: 50%; background: #fff6e955; }
 .car-dots i.locked { background: none; box-shadow: inset 0 0 0 1.5px #fff6e966; }

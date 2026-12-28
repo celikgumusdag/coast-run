@@ -15,7 +15,6 @@ for (const [name, viewport] of [
         (await game.locator(selector).boundingBox())?.height ?? 0;
       expect(await fits()).toBe(true);
       expect(await height('#go')).toBeGreaterThan(80);
-      expect(await height('#toddler')).toBeGreaterThan(80);
 
       await game.locator('#go').tap();
       await game.clock.runFor(100);
@@ -24,12 +23,8 @@ for (const [name, viewport] of [
         .locator('.hud-box')
         .evaluateAll((all) => all.map((box) => `${box.clientWidth} x ${box.clientHeight}`));
       expect(new Set(boxes).size).toBe(1);
-      await runUntilVisible(game, '#toddler');
+      await runUntilVisible(game, '#menu');
       expect(await fits()).toBe(true);
-      const button = await game.locator('#toddler').boundingBox();
-      const count = await game.locator('#toddlerCount').boundingBox();
-      if (!button || !count) throw new Error('The offer is not on the screen');
-      expect(count.x + count.width).toBeLessThan(button.x + button.width);
     });
   });
 }

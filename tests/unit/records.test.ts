@@ -13,16 +13,9 @@ function memoryStorage() {
 describe('recordRace', () => {
   it('keeps the fastest finish per difficulty', () => {
     const storage = memoryStorage();
-    const race = { won: true, km: 6, level: 'easy', counts: true } as const;
+    const race = { won: true, km: 6, level: 'easy' } as const;
     recordRace(storage, { ...race, elapsed: 90 });
     expect(recordRace(storage, { ...race, elapsed: 95 }).fastestTime).toBe(90);
     expect(storage.getFastestTime('hard')).toBe(0);
-  });
-
-  it('records nothing for Toddler Mode', () => {
-    const storage = memoryStorage();
-    recordRace(storage, { won: true, km: 10, elapsed: 200, level: 'easy', counts: false });
-    expect(storage.getBestKm()).toBe(0);
-    expect(storage.getFastestTime('easy')).toBe(0);
   });
 });

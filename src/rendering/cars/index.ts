@@ -8,7 +8,7 @@ export const CARS = [
   { id: 'supercar', name: 'Sports car', traffic: '#ff7a1a', stats: STATS.supercar },
   { id: 'buggy', name: 'Dune buggy', traffic: '#ffd23f', stats: STATS.buggy },
   { id: 'pickup', name: 'Pickup truck', traffic: '#2a9d8f', stats: STATS.pickup },
-  { id: 'beetle', name: 'Retro beetle', traffic: '#8ecae6', stats: STATS.beetle },
+  { id: 'beetle', name: 'Bubble car', traffic: '#8ecae6', stats: STATS.beetle },
   { id: 'van', name: 'Surf van', traffic: '#f4a261', stats: STATS.van },
   { id: 'offroad', name: 'Off-road 4x4', traffic: '#5a7d3c', stats: STATS.offroad },
   { id: 'cyber', name: 'Cyber wedge', traffic: '#b8c0cc', stats: STATS.cyber },

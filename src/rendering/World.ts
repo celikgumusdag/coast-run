@@ -207,7 +207,7 @@ export class World {
 
     // On touch screens the car sits above the steering buttons when upright,
     // and between them when sideways.
-    const buttons = scene.touch && upright ? (scene.toddler ? 168 : 146) * scale : 0;
+    const buttons = scene.touch && upright ? 146 * scale : 0;
     const bottom = Math.max(buttons, height * (upright ? 0.12 : 0.1));
     const below = Math.atan(HEIGHT / (DISTANCE - 2.2));
     const pitch = below - Math.atan((1 - (2 * bottom) / height) * Math.tan(angle / 2));

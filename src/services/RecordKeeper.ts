@@ -6,20 +6,15 @@ export interface FinishedRace {
   km: number;
   elapsed: number;
   level: LevelName;
-  /** Toddler Mode runs never count as records. */
-  counts: boolean;
 }
 
 /** Saves what a finished race achieved and returns the records to show. */
-export function recordRace(
-  storage: StorageService,
-  { won, km, elapsed, level, counts }: FinishedRace,
-) {
+export function recordRace(storage: StorageService, { won, km, elapsed, level }: FinishedRace) {
   const previousBest = storage.getBestKm();
-  if (counts && km > previousBest) storage.setBestKm(km);
+  if (km > previousBest) storage.setBestKm(km);
 
   let fastestTime = storage.getFastestTime(level);
-  if (won && counts) {
+  if (won) {
     fastestTime = fastestTime > 0 ? Math.min(elapsed, fastestTime) : elapsed;
     storage.setFastestTime(level, fastestTime);
   }

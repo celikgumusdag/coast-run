@@ -9,6 +9,7 @@ const KEYS = {
   money: 'coast-money',
   boughtCars: 'coast-bought',
   streak: 'coast-streak',
+  lessons: 'coast-lessons',
 } as const;
 
 type KeyValueStore = Pick<Storage, 'getItem' | 'setItem'>;
@@ -76,6 +77,15 @@ export class StorageService {
 
   setStreak({ day, length }: { day: number; length: number }): void {
     this.write(KEYS.streak, `${day}/${length}`);
+  }
+
+  /** How many hints for new players have been followed. */
+  getLessons(): number {
+    return Number(this.read(KEYS.lessons)) || 0;
+  }
+
+  setLessons(count: number): void {
+    this.write(KEYS.lessons, String(count));
   }
 
   private read(key: string): string | null {

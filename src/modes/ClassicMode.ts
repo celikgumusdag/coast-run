@@ -3,9 +3,8 @@ import { CHECKPOINT_DIST, CONFIG, FINISH_DIST } from '../config/game';
 import type { PlayerCar } from '../entities/PlayerCar';
 import { GameMode } from './GameMode';
 
-/** The time attack: beat the clock to 6 km. */
+/** The time attack: beat the clock to the finish line. */
 export class ClassicMode extends GameMode {
-  readonly endless = false;
   readonly finish = FINISH_DIST;
 
   protected override penalize(session: RaceSession): void {

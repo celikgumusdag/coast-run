@@ -16,22 +16,21 @@ import type { Scene, Viewport } from './Scene';
 import { World } from './World';
 
 /** How strong the speed lines are, from 0 to 1. */
-function streaks({ player, racing, toddler }: Scene): number {
+function streaks({ player, racing }: Scene): number {
   const fast = player.speed / CONFIG.MAX_SPEED - 0.95;
-  return racing && !toddler ? Math.max(0, Math.min(1, fast * 2.5)) : 0;
+  return racing ? Math.max(0, Math.min(1, fast * 2.5)) : 0;
 }
 
 /** Tells two different overlays apart; null while a message moves. */
 function describeOverlay(scene: Scene): string | null {
-  const { player, nextCheckpoint, inRace, toddler, paused } = scene;
+  const { player, nextCheckpoint, inRace, paused } = scene;
   if (scene.flash > 0) return null;
   const { penaltyAnim, markerAnim, cashAnim, closeAnim } = scene;
   if (scene.racing && penaltyAnim + markerAnim + cashAnim + closeAnim > 0) return null;
   if (streaks(scene) > 0) return null;
   // The map counts down in steps of 10 metres.
-  const map = inRace && !toddler;
   const left = Math.round((nextCheckpoint - player.pos - PLAYER_Z) / (CONFIG.METERS_PER_UNIT * 10));
-  return map ? `${left} ${nextCheckpoint} ${player.car.id} ${paused}` : `${paused}`;
+  return inRace ? `${left} ${nextCheckpoint} ${player.car.id} ${paused}` : `${paused}`;
 }
 
 /** Composes a frame: the 3D world, and flat on top of it the map, messages and fireworks. */
@@ -98,7 +97,7 @@ export class Renderer {
     if (!calmMotion && streaks(scene) > 0) {
       drawSpeedLines(ctx, streaks(scene), scene.elapsed, view);
     }
-    if (scene.inRace && !scene.toddler) {
+    if (scene.inRace) {
       drawMiniMap(ctx, scene.player, scene.nextCheckpoint, view);
     }
     if (scene.penaltyAnim > 0 && scene.racing)
@@ -108,7 +107,7 @@ export class Renderer {
     if (scene.cashAnim > 0 && scene.racing)
       drawCash(ctx, scene.cashPop, scene.cashAnim, view, calmMotion);
     if (scene.closeAnim > 0 && scene.racing) drawClosePass(ctx, scene.closeAnim, view, calmMotion);
-    if (scene.flash > 0) drawCheckpoint(ctx, scene.toddler, view);
+    if (scene.flash > 0) drawCheckpoint(ctx, view);
     if (scene.paused && !TOUCH_SCREEN) drawPauseHint(ctx, view);
   }
 }

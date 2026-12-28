@@ -32,12 +32,19 @@ export const test = base.extend<{ game: Page }>({
     });
     await page.clock.install({ time: 0 });
     await page.goto('/');
-    await page.locator('.car-dots i').first().waitFor({ state: 'attached' });
+    await page.locator('#loading').waitFor({ state: 'detached' });
     await page.clock.pauseAt(100_000);
     await use(page);
     expect(errors).toEqual([]);
   },
 });
+
+/** Opens the page again, on a clock that stands still, up to the garage. */
+export async function reload(page: Page) {
+  await page.reload();
+  await page.locator('.car-dots i').first().waitFor({ state: 'attached' });
+  await page.clock.runFor(1000);
+}
 
 /** Runs the game forward until the locator is visible. */
 export async function runUntilVisible(page: Page, selector: string, seconds = 420) {

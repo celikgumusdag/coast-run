@@ -7,7 +7,6 @@ export interface HudReadout {
   phase: 'idle' | 'race' | 'paused';
   time: number;
   maxTime: number;
-  endless: boolean;
   bonus: boolean;
   distanceKm: number;
   speedKmh: number;
@@ -31,19 +30,23 @@ export class Hud {
   private readonly cash = find('#cash');
   private readonly nos = find('#nos');
   private readonly pad = find('#pad');
+  private readonly hint = find('#hint');
   private readonly timerFill = find('#timerFill');
 
+  /** A line of help for a new player; an empty one takes it away. */
+  showHint(text: string): void {
+    write(this.hint, text);
+  }
+
   update(readout: HudReadout): void {
-    const { phase, time, maxTime, endless, bonus, distanceKm, speedKmh, cash, nos } = readout;
+    const { phase, time, maxTime, bonus, distanceKm, speedKmh, cash, nos } = readout;
     const seconds = Math.ceil(time);
 
-    let clock = `${(phase === 'idle' ? CONFIG.INITIAL_TIME : time).toFixed(1)}s`;
-    if (endless && phase !== 'idle') clock = '∞';
+    const clock = `${(phase === 'idle' ? CONFIG.INITIAL_TIME : time).toFixed(1)}s`;
     write(this.time, clock);
     write(this.distance, `${distanceKm.toFixed(2)} km`);
     write(this.speed, `${speedKmh} km/h`);
     write(this.cash, dollars(cash));
-    this.nos.hidden = endless;
     for (const gauge of [this.nos, this.pad]) {
       gauge.style.setProperty('--nos', nos.toFixed(2));
       gauge.classList.toggle('burning', readout.burning);

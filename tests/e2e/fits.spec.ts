@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, runUntilVisible, test } from './fixtures';
+import { expect, reload, runUntilVisible, test } from './fixtures';
 
 const SCREENS = [
   ['a small phone', 320, 568, true],
@@ -25,7 +25,7 @@ const misfits = (page: Page) =>
       found.push(`menu scrolls ${menu.scrollHeight} > ${menu.clientHeight}`);
     }
     for (const el of document.querySelectorAll(
-      'button, .hud-box, h1, #earned, #daily, #extras, .car-stats, .stats-strip span',
+      'button, .hud-box, h1, #earned, #daily, #hint, #extras, .car-stats, .car-name, .car-lock, .stats-strip span',
     )) {
       const box = el.getBoundingClientRect();
       if (box.width === 0) continue;
@@ -48,14 +48,14 @@ for (const [name, width, height, touch] of SCREENS) {
           localStorage.setItem(`coast-time-15km-${level}`, '101.5');
         }
       });
-      await game.reload();
-      await game.locator('.car-dots i').first().waitFor({ state: 'attached' });
+      await reload(game);
       await game.getByRole('button', { name: 'Previous car' }).click();
       await expect(game.locator('.car-lock')).toBeVisible();
       expect(await misfits(game), 'garage').toEqual([]);
 
       await game.locator('#go').click();
       await game.clock.runFor(1000);
+      await expect(game.locator('#hint')).toBeVisible();
       expect(await misfits(game), 'race').toEqual([]);
       if (touch) {
         await game.locator('#again').click();
