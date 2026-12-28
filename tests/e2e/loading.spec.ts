@@ -20,6 +20,16 @@ test('a loading screen covers the menu until the car is there', async ({ page })
       () => document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('#loading') != null,
     );
   expect(await covered()).toBe(true);
+  // The bar only ever grows, and is not full before the game is there.
+  const left = () =>
+    page
+      .locator('#loading i')
+      .evaluate((bar) => new DOMMatrix(getComputedStyle(bar, '::before').transform).m41);
+  const early = await left();
+  await page.waitForTimeout(700);
+  const later = await left();
+  expect(later).toBeGreaterThan(early);
+  expect(later).toBeLessThan(0);
 
   release();
   await expect(page.locator('#loading')).toHaveCount(0, { timeout: 30_000 });

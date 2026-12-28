@@ -4,6 +4,8 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
   --ink: #fff6e9;
   --night: #232558;
+  /* The top of the evening sky: Safari paints its own bars in it */
+  --dusk: #2b1a56;
   --sun: #ffd23f;
   --coral: #ff6b57;
   --mint: #35d0a0;
@@ -18,7 +20,7 @@ html, body {
 }
 
 body {
-  background: var(--night);
+  background: var(--dusk);
   color: var(--ink);
   font: 16px/1.5 system-ui, -apple-system, sans-serif;
   user-select: none;
