@@ -2,6 +2,7 @@
 
 | Version | What changed | Code |
 | :---: | :--- | :---: |
+| **3.6.0** | The end of a race in pictures, less time on Easy and smaller pay | [compare](https://github.com/celikgumusdag/coast-run/compare/56c6151...9a07cc3) |
 | **3.5.0** | Combos, races judged by the time left, new records announced and no nitrous on the grass | [compare](https://github.com/celikgumusdag/coast-run/compare/2b6039d...a54fd23) |
 | **3.4.0** | Drift through the bends, steering with real weight, and money that has to be earned | [compare](https://github.com/celikgumusdag/coast-run/compare/976e0c5...9047ffe) |
 | **3.3.4** | The race no longer freezes when the game lowers the picture quality | [compare](https://github.com/celikgumusdag/coast-run/compare/b8d8a26...de26887) |
