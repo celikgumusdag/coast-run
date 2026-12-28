@@ -5,6 +5,8 @@ export interface RaceReport {
   readonly cash: number;
   readonly crashes: number;
   readonly nosUses: number;
+  /** The longest combo. */
+  readonly combo: number;
 }
 
 export interface Challenge {
@@ -20,6 +22,7 @@ export const CHALLENGES: readonly Challenge[] = [
   { text: 'Pass the 9 km checkpoint', done: ({ km }) => km >= 9 },
   { text: 'Collect $700 in one race', done: ({ cash }) => cash >= 700 },
   { text: 'Drive 3 km without a crash', done: ({ km, crashes }) => km >= 3 && crashes === 0 },
+  { text: 'Make a combo of 3', done: ({ combo }) => combo >= 3 },
   { text: 'Reach the finish line', done: ({ won }) => won },
 ];
 

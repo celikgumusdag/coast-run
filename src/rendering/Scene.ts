@@ -24,8 +24,9 @@ export interface Scene {
   readonly markerAnim: number;
   readonly cashPop: number;
   readonly cashAnim: number;
-  readonly closeAnim: number;
-  readonly driftAnim: number;
+  readonly feat: string;
+  readonly featAnim: number;
+  readonly combo: { readonly count: number; readonly left: number };
   readonly nextMarker: number;
   readonly nextCheckpoint: number;
   readonly finish: number;

@@ -36,8 +36,7 @@ export abstract class GameMode {
     }
     session.elapsed += dt;
     session.cashAnim = Math.max(0, session.cashAnim - dt * 1.3);
-    session.closeAnim = Math.max(0, session.closeAnim - dt * 1.4);
-    session.driftAnim = Math.max(0, session.driftAnim - dt * 1.2);
+    session.featAnim = Math.max(0, session.featAnim - dt);
 
     const cursor = player.pos + PLAYER_Z;
     if (cursor >= this.finish) return 'won';

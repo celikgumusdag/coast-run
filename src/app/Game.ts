@@ -1,7 +1,15 @@
 import type { SoundController } from '../audio/SoundController';
 import { CONFIG, PLAYER_Z } from '../config/game';
 import { LEVELS, type LevelName } from '../config/levels';
-import { CLOSE_PASS, COIN_VALUE, DRIFT_PRIZE, DRIFT_SECONDS, PRIZES } from '../config/money';
+import {
+  CLOSE_PASS,
+  COIN_VALUE,
+  DRIFT_PRIZE,
+  DRIFT_SECONDS,
+  dollars,
+  PRIZES,
+  SECOND_LEFT,
+} from '../config/money';
 import { Coins } from '../entities/Coins';
 import type { PlayerCar } from '../entities/PlayerCar';
 import type { Track } from '../entities/Track';
@@ -123,11 +131,14 @@ export class Game implements Scene, GameCommands {
   get cashAnim() {
     return this.session.cashAnim;
   }
-  get closeAnim() {
-    return this.session.closeAnim;
+  get feat() {
+    return this.session.feat;
   }
-  get driftAnim() {
-    return this.session.driftAnim;
+  get featAnim() {
+    return this.session.featAnim;
+  }
+  get combo() {
+    return this.session.combo;
   }
   get nextMarker() {
     return this.session.nextMarker;
@@ -237,11 +248,14 @@ export class Game implements Scene, GameCommands {
       input: this.input,
       onCrash: () => {
         this.session.crashes++;
+        this.session.combo.stop();
         this.bus.emit('crashed', undefined);
       },
     });
     if (this.player.burning && !burning) this.session.nosUses++;
-    this.collectMoney(from);
+    this.session.combo.tick(dt, this.player.drifting);
+    this.collectCoins(from);
+    this.collectFeats();
     if (this.session.checkpointsPassed > checkpointsPassed) this.bank();
     this.hud.showHint(
       this.lessons.step(dt, {
@@ -254,21 +268,34 @@ export class Game implements Scene, GameCommands {
     if (outcome) this.endRace(outcome === 'won');
   }
 
-  private collectMoney(from: number): void {
+  private collectCoins(from: number): void {
     const count = this.coins.collect(from, this.player.pos + PLAYER_Z, this.player.x);
-    const close = this.traffic.closePasses;
-    if (close > 0) this.session.closeAnim = 1;
-    const drift = this.player.takeDrift() >= DRIFT_SECONDS ? DRIFT_PRIZE : 0;
-    if (drift > 0) this.session.driftAnim = 1;
-    const money = count * COIN_VALUE + close * CLOSE_PASS + drift;
-    if (money === 0) return;
+    if (count === 0) return;
+    const money = count * COIN_VALUE;
+    const running = this.session.cashAnim > 0 ? this.session.cashPop : 0;
     this.session.cash += money;
-    if (count > 0) {
-      const running = this.session.cashAnim > 0 ? this.session.cashPop : 0;
-      this.session.cashPop = running + count * COIN_VALUE;
-      this.session.cashAnim = 1;
-    }
+    this.session.cashPop = running + money;
+    this.session.cashAnim = 1;
     this.bus.emit('coinTaken', undefined);
+  }
+
+  private collectFeats(): void {
+    if (this.player.takeDrift() >= DRIFT_SECONDS) this.reward('Drift!', DRIFT_PRIZE);
+    for (let i = 0; i < this.traffic.closePasses; i++) {
+      // Both at the same time is the hardest of all.
+      if (this.player.drifting) this.reward('Close drift!', CLOSE_PASS * 2);
+      else this.reward('Close!', CLOSE_PASS);
+    }
+  }
+
+  private reward(name: string, base: number): void {
+    const { combo } = this.session;
+    const { pay, bonus } = combo.add(base);
+    this.session.cash += pay + bonus;
+    this.session.feat =
+      bonus > 0 ? `Combo x${combo.count}! +${dollars(pay + bonus)}` : `${name} +${dollars(pay)}`;
+    this.session.featAnim = bonus > 0 ? 1.6 : 1;
+    this.bus.emit('feat', { combo: combo.count });
   }
 
   /**
@@ -285,17 +312,18 @@ export class Game implements Scene, GameCommands {
     this.session.celebrating = won;
 
     const km = won ? this.finish / CONFIG.METERS_PER_UNIT / 1000 : this.player.distanceKm;
-    const { elapsed } = this.session;
+    const { elapsed, time: left } = this.session;
     const level = this.storage.getLevel();
     const prize = won ? PRIZES[level] : 0;
-    const { cash, crashes, nosUses } = this.session;
-    const daily = this.daily.finish({ won, km, cash, crashes, nosUses });
+    const timePrize = won ? Math.floor(left) * SECOND_LEFT : 0;
+    const { cash, crashes, nosUses, combo } = this.session;
+    const daily = this.daily.finish({ won, km, cash, crashes, nosUses, combo: combo.best });
     this.bank();
-    this.garage.earn(prize + daily);
+    this.garage.earn(prize + timePrize + daily);
     const records = recordRace(this.storage, {
       won,
       km,
-      elapsed,
+      left,
       level,
     });
 
@@ -303,9 +331,11 @@ export class Game implements Scene, GameCommands {
       won,
       km,
       elapsed,
+      left,
       ...records,
       cash,
       prize,
+      timePrize,
       total: this.garage.money,
       daily,
     });

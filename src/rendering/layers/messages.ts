@@ -1,5 +1,5 @@
 import { CONFIG } from '../../config/game';
-import { CLOSE_PASS, DRIFT_PRIZE, dollars } from '../../config/money';
+import { COMBO_SECONDS, dollars } from '../../config/money';
 import { box } from '../canvas';
 import type { Viewport } from '../Scene';
 
@@ -79,31 +79,35 @@ export function drawCash(
   ctx.restore();
 }
 
-/** A small rising line about how the money was made; `life` runs from 1 to 0. */
-function drawFeat(
+/** "Drift! +$10": how the money was made; `life` runs down to 0. */
+export function drawFeat(
   ctx: CanvasRenderingContext2D,
   text: string,
-  height: number,
   life: number,
   { width: W, height: H, scale }: Viewport,
   calmMotion: boolean,
 ): void {
   ctx.save();
   ctx.globalAlpha = Math.min(1, life * 2);
-  const y = H * height - (calmMotion ? 0 : (1 - life) * 40);
+  const y = H * 0.54 - (calmMotion ? 0 : (1 - Math.min(1, life)) * 40);
   outlinedText(ctx, text, W / 2, y, 30 * scale, '#ffd23f', '#17172b');
   ctx.restore();
 }
 
-type Feat = [ctx: CanvasRenderingContext2D, life: number, view: Viewport, calmMotion: boolean];
-
-/** After squeezing past another car. */
-export const drawClosePass = (...[ctx, life, view, calm]: Feat): void =>
-  drawFeat(ctx, `Close! +${dollars(CLOSE_PASS)}`, 0.56, life, view, calm);
-
-/** After holding a drift. */
-export const drawDrift = (...[ctx, life, view, calm]: Feat): void =>
-  drawFeat(ctx, `Drift! +${dollars(DRIFT_PRIZE)}`, 0.52, life, view, calm);
+/** The length of the combo at the side, with a bar for the time left to go on with it. */
+export function drawCombo(
+  ctx: CanvasRenderingContext2D,
+  { count, left }: { count: number; left: number },
+  { width: W, height: H, scale }: Viewport,
+): void {
+  const [wide, x, y] = [92 * scale, W - 62 * scale, H * 0.34];
+  ctx.save();
+  outlinedText(ctx, 'Combo', x, y - 34 * scale, 20 * scale, '#fff6e9', '#17172b');
+  outlinedText(ctx, `x${count}`, x, y, 38 * scale, '#ff9d3c', '#17172b');
+  box(ctx, '#17172bb0', x - wide / 2, y + 10 * scale, wide, 7 * scale);
+  box(ctx, '#ffd23f', x - wide / 2, y + 10 * scale, (wide * left) / COMBO_SECONDS, 7 * scale);
+  ctx.restore();
+}
 
 export function drawCheckpoint(
   ctx: CanvasRenderingContext2D,

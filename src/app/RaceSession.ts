@@ -1,4 +1,5 @@
 import { CHECKPOINT_DIST, CONFIG, MARKER_OFFSET } from '../config/game';
+import { Combo } from './Combo';
 
 /** The numbers of one race: clock, next targets and how long effects still show. */
 export class RaceSession {
@@ -20,10 +21,10 @@ export class RaceSession {
   /** The latest pick-ups together, while "+$50" still shows (`cashAnim` from 1 to 0). */
   cashPop = 0;
   cashAnim = 0;
-  /** How long "Close!" still shows, from 1 to 0. */
-  closeAnim = 0;
-  /** How long "Drift!" still shows, from 1 to 0. */
-  driftAnim = 0;
+  readonly combo = new Combo();
+  /** The latest drift or close pass, "Drift! +$10", and how long it still shows, from 1 to 0. */
+  feat = '';
+  featAnim = 0;
   /** The part of `cash` that is safe in the garage. */
   banked = 0;
   crashes = 0;

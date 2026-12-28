@@ -5,8 +5,8 @@ import { Fireworks } from './Fireworks';
 import {
   drawCash,
   drawCheckpoint,
-  drawClosePass,
-  drawDrift,
+  drawCombo,
+  drawFeat,
   drawMarkerBonus,
   drawPauseHint,
   drawPenalty,
@@ -26,12 +26,13 @@ function streaks({ player, racing }: Scene): number {
 function describeOverlay(scene: Scene): string | null {
   const { player, nextCheckpoint, inRace, paused } = scene;
   if (scene.flash > 0) return null;
-  const { penaltyAnim, markerAnim, cashAnim, closeAnim, driftAnim } = scene;
-  if (scene.racing && penaltyAnim + markerAnim + cashAnim + closeAnim + driftAnim > 0) return null;
+  const { penaltyAnim, markerAnim, cashAnim, featAnim, combo } = scene;
+  if (scene.racing && penaltyAnim + markerAnim + cashAnim + featAnim > 0) return null;
   if (streaks(scene) > 0) return null;
   // The map counts down in steps of 10 metres.
   const left = Math.round((nextCheckpoint - player.pos - PLAYER_Z) / (CONFIG.METERS_PER_UNIT * 10));
-  return inRace ? `${left} ${nextCheckpoint} ${player.car.id} ${paused}` : `${paused}`;
+  const chain = combo.count > 1 ? `${combo.count} ${combo.left.toFixed(1)}` : '';
+  return inRace ? `${left} ${nextCheckpoint} ${player.car.id} ${paused} ${chain}` : `${paused}`;
 }
 
 /** Composes a frame: the 3D world, and flat on top of it the map, messages and fireworks. */
@@ -107,8 +108,9 @@ export class Renderer {
       drawMarkerBonus(ctx, scene.markerAnim, view, calmMotion);
     if (scene.cashAnim > 0 && scene.racing)
       drawCash(ctx, scene.cashPop, scene.cashAnim, view, calmMotion);
-    if (scene.closeAnim > 0 && scene.racing) drawClosePass(ctx, scene.closeAnim, view, calmMotion);
-    if (scene.driftAnim > 0 && scene.racing) drawDrift(ctx, scene.driftAnim, view, calmMotion);
+    if (scene.featAnim > 0 && scene.racing)
+      drawFeat(ctx, scene.feat, scene.featAnim, view, calmMotion);
+    if (scene.combo.count > 1 && scene.racing) drawCombo(ctx, scene.combo, view);
     if (scene.flash > 0) drawCheckpoint(ctx, view);
     if (scene.paused && !TOUCH_SCREEN) drawPauseHint(ctx, view);
   }

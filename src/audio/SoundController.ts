@@ -92,6 +92,11 @@ export class SoundController {
     playCoin(this.graph.ctx, Math.min(this.coinsInRow, 7));
   }
 
+  /** A longer combo sounds higher. */
+  feat(combo: number): void {
+    if (this.graph && !this.muted) playCoin(this.graph.ctx, Math.min(combo + 1, 9));
+  }
+
   crash(): void {
     if (this.graph && !this.muted) playCrash(this.graph.ctx, this.graph.noise);
   }

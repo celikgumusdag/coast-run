@@ -7,12 +7,17 @@ import type { Records } from './Records';
 export interface RaceResult {
   won: boolean;
   km: number;
-  bestKm: number;
   elapsed: number;
-  fastestTime: number;
+  /** Seconds left on the clock. */
+  left: number;
+  /** The best before this race: seconds left after a win, otherwise kilometres. */
+  previous: number;
+  isRecord: boolean;
   /** Dollars picked up on the road, and for reaching the finish. */
   cash: number;
   prize: number;
+  /** Dollars for the time left at the finish. */
+  timePrize: number;
   /** Dollars in the wallet afterwards. */
   total: number;
   /** Dollars for the challenge of the day, if this race did it. */
@@ -78,18 +83,21 @@ export class MenuScreen {
   }
 
   showResult(result: RaceResult): void {
-    const { won, km, bestKm, elapsed, fastestTime } = result;
+    const { won, previous, isRecord } = result;
+    const beaten = isRecord && previous > 0;
     this.refreshTotals();
     this.earned.hidden = false;
-    this.earnedAmount.textContent = `+${dollars(result.cash + result.prize + result.daily)}`;
+    this.earnedAmount.textContent = `+${dollars(result.cash + result.prize + result.timePrize + result.daily)}`;
     this.earnedNote.textContent = this.describeMoney(result);
     this.menu.classList.toggle('win', won);
-    this.menu.classList.toggle('over', !won);
+    this.menu.classList.add('over');
 
-    const message = won
-      ? `You crossed the finish line in ${elapsed.toFixed(1)} s. Your fastest is ${fastestTime.toFixed(1)} s.`
-      : `You drove ${km.toFixed(2)} km. Your best is ${bestKm.toFixed(2)} km.`;
-    this.fill(won ? 'You win!' : 'Time is Up', message, won ? 'Race Again' : 'Restart');
+    const heading = won ? 'You win!' : 'Time is Up';
+    this.fill(
+      beaten ? 'New Record!' : heading,
+      this.describeRace(result),
+      won ? 'Race Again' : 'Restart',
+    );
     this.toMenu.textContent = 'Menu';
     this.showOverlay();
     this.menu.scrollTop = 0;
@@ -105,10 +113,21 @@ export class MenuScreen {
       : `Today: ${challenge.text} for ${dollars(reward)}`;
   }
 
-  private describeMoney({ cash, prize, daily, total }: RaceResult): string {
+  /** How this race went, next to the best one. */
+  private describeRace({ won, km, elapsed, left, previous, isRecord }: RaceResult): string {
+    const show = (value: number) => (won ? `${value.toFixed(1)} s left` : `${value.toFixed(2)} km`);
+    const race = won
+      ? `This race: ${elapsed.toFixed(1)} s, with ${show(left)} on the clock.`
+      : `This race: ${show(km)}.`;
+    if (previous === 0) return race;
+    return `${race} ${isRecord ? 'Your best was' : 'Your best is'} ${show(previous)}.`;
+  }
+
+  private describeMoney({ cash, prize, timePrize, left, daily, total }: RaceResult): string {
     const parts = [
       ...(prize > 0 || daily > 0 ? [`${dollars(cash)} on the road`] : []),
       ...(prize > 0 ? [`${dollars(prize)} finish prize`] : []),
+      ...(timePrize > 0 ? [`${dollars(timePrize)} for ${Math.floor(left)} s left`] : []),
       ...(daily > 0 ? [`${dollars(daily)} challenge of the day`] : []),
     ];
     const from = parts.length > 0 ? `${parts.join(', ')}. ` : '';

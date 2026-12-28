@@ -3,7 +3,7 @@ import { CHALLENGES, challengeReward } from '../../src/config/challenges';
 import { DailyChallenge } from '../../src/services/DailyChallenge';
 import { StorageService } from '../../src/services/Storage';
 
-const perfect = { won: true, km: 15, cash: 2000, crashes: 0, nosUses: 20 };
+const perfect = { won: true, km: 15, cash: 2000, crashes: 0, nosUses: 20, combo: 9 };
 
 function setUp() {
   const data = new Map<string, string>();
@@ -19,8 +19,8 @@ describe('DailyChallenge', () => {
   it('changes at midnight and stays the same during the day', () => {
     const on = setUp();
     expect(on(5, 0).challenge).toBe(on(5, 23).challenge);
-    const week = [1, 2, 3, 4, 5, 6, 7].map((day) => on(day).challenge);
-    expect(new Set(week).size).toBe(CHALLENGES.length);
+    const all = CHALLENGES.map((_, day) => on(day + 1).challenge);
+    expect(new Set(all).size).toBe(CHALLENGES.length);
   });
 
   it('pays once a day, and more for every day in a row', () => {
@@ -35,8 +35,8 @@ describe('DailyChallenge', () => {
 
   it('pays nothing for a race that misses it', () => {
     const on = setUp();
-    const poor = { won: false, km: 1, cash: 0, crashes: 9, nosUses: 0 };
-    for (let day = 1; day <= 7; day++) expect(on(day).finish(poor)).toBe(0);
+    const poor = { won: false, km: 1, cash: 0, crashes: 9, nosUses: 0, combo: 1 };
+    for (let day = 1; day <= CHALLENGES.length; day++) expect(on(day).finish(poor)).toBe(0);
   });
 
   it('stops growing after a week', () => {

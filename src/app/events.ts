@@ -9,6 +9,8 @@ export interface GameEvents {
   returnedHome: undefined;
   crashed: undefined;
   coinTaken: undefined;
+  /** A drift or a close pass; `combo` counts those shortly after each other. */
+  feat: { combo: number };
   /** Whether the touch buttons should be out of sight; sent every frame. */
   padInvisible: boolean;
   raceEnded: RaceResult;

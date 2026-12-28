@@ -2,8 +2,8 @@ import { isLevelName, type LevelName } from '../config/levels';
 
 const KEYS = {
   bestKm: 'coast-best',
-  /** Times on the earlier 6 km route don't compare, so they are left behind. */
-  fastestTime: 'coast-time-15km',
+  /** Seconds left on the clock at the finish. */
+  bestLeft: 'coast-left',
   car: 'coast-car',
   level: 'coast-level',
   money: 'coast-money',
@@ -26,12 +26,12 @@ export class StorageService {
     this.write(KEYS.bestKm, String(km));
   }
 
-  getFastestTime(level: LevelName): number {
-    return Number(this.read(`${KEYS.fastestTime}-${level}`)) || 0;
+  getBestLeft(level: LevelName): number {
+    return Number(this.read(`${KEYS.bestLeft}-${level}`)) || 0;
   }
 
-  setFastestTime(level: LevelName, seconds: number): void {
-    this.write(`${KEYS.fastestTime}-${level}`, String(seconds));
+  setBestLeft(level: LevelName, seconds: number): void {
+    this.write(`${KEYS.bestLeft}-${level}`, String(seconds));
   }
 
   getLevel(): LevelName {

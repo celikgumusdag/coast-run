@@ -5,6 +5,8 @@ import type { Track } from './Track';
 
 /** How far off the asphalt a car can get. */
 const ROADSIDE = 1.45;
+/** Where the asphalt ends, with a little margin for the kerb. */
+const ASPHALT = 1.05;
 /** How quickly the car takes up a new direction; it slides on a little, as a heavy thing does. */
 const RESPONSE = 11;
 /** A drift needs a real bend, speed, and the wheel held into the bend for a moment... */
@@ -94,7 +96,9 @@ export class PlayerCar<C extends CarSpec = CarSpec> {
   }
 
   update(dt: number, input: InputState, track: Track): void {
-    this.burnNos(dt, Boolean(input.keys.nos));
+    const offRoad = Math.abs(this.x) > ASPHALT;
+    // Nitrous needs grip: on the grass it goes out, or it would carry the car past everything.
+    this.burnNos(dt, Boolean(input.keys.nos) && !offRoad);
     const { topSpeed, acceleration, steering } = this.handling;
     const turning = Boolean(input.keys.left || input.keys.right);
     const gas = Boolean(input.keys.up) || input.touch;
@@ -130,8 +134,9 @@ export class PlayerCar<C extends CarSpec = CarSpec> {
     this.x -= push * dt;
 
     // Off the asphalt: slow down and rattle.
-    if (Math.abs(this.x) > 1.05 && this.speed > CONFIG.MAX_SPEED * 0.3) {
-      this.speed -= 9000 * dt;
+    if (offRoad && this.speed > CONFIG.MAX_SPEED * 0.3) {
+      // The faster the car, the harder the grass brakes.
+      this.speed -= 9000 * Math.max(1, ratio * ratio) * dt;
       this.shake = Math.max(this.shake, 3);
     }
 
@@ -143,7 +148,7 @@ export class PlayerCar<C extends CarSpec = CarSpec> {
 
   /** Holding the wheel into a fast bend brings the tail out. */
   private slide(dt: number, steer: number, curve: number): void {
-    const into = steer * curve > DRIFT_CURVE && Math.abs(this.x) <= 1.05;
+    const into = steer * curve > DRIFT_CURVE && Math.abs(this.x) <= ASPHALT;
     this.held = into ? this.held + dt : 0;
     this.linger = Math.max(0, this.linger - dt);
     if (into && (this.held >= DRIFT_HOLD || this.drifting)) {

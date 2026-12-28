@@ -143,3 +143,14 @@ describe('drifting', () => {
     expect(end(bad)).toBe(0);
   });
 });
+
+describe('the grass', () => {
+  it('stops nitrous, also in the fastest car', () => {
+    const player = testCar('patrol');
+    Object.assign(player, { speed: 18_000, x: 1.3 });
+    const input = { keys: { up: true, nos: true }, touch: false };
+    for (let i = 0; i < 30; i++) player.update(1 / 60, input, straight);
+    expect(player.burning).toBe(false);
+    expect(player.speed).toBeLessThan(18_000 * 0.7);
+  });
+});

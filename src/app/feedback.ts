@@ -32,6 +32,7 @@ export function connectFeedback(
     cars.refresh();
   });
   bus.on('coinTaken', () => sound.coin());
+  bus.on('feat', ({ combo }) => sound.feat(combo));
   bus.on('crashed', () => sound.crash());
   bus.on('padInvisible', (invisible) => menu.setPadInvisible(invisible));
   bus.on('raceEnded', (result) => {
