@@ -2,6 +2,7 @@
 
 | Version | What changed | Code |
 | :---: | :--- | :---: |
+| **3.4.0** | Drift through the bends, steering with real weight, and money that has to be earned | [compare](https://github.com/celikgumusdag/coast-run/compare/976e0c5...9047ffe) |
 | **3.3.4** | The race no longer freezes when the game lowers the picture quality | [compare](https://github.com/celikgumusdag/coast-run/compare/b8d8a26...de26887) |
 | **3.3.3** | Save progress and follow the sound button on CrazyGames | [compare](https://github.com/celikgumusdag/coast-run/compare/8d8cae3...d8ac71c) |
 | **3.3.2** | A full sunset loading screen with the new logo and a bar that fills up | [compare](https://github.com/celikgumusdag/coast-run/compare/39db824...15c1599) |
