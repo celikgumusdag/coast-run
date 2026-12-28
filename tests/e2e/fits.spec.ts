@@ -25,7 +25,7 @@ const misfits = (page: Page) =>
       found.push(`menu scrolls ${menu.scrollHeight} > ${menu.clientHeight}`);
     }
     for (const el of document.querySelectorAll(
-      'button, .hud-box, h1, #earned, #daily, #hint, #extras, .car-stats, .car-name, .car-lock, .stats-strip span',
+      'button, .hud-box, h1, #result, #daily, #hint, #extras, .car-stats, .car-name, .car-lock, .stats-strip span',
     )) {
       const box = el.getBoundingClientRect();
       if (box.width === 0) continue;
@@ -45,7 +45,7 @@ for (const [name, width, height, touch] of SCREENS) {
       await game.evaluate(() => {
         localStorage.setItem('coast-money', '6990');
         for (const level of ['easy', 'medium', 'hard']) {
-          localStorage.setItem(`coast-time-15km-${level}`, '101.5');
+          localStorage.setItem(`coast-left-${level}`, '101.5');
         }
       });
       await reload(game);

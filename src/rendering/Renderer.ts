@@ -111,7 +111,7 @@ export class Renderer {
     if (scene.featAnim > 0 && scene.racing)
       drawFeat(ctx, scene.feat, scene.featAnim, view, calmMotion);
     if (scene.combo.count > 1 && scene.racing) drawCombo(ctx, scene.combo, view);
-    if (scene.flash > 0) drawCheckpoint(ctx, view);
+    if (scene.flash > 0) drawCheckpoint(ctx, scene.checkpointBonus, view);
     if (scene.paused && !TOUCH_SCREEN) drawPauseHint(ctx, view);
   }
 }

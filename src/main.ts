@@ -44,7 +44,7 @@ const garage = new Garage(storage);
 const daily = new DailyChallenge(storage);
 const sound = new SoundController();
 const records = new Records(storage);
-const menu = new MenuScreen(records, garage, daily, TOUCH_SCREEN);
+const menu = new MenuScreen(records, garage, daily, TOUCH_SCREEN, (id) => cars.photo(id));
 const input = new InputController(find('#pad'), new KeyGuide());
 const player = new PlayerCar(garage.drivenCar());
 

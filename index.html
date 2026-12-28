@@ -144,8 +144,17 @@
       <div class="title-card">
         <div class="eyebrow">Arcade Sunset Grand Prix</div>
         <h1>Coast Run</h1>
-        <p id="msg">Reach the finish line at 15 km before time runs out. Every 3 km checkpoint adds +70s, and the hourglass halfway there adds +10s. Collect dollars, dodge traffic, and stay on the asphalt.</p>
-        <p id="earned" hidden><strong></strong> <span></span></p>
+        <p id="msg">Reach the finish line at 15 km before time runs out. Every 3 km checkpoint adds time, and the hourglass halfway there adds +10s. Collect dollars, dodge traffic, and stay on the asphalt.</p>
+        <div id="result" hidden>
+          <div class="stars" role="img"><span>★</span><span>★</span><span>★</span></div>
+          <div class="tiles"></div>
+          <p id="earned"><strong></strong></p>
+          <ul class="chips"></ul>
+          <div class="goal">
+            <canvas width="720" height="440" aria-hidden="true"></canvas>
+            <div><b></b><i></i><span></span></div>
+          </div>
+        </div>
         <p id="daily"></p>
         <div class="stats-strip" id="records">
           <span>Money: <strong id="money">$0</strong></span>

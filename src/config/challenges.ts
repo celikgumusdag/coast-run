@@ -16,11 +16,11 @@ export interface Challenge {
 
 /** One a day, in turn. Each can be done in a single race, also by a beginner. */
 export const CHALLENGES: readonly Challenge[] = [
-  { text: 'Collect $400 in one race', done: ({ cash }) => cash >= 400 },
+  { text: 'Collect $300 in one race', done: ({ cash }) => cash >= 300 },
   { text: 'Drive 6 km with at most 3 crashes', done: ({ km, crashes }) => km >= 6 && crashes <= 3 },
   { text: 'Use NOS 8 times in one race', done: ({ nosUses }) => nosUses >= 8 },
   { text: 'Pass the 9 km checkpoint', done: ({ km }) => km >= 9 },
-  { text: 'Collect $700 in one race', done: ({ cash }) => cash >= 700 },
+  { text: 'Collect $500 in one race', done: ({ cash }) => cash >= 500 },
   { text: 'Drive 3 km without a crash', done: ({ km, crashes }) => km >= 3 && crashes === 0 },
   { text: 'Make a combo of 3', done: ({ combo }) => combo >= 3 },
   { text: 'Reach the finish line', done: ({ won }) => won },

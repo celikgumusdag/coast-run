@@ -1,0 +1,68 @@
+/* The end of a race, mostly in pictures */
+#result { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 8px 0 6px; font-family: system-ui, sans-serif; }
+#result[hidden], #menu.over #msg:empty { display: none; }
+#result :is([hidden]) { display: none; }
+#result svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.stars { display: flex; gap: 8px; font-size: 40px; line-height: 1; color: #fff6e92e; }
+.stars span.on { color: var(--sun); text-shadow: 0 3px 0 #9f5a12; animation: star .45s cubic-bezier(.3, 1.8, .5, 1) backwards; }
+.stars span:nth-child(2) { font-size: 52px; margin-top: -8px; animation-delay: .15s; }
+.stars span:nth-child(3) { animation-delay: .3s; }
+@keyframes star { from { transform: scale(0) rotate(-90deg); } }
+
+.tiles { display: flex; gap: 10px; width: 100%; justify-content: center; }
+.tile { flex: 1 1 0; max-width: 170px; display: flex; flex-direction: column; align-items: center; padding: 8px 6px; border-radius: 14px; background: #fff6e914; line-height: 1.2; }
+.tile svg { width: 22px; height: 22px; color: #35d0a0; }
+.tile b { font: 400 26px/1.15 'Racing Sans One', Impact, sans-serif; }
+.tile :is(span, small) { font-size: 12px; opacity: .8; }
+.tile small { color: var(--sun); opacity: 1; }
+.tile i, .goal i { display: block; width: 100%; height: 8px; border-radius: 99px; background: linear-gradient(90deg, #35d0a0, var(--sun)) left / calc(var(--share) * 100%) 100% no-repeat #0f102699; }
+.tile i { margin-top: 5px; }
+
+#earned { margin: 0; }
+.chips { display: flex; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; width: 100%; }
+.chips li { flex: 1 1 0; max-width: 110px; display: flex; flex-direction: column; align-items: center; padding: 6px 2px; border-radius: 12px; background: #fff6e914; line-height: 1.25; }
+.chips svg { width: 18px; height: 18px; color: var(--sun); }
+.chips b { font-size: 14px; }
+.chips small { font-size: 11px; opacity: .75; }
+
+.goal { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 340px; padding: 4px 12px 4px 4px; border-radius: 14px; background: #0f102666; border: 1px solid #fff6e922; text-align: left; }
+.goal canvas { width: 108px; height: 66px; flex: none; }
+.goal div { flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 1.2; }
+.goal.ready { border-color: var(--sun); background: #ffd23f26; }
+.goal.ready span { color: var(--sun); font-weight: 800; }
+
+/* A phone held sideways: numbers on the left, money on the right */
+@media (orientation: landscape) and (max-height: 500px) {
+  #result { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; margin: 4px 0; align-items: center; justify-items: center; }
+  .stars { grid-column: 1; font-size: 26px; }
+  .stars span:nth-child(2) { font-size: 34px; margin-top: -5px; }
+  .tiles { grid-column: 1; }
+  .tile { padding: 4px; }
+  .tile svg { width: 16px; height: 16px; }
+  .tile b { font-size: 20px; }
+  #earned { grid-column: 2; grid-row: 1; }
+  .chips { grid-column: 2; grid-row: 2; }
+  .chips li { padding: 3px 2px; }
+  .goal { grid-column: 1 / -1; padding-block: 0; }
+  .goal canvas { width: 72px; height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .stars span.on { animation: none; } }
+
+/* A small phone held upright */
+@media (orientation: portrait) and (max-height: 620px) {
+  #menu:is(.over, .win) {
+    padding-block: 8px;
+
+    .title-card { padding: 10px 14px; }
+    & h1 { font-size: 34px; }
+  }
+  #result { gap: 5px; margin-block: 4px; }
+  .stars { font-size: 28px; }
+  .stars span:nth-child(2) { font-size: 36px; margin-top: -5px; }
+  .tile { padding-block: 4px; }
+  .tile svg { width: 16px; height: 16px; }
+  .tile b { font-size: 21px; }
+  #earned strong { font-size: 30px; }
+  .goal canvas { width: 80px; height: 49px; }
+}

@@ -26,7 +26,6 @@ export const CONFIG = Object.freeze({
   CAR_LENGTH: 650,
   /** In road half-widths. */
   CAR_WIDTH: 0.34,
-  CHECKPOINT_BONUS: 70,
   /** Nitrous: how much faster than its top speed a car goes, and the seconds a bottle takes to fill. */
   NOS_BOOST: 1.3,
   NOS_REFILL: 16,

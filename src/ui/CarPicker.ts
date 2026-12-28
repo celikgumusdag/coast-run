@@ -1,6 +1,6 @@
 import { dollars, PRICES } from '../config/money';
 import { BARS } from '../config/stats';
-import { CARS, type Car } from '../rendering/cars';
+import { CARS, type Car, type CarId } from '../rendering/cars';
 import { Studio } from '../rendering/Studio';
 import type { Garage } from '../services/Garage';
 import { find, findAll, onClick } from './dom';
@@ -70,6 +70,11 @@ export class CarPicker {
       near.flatMap((away) => CARS[(this.index + away) % CARS.length]?.id ?? []),
       () => this.stage.offsetParent === null,
     );
+  }
+
+  /** The picture of a car, as the garage shows it. */
+  photo(id: CarId): HTMLCanvasElement {
+    return this.studio.photo(id);
   }
 
   step(direction: number): void {

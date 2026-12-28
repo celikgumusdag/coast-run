@@ -1,8 +1,14 @@
 import { CHECKPOINT_DIST, CONFIG, MARKER_OFFSET } from '../config/game';
+import { LEVELS } from '../config/levels';
 import { Combo } from './Combo';
 
 /** The numbers of one race: clock, next targets and how long effects still show. */
 export class RaceSession {
+  constructor(
+    /** Seconds every checkpoint adds; easier traffic comes with less time. */
+    readonly checkpointBonus: number = LEVELS.easy.bonus,
+  ) {}
+
   elapsed = 0;
   time: number = CONFIG.INITIAL_TIME;
   /** What a full timer bar stands for. */

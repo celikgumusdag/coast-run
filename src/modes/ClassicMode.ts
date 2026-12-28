@@ -32,7 +32,7 @@ export class ClassicMode extends GameMode {
   }
 
   protected override rewardCheckpoint(session: RaceSession): void {
-    session.time += CONFIG.CHECKPOINT_BONUS;
+    session.time += session.checkpointBonus;
   }
 
   protected override tickClock(session: RaceSession, dt: number): void {

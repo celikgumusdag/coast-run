@@ -140,6 +140,9 @@ export class Game implements Scene, GameCommands {
   get combo() {
     return this.session.combo;
   }
+  get checkpointBonus() {
+    return this.session.checkpointBonus;
+  }
   get nextMarker() {
     return this.session.nextMarker;
   }
@@ -342,7 +345,7 @@ export class Game implements Scene, GameCommands {
   }
 
   private reset(): void {
-    this.session = new RaceSession();
+    this.session = new RaceSession(LEVELS[this.storage.getLevel()].bonus);
     this.player.reset();
     this.coins.reset();
     this.traffic.level = LEVELS[this.storage.getLevel()];

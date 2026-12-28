@@ -29,6 +29,7 @@ export interface Scene {
   readonly combo: { readonly count: number; readonly left: number };
   readonly nextMarker: number;
   readonly nextCheckpoint: number;
+  readonly checkpointBonus: number;
   readonly finish: number;
 }
 

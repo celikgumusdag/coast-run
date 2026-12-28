@@ -37,7 +37,8 @@ test('collected dollars buy a car', async ({ game }) => {
   await game.keyboard.up('w');
   await runUntilVisible(game, '#menu');
   await expect(game.locator('#earned strong')).toHaveText(/^\+\$\d+/);
-  await expect(game.locator('#earned')).toContainText('You can buy the Formula!');
+  await expect(game.locator('#result .goal')).toContainText('Formula');
+  await expect(game.locator('#result .goal')).toContainText('Ready to buy!');
 
   await game.locator('#toMenu').click();
   await expect(game.locator('#earned')).toBeHidden();

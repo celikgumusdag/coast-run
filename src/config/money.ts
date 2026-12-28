@@ -2,10 +2,10 @@ import type { CarId } from '../rendering/cars';
 import type { LevelName } from './levels';
 
 /** What one coin on the road is worth, in dollars. */
-export const COIN_VALUE = 10;
+export const COIN_VALUE = 5;
 
 /** Squeezing past another car. */
-export const CLOSE_PASS = 20;
+export const CLOSE_PASS = 15;
 
 /** A drift that lasts at least this many seconds pays. */
 export const DRIFT_PRIZE = 10;
@@ -17,7 +17,7 @@ export const COMBO_SECONDS = 3;
 export const COMBO_STEP = 0.1;
 export const COMBO_TOP = 2;
 /** ...and some lengths pay a bonus on top. */
-export const COMBO_BONUS = Object.freeze({ 3: 20, 5: 50, 10: 150 });
+export const COMBO_BONUS = Object.freeze({ 3: 10, 5: 30, 10: 100 });
 
 /** For every second left on the clock at the finish. */
 export const SECOND_LEFT = 3;

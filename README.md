@@ -67,9 +67,9 @@ On an iPad held sideways.
 
 Made for phones and tablets. It works in a desktop browser with a keyboard too.
 
-- **Time attack**: start with **70 s** and reach the finish at **15 km**. Four checkpoints, one every 3 km, add `+70 s` each.
+- **Time attack**: start with **70 s** and reach the finish at **15 km**. Four checkpoints, one every 3 km, add `+60 s` each on Easy and `+70 s` on Medium and Hard.
 - **Hourglass bonus**: drive over the hourglass in the middle of the road, halfway between checkpoints, for `+10 s`.
-- **Dollars**: every coin on the road is worth `$10`, a drift of at least 0.8 seconds `$10` and squeezing past a car at speed `$20`, as long as you don't crash. The finish pays `$100`, `$200` or `$300` on Easy, Medium or Hard, and `$3` for every second left on the clock. The money goes to the garage at every checkpoint and at the end of the race.
+- **Dollars**: every coin on the road is worth `$5`, a drift of at least 0.8 seconds `$10` and squeezing past a car at speed `$15`, as long as you don't crash. The finish pays `$100`, `$200` or `$300` on Easy, Medium or Hard, and `$3` for every second left on the clock. The money goes to the garage at every checkpoint and at the end of the race.
 - **Drifting**: hold the wheel into a fast bend and the tail swings out, with smoke and screeching tyres. It fills the NOS three times as fast.
 - **Ten cars**: you start with the muscle car and buy the others for `$250` to `$7,000`. Look at every car, its name and its strong points before you pay. Each has its own speed limit, boost, grip, strength and NOS.
 - **NOS**: goes past the speed limit until the bottle is empty; it fills up again by itself. Every car burns in its own way, from fire and shock rings to hearts, bubbles and lightning.
@@ -80,7 +80,8 @@ Made for phones and tablets. It works in a desktop browser with a keyboard too.
 - **The coast**: a sea that mirrors the sunset, a lighthouse, sailing boats, palms, meadows full of flowers and villages on the hills, all in 3D.
 - **Sound**: ten different [engines](#engines) (the patrol car also has a siren), plus NOS, tyres, coins, crashes, applause and a disappointed crowd, all synthesized with the Web Audio API.
 - **On CrazyGames**: progress is saved with the player's account there, and the site's sound button mutes the game. Elsewhere it is kept in the browser.
-- **Combos**: drifts and close passes within 3 seconds of each other. Every next one pays 10% more, up to double, and a combo of 3, 5 or 10 a bonus of `$20`, `$50` or `$150`. A close pass during a drift pays double. A crash ends the combo.
+- **Combos**: drifts and close passes within 3 seconds of each other. Every next one pays 10% more, up to double, and a combo of 3, 5 or 10 a bonus of `$10`, `$30` or `$100`. A close pass during a drift pays double. A crash ends the combo.
+- **Results**: the end of a race shows one to three stars for the time left, where the money came from and how close the next car is.
 - **Records**: the most time left at the finish is kept for each difficulty. Speed alone is not enough: every crash costs a second.
 
 ### Cars
@@ -221,4 +222,4 @@ Drawn with [Three.js](https://threejs.org) on WebGL 2. There are no models or pi
 
 ### Tuning
 
-Race rules are in `src/config/game.ts` (`INITIAL_TIME`, `CHECKPOINT_BONUS`, `MARKER_BONUS`, `CRASH_PENALTY`, `NOS_BOOST`, `NOS_REFILL`); difficulty is in `src/config/levels.ts` (`LEVELS`), prices and rewards in `src/config/money.ts`, the cars' strong points in `src/config/stats.ts`, and the daily challenges in `src/config/challenges.ts`.
+Race rules are in `src/config/game.ts` (`INITIAL_TIME`, `MARKER_BONUS`, `CRASH_PENALTY`, `NOS_BOOST`, `NOS_REFILL`); difficulty is in `src/config/levels.ts` (`LEVELS`), prices and rewards in `src/config/money.ts`, the cars' strong points in `src/config/stats.ts`, and the daily challenges in `src/config/challenges.ts`.

@@ -8,7 +8,7 @@ describe('Combo', () => {
     expect(paid.slice(0, 5).map(({ pay }) => pay)).toEqual([20, 22, 24, 26, 28]);
     expect(paid.at(-1)?.pay).toBe(40); // never more than double
     const bonuses = paid.map(({ bonus }) => bonus);
-    expect(bonuses).toEqual([0, 0, 20, 0, 50, 0, 0, 0, 0, 150, 0, 0, 0, 0, 150]);
+    expect(bonuses).toEqual([0, 0, 10, 0, 30, 0, 0, 0, 0, 100, 0, 0, 0, 0, 100]);
   });
 
   it('ends after three seconds, but not in the middle of a drift', () => {
