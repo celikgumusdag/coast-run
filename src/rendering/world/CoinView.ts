@@ -5,7 +5,7 @@ import { ROAD, toMetres } from './units';
 
 const POOL = 24;
 
-/** The dollar sign, drawn on a square canvas. */
+/** The dollar sign, drawn on a square canvas. The colour of the edge waits in an unused corner. */
 function drawFace(g: CanvasRenderingContext2D, size: number): void {
   const middle = size / 2;
   g.fillStyle = '#f2a900';
@@ -19,6 +19,8 @@ function drawFace(g: CanvasRenderingContext2D, size: number): void {
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   g.fillText('$', middle, middle * 1.05);
+  g.fillStyle = '#c97f00';
+  g.fillRect(0, 0, size / 16, size / 16);
 }
 
 /** Dollar coins that sway over the road. */
@@ -27,7 +29,6 @@ export class CoinView {
   private readonly coins: Mesh[];
 
   constructor() {
-    const edge = new MeshBasicMaterial({ color: '#c97f00' });
     const face = new MeshBasicMaterial({
       // Brighter than white, so that they glow in the dusk.
       color: new Color(1.25, 1.2, 1.05),
@@ -36,8 +37,13 @@ export class CoinView {
     const shape = new CylinderGeometry(0.8, 0.8, 0.16, 28)
       .rotateY(Math.PI / 2)
       .rotateX(Math.PI / 2);
+    // Edge and faces share one picture, so a coin is drawn in one go instead of three.
+    const uv = shape.getAttribute('uv');
+    const edge = shape.groups[0]?.count ?? 0;
+    for (let i = 0; i < edge; i++) uv.setXY(shape.index?.getX(i) ?? 0, 1 / 32, 31 / 32);
+    shape.clearGroups();
     this.coins = Array.from({ length: POOL }, () => {
-      const coin = new Mesh(shape, [edge, face, face]);
+      const coin = new Mesh(shape, face);
       coin.frustumCulled = false;
       return coin;
     });

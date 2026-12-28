@@ -24,10 +24,18 @@ import { LOOKS, sirenLamp, windowsCode } from './shapes';
 
 interface Model {
   shape: CarShape;
-  /** Shell and wheels in one, for cars whose wheels nobody watches. */
+  /** Shell, wheels and lamps in one, for cars whose wheels nobody watches. */
   whole: BufferGeometry;
+  /** The same with a fifth of the triangles. */
+  far: BufferGeometry;
   wheels: readonly Wheel[];
 }
+
+const LAMPS = 1.15;
+/** From this many metres away the simpler shape looks the same. */
+const FAR = 30;
+/** The sun's shadows end before this distance. */
+const SHADOWS = 140;
 
 const models = new Map<CarId, Model>();
 
@@ -36,12 +44,18 @@ function model(id: CarId): Model {
   if (known) return known;
   const builder = LOOKS[id].build(new CarBuilder());
   const shape = builder.build();
-  const wheels = [...shape.wheel].map(([w, geometry]) =>
-    geometry.clone().translate(w.x, w.radius, w.z),
-  );
-  const made = { shape, whole: mergeGeometries([shape.shell, ...wheels]), wheels: builder.wheels };
+  const far = inOne(LOOKS[id].build(new CarBuilder(true)).build());
+  const made = { shape, whole: inOne(shape), far, wheels: builder.wheels };
   models.set(id, made);
   return made;
+}
+
+/** Shaping a car takes a while; this one can be shown without a wait. */
+export const isShaped = (id: CarId): boolean => models.has(id);
+
+function inOne({ shell, lamps, wheel }: CarShape): BufferGeometry {
+  const wheels = [...wheel].map(([w, geometry]) => geometry.clone().translate(w.x, w.radius, w.z));
+  return mergeGeometries([shell, lamps, ...wheels]);
 }
 
 /** Cuts the wheel arches and windows, and gives rubber, metal and glass their shine. */
@@ -87,10 +101,16 @@ function dressShader(id: CarId, wheels: readonly Wheel[], paint: { value: Color 
         .replace(
           '#include <metalnessmap_fragment>',
           `float metalnessFactor = glass ? .55 : vKind > 4.5 ? .2 : vKind > 3.5 ? .95 : vKind > 2.5 ? .05 : ${id === 'cyber' ? '.8' : '.35'};`,
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          `if (vKind > 5.5) outgoingLight = vTint * ${LAMPS};
+          #include <opaque_fragment>`,
         )}`;
   };
 }
 
+const shadowShape = new PlaneGeometry(3, 5.5).rotateX(-Math.PI / 2);
 const softShadow = (() => {
   let texture: CanvasTexture | undefined;
   return () => {
@@ -106,8 +126,6 @@ const softShadow = (() => {
   };
 })();
 
-const LAMPS = 1.15;
-
 /** One car on the road. */
 export class CarView {
   readonly group = new Group();
@@ -115,20 +133,26 @@ export class CarView {
   private readonly chassis = new Group();
   private readonly wheels: Mesh[] = [];
   private readonly radii: number[] = [];
-  private readonly lamps: MeshBasicMaterial;
+  private readonly paint: { value: Color };
+  private readonly shell: Mesh;
   private readonly nos: NosView | null = null;
   private readonly siren: MeshBasicMaterial[] = [];
 
   /** The hero car has turning wheels, a varnished paint and nitrous. */
-  constructor(id: CarId, hero: boolean, paint: string = LOOKS[id].paint) {
+  constructor(
+    private readonly id: CarId,
+    hero: boolean,
+    paint: string = LOOKS[id].paint,
+  ) {
+    this.paint = { value: new Color(paint) };
     const { shape, whole, wheels } = model(id);
     const look = { envMapIntensity: 1.4 };
     const material = hero
       ? new MeshPhysicalMaterial({ ...look, clearcoat: 0.8, clearcoatRoughness: 0.16 })
       : new MeshStandardMaterial(look);
-    material.onBeforeCompile = dressShader(id, wheels, { value: new Color(paint) });
+    material.onBeforeCompile = dressShader(id, wheels, this.paint);
     material.customProgramCacheKey = () => `car-${id}`;
-    this.add(hero ? shape.shell : whole, material);
+    this.shell = this.add(hero ? shape.shell : whole, material);
 
     if (hero) {
       for (const wheel of wheels) {
@@ -139,11 +163,10 @@ export class CarView {
         this.wheels.push(mesh);
         this.radii.push(wheel.radius);
       }
+      const lamps = new MeshBasicMaterial({ vertexColors: true });
+      lamps.color.setScalar(LAMPS);
+      this.add(shape.lamps, lamps).castShadow = false;
     }
-
-    this.lamps = new MeshBasicMaterial({ vertexColors: true });
-    this.lamps.color.setScalar(LAMPS);
-    this.add(shape.lamps, this.lamps).castShadow = false;
 
     if (LOOKS[id].siren) {
       for (const side of [-1, 1]) {
@@ -159,7 +182,7 @@ export class CarView {
     }
 
     const shadow = new Mesh(
-      new PlaneGeometry(3, 5.5).rotateX(-Math.PI / 2),
+      shadowShape,
       new MeshBasicMaterial({
         map: softShadow(),
         transparent: true,
@@ -177,6 +200,17 @@ export class CarView {
     this.group.position.set(x, 0, z);
     // Turned the way the road goes.
     this.group.rotation.y = Math.atan2(bendAt(z - 2) - bendAt(z + 2), 4) * -0.6;
+  }
+
+  /** Traffic only: spares the graphics card what cannot be seen from `metres` away. */
+  simplify(metres: number): void {
+    const { whole, far } = model(this.id);
+    this.shell.geometry = metres > FAR ? far : whole;
+    this.shell.castShadow = metres < SHADOWS;
+  }
+
+  repaint(color: string): void {
+    this.paint.value.set(color);
   }
 
   drive(travelled: number, burning: boolean, tilt: number, bob: number, time: number): void {
@@ -211,6 +245,9 @@ export class CarView {
     this.nos?.dispose();
     this.group.traverse((object) => {
       if (object instanceof Mesh && object.material instanceof Material) object.material.dispose();
+      if (!(object instanceof Sprite)) return;
+      object.material.map?.dispose();
+      object.material.dispose();
     });
   }
 

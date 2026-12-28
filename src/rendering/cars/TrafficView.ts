@@ -2,18 +2,18 @@ import { Group } from 'three';
 import type { TrafficCar } from '../../entities/traffic/TrafficCar';
 import { ROAD, toMetres } from '../world/units';
 import type { CarId } from '.';
-import { CarView } from './CarView';
+import { CarView, isShaped } from './CarView';
 
 /** Traffic is a mix of the everyday cars. */
 const TYPES: readonly CarId[] = ['muscle', 'van', 'supercar', 'pickup', 'offroad', 'beetle'];
 const AHEAD = 300;
 const BEHIND = 14;
 
-/** Shows the traffic. Views are used again for the next car of the same type and colour. */
+/** Shows the traffic. Views are used again for the next car of the same type. */
 export class TrafficView {
   readonly group = new Group();
-  private readonly shown = new Map<TrafficCar, { key: string; view: CarView }>();
-  private readonly spare = new Map<string, CarView[]>();
+  private readonly shown = new Map<TrafficCar, { type: CarId; view: CarView }>();
+  private readonly spare = new Map<CarId, CarView[]>();
   private readonly types = new WeakMap<TrafficCar, CarId>();
   private turn = 0;
 
@@ -22,12 +22,20 @@ export class TrafficView {
   /** `playerId`: nobody else drives the player's car. */
   update(cars: Iterable<TrafficCar>, pos: number, playerId: CarId): void {
     const present = new Set<TrafficCar>();
+    let shaped = false;
     for (const car of cars) {
       const z = toMetres(pos - car.z);
       if (z > BEHIND || z < -AHEAD) continue;
+      const type = this.typeOf(car, playerId);
+      // New shapes come one per picture, so the first picture does not wait for all.
+      if (!isShaped(type)) {
+        if (shaped) continue;
+        shaped = true;
+      }
       present.add(car);
-      const view = this.viewFor(car, playerId);
+      const view = this.viewFor(car, type);
       view.moveTo(car.x * ROAD, z);
+      view.simplify(-z);
       if (car.crash) {
         const { time, duration, direction } = car.crash;
         view.tumble(Math.min(1, time / duration), direction, this.calm);
@@ -35,32 +43,35 @@ export class TrafficView {
         view.settle();
       }
     }
-    for (const [car, { key, view }] of this.shown) {
+    for (const [car, { type, view }] of this.shown) {
       if (present.has(car)) continue;
       this.shown.delete(car);
       view.group.visible = false;
-      this.spare.set(key, [...(this.spare.get(key) ?? []), view]);
+      this.spare.set(type, [...(this.spare.get(type) ?? []), view]);
     }
   }
 
-  private viewFor(car: TrafficCar, playerId: CarId): CarView {
+  private typeOf(car: TrafficCar, playerId: CarId): CarId {
+    const known = this.types.get(car);
+    if (known) return known;
+    const types = TYPES.filter((id) => id !== playerId);
+    const type = types[this.turn++ % types.length] ?? 'van';
+    this.types.set(car, type);
+    return type;
+  }
+
+  private viewFor(car: TrafficCar, type: CarId): CarView {
     const known = this.shown.get(car);
     if (known) return known.view;
-    let type = this.types.get(car);
-    if (!type) {
-      const types = TYPES.filter((id) => id !== playerId);
-      type = types[this.turn++ % types.length] ?? 'van';
-      this.types.set(car, type);
-    }
-    const key = `${type} ${car.color}`;
-    const view = this.spare.get(key)?.pop() ?? this.make(type, car.color);
+    const view = this.spare.get(type)?.pop() ?? this.make(type);
+    view.repaint(car.color);
     view.group.visible = true;
-    this.shown.set(car, { key, view });
+    this.shown.set(car, { type, view });
     return view;
   }
 
-  private make(type: CarId, color: string): CarView {
-    const view = new CarView(type, false, color);
+  private make(type: CarId): CarView {
+    const view = new CarView(type, false);
     this.group.add(view.group);
     return view;
   }

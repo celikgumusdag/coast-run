@@ -35,6 +35,8 @@ import { PLAYER_AT, ROAD, toMetres } from './world/units';
 const DISTANCE = 9.4;
 const HEIGHT = 3.9;
 const COINS_AHEAD = 72_000;
+/** Milliseconds between pictures while nothing is being raced: about 30 a second. */
+const UNHURRIED = 30;
 
 export const createRenderer = (canvas: HTMLCanvasElement, alpha = false): WebGLRenderer => {
   const renderer = new WebGLRenderer({ canvas, alpha, antialias: true });
@@ -73,6 +75,7 @@ export class World {
   private composer: EffectComposer | null = null;
   private player: { id: CarId; view: CarView } | null = null;
   private turn = 0;
+  private drawn = 0;
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -103,6 +106,7 @@ export class World {
 
   resize({ width, height }: Viewport): void {
     if (!width || !height) return;
+    this.drawn = 0; // A new size clears the canvas, so the next picture cannot wait.
     const { level } = this.quality;
     const wanted = Math.min(devicePixelRatio || 1, 2);
     const ratio = Math.min(wanted, Math.sqrt(level.pixels / (width * height)));
@@ -122,7 +126,14 @@ export class World {
 
   draw(scene: Scene, view: Viewport): void {
     const now = performance.now();
-    if (this.quality.measure(now)) this.resize(view);
+    // Behind a menu only the sea moves; half the pictures save the battery.
+    if (!scene.racing && this.quality.settled) {
+      this.quality.rest(now);
+      if (now - this.drawn < UNHURRIED) return;
+    } else if (this.quality.measure(now)) {
+      this.resize(view);
+    }
+    this.drawn = now;
     const { player } = scene;
     const at = toMetres(player.pos);
     const time = now / 1000;

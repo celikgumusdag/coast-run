@@ -17,6 +17,11 @@ export interface HudReadout {
   burning: boolean;
 }
 
+/** Setting a text, even the same one, makes the browser lay out the page again. */
+function write(element: HTMLElement, text: string): void {
+  if (element.textContent !== text) element.textContent = text;
+}
+
 /** Time, distance and speed across the top of the screen. */
 export class Hud {
   private readonly time = find('#time');
@@ -34,19 +39,19 @@ export class Hud {
 
     let clock = `${(phase === 'idle' ? CONFIG.INITIAL_TIME : time).toFixed(1)}s`;
     if (endless && phase !== 'idle') clock = '∞';
-    this.time.textContent = clock;
-    this.distance.textContent = `${distanceKm.toFixed(2)} km`;
-    this.speed.textContent = `${speedKmh} km/h`;
-    this.cash.textContent = dollars(cash);
+    write(this.time, clock);
+    write(this.distance, `${distanceKm.toFixed(2)} km`);
+    write(this.speed, `${speedKmh} km/h`);
+    write(this.cash, dollars(cash));
     this.nos.hidden = endless;
     for (const gauge of [this.nos, this.pad]) {
-      gauge.style.setProperty('--nos', nos.toFixed(3));
+      gauge.style.setProperty('--nos', nos.toFixed(2));
       gauge.classList.toggle('burning', readout.burning);
       gauge.classList.toggle('nos-empty', nos < CONFIG.NOS_MIN && !readout.burning);
     }
 
     const percent = Math.max(0, Math.min(100, (time / Math.max(maxTime, 1)) * 100));
-    this.timerFill.style.width = `${percent}%`;
+    this.timerFill.style.width = `${percent.toFixed(1)}%`;
 
     const racing = phase === 'race';
     this.timerBox.classList.toggle('warn', racing && seconds <= 12 && seconds > 5);

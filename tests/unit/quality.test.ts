@@ -20,4 +20,15 @@ describe('picture quality', () => {
   it('does not count the time a tab was hidden', () => {
     expect(run(5000, 500).level.bloom).toBe(true);
   });
+
+  it('reaches its lowest level within seconds on a very slow device', () => {
+    expect(run(100, 65).level).toMatchObject({ bloom: false, shadows: false });
+  });
+
+  it('forgives a single long hitch', () => {
+    const quality = run(16.7, 40);
+    for (let i = 0; i < 100; i++) quality.measure(40 * 16.7 + 600 + i * 16.7);
+    expect(quality.level.bloom).toBe(true);
+    expect(quality.settled).toBe(true);
+  });
 });

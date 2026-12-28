@@ -11,10 +11,13 @@ const CLEARANCE = 0.4;
 
 /** True if the cars in the stretch starting at `rear` leave no lane to drive through. */
 export function isWall(rear: TrafficCar, cars: readonly TrafficCar[]): boolean {
-  const stretch = cars.filter(
-    (car) => !car.crash && car.z >= rear.z && car.z - rear.z < OPENING_LENGTH,
+  // Asked for every car in every frame, so it makes no lists of its own.
+  return LANES.every((lane) =>
+    cars.some(
+      (car) =>
+        !car.crash && car.z >= rear.z && car.z - rear.z < OPENING_LENGTH && covers(car, lane),
+    ),
   );
-  return LANES.every((lane) => stretch.some((car) => covers(car, lane)));
 }
 
 /** A car changing lanes counts everywhere between where it is and where it is heading. */

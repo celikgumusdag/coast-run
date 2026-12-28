@@ -90,7 +90,16 @@
 
 /* No room for the key guide, such as in the frame of a game portal */
 @media (orientation: landscape) and (max-height: 600px) {
-  #menu:not(.over, .win) .kb-wrap { display: none; }
+  #menu:not(.over, .win) {
+    padding-block: 12px;
+
+    .kb-wrap, .stats-strip span:not(:first-child) { display: none; }
+    #levels { margin: 12px 0 10px; }
+    .level-row span { padding: 10px 6px; }
+    #toddler { margin-bottom: 12px; padding: 7px; }
+    #toddler svg { width: 52px; }
+    #go { padding: 10px; }
+  }
 }
 
 /* A phone on its side: everything fits without scrolling */

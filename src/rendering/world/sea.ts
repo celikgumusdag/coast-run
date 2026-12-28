@@ -10,6 +10,7 @@ import {
 } from 'three';
 import { HAZE, SKY_GLSL, SUN } from './sky';
 
+/** A power of two. */
 const SIZE = 256;
 
 /** Slopes of small waves, on a tile that repeats without a seam. */
@@ -21,15 +22,18 @@ function ripples(): DataTexture {
     return {
       x: Math.round(Math.cos(angle) * long * 0.7),
       y: Math.round(Math.sin(angle) * long + Math.sign(Math.sin(angle)) * 2),
-      phase: i * 1.7,
-      high: 1 / (1 + long * 0.42),
+      // Whole waves fit the tile, so one row of heights serves every point.
+      heights: Float64Array.from(
+        { length: SIZE },
+        (_, k) => Math.sin((k / SIZE) * Math.PI * 2 + i * 1.7) / (1 + long * 0.42),
+      ),
     };
   });
   for (let j = 0; j < SIZE; j++) {
     for (let i = 0; i < SIZE; i++) {
       let h = 0;
       for (const wave of waves) {
-        h += wave.high * Math.sin(((i * wave.x + j * wave.y) / SIZE) * Math.PI * 2 + wave.phase);
+        h += wave.heights[(i * wave.x + j * wave.y) & (SIZE - 1)] as number;
       }
       height[j * SIZE + i] = h;
     }

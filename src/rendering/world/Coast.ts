@@ -25,6 +25,9 @@ import { buildStretch, LENGTH, type Stretch, VARIANTS } from './stretch';
 const VISIBLE = 8;
 /** Only things this near throw a shadow. */
 const SHADOWS = 2;
+/** At the start of a race the camera is in this stretch; it and the next ones are built at once. */
+const FIRST = -1;
+const AT_ONCE = 3;
 
 export function painted(
   width: number,
@@ -101,12 +104,13 @@ function leafMaterial(): MeshLambertMaterial {
 /** An endless road: stretches that fall behind the camera are put back in front. */
 export class Coast {
   readonly group = new Group();
-  private readonly stretches: Stretch[];
+  /** By variant; those far away are built after the first picture. */
+  private readonly stretches: (Stretch | undefined)[] = [];
   private readonly slots: { root: Group; meshes: Mesh[]; lamps: Points }[] = [];
   private first = Number.NaN;
 
   constructor() {
-    this.stretches = Array.from({ length: VARIANTS }, (_, i) => buildStretch(i));
+    for (let i = 0; i < AT_ONCE; i++) this.build(FIRST + i);
     const materials = [
       new MeshStandardMaterial({ map: asphalt(), roughness: 0.8 }),
       new MeshLambertMaterial({ vertexColors: true }),
@@ -145,7 +149,7 @@ export class Coast {
   update(at: number): void {
     // Half a stretch of margin keeps the road under and behind the camera.
     const first = Math.floor((at - 20) / LENGTH);
-    if (first !== this.first) {
+    if (this.buildNext(first) || first !== this.first) {
       this.first = first;
       for (let i = 0; i < VISIBLE; i++) this.fill(first + i);
     }
@@ -155,10 +159,26 @@ export class Coast {
     }
   }
 
+  /** One stretch per picture, the nearest first, so that the player never waits for all of them. */
+  private buildNext(first: number): boolean {
+    for (let i = 0; i < VISIBLE; i++) if (this.build(first + i)) return true;
+    return false;
+  }
+
+  /** Returns false if the stretch was there already. */
+  private build(index: number): boolean {
+    const variant = mod(index, VARIANTS);
+    if (this.stretches[variant]) return false;
+    this.stretches[variant] = buildStretch(variant);
+    return true;
+  }
+
   private fill(index: number): void {
     const slot = this.slots[mod(index, VISIBLE)];
     const stretch = this.stretches[mod(index, VARIANTS)];
-    if (!slot || !stretch) return;
+    if (!slot) return;
+    slot.root.visible = stretch !== undefined;
+    if (!stretch) return;
     const { road, land, solid, leaves, lights, lamps } = stretch;
     for (const [i, geometry] of [road, land, solid, leaves, lights].entries()) {
       const mesh = slot.meshes[i];

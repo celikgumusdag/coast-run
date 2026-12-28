@@ -27,6 +27,12 @@ export default defineConfig({
   base: './',
   plugins: [deploymentVersion()],
   // Keeps media queries and nesting readable for iPhones older than the Vite default.
-  build: { cssTarget: 'safari15' },
+  build: {
+    cssTarget: 'safari15',
+    // Three.js changes far less often than the game, so returning players keep it in their cache.
+    rolldownOptions: {
+      output: { codeSplitting: { groups: [{ name: 'three', test: /node_modules[\\/]three/ }] } },
+    },
+  },
   test: { include: ['tests/unit/**/*.test.ts'], passWithNoTests: true },
 });

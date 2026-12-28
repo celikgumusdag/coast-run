@@ -1,4 +1,5 @@
 import {
+  BoxGeometry,
   BufferAttribute,
   BufferGeometry,
   CatmullRomCurve3,
@@ -17,7 +18,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /** What a part is made of. The car's shader treats each kind in its own way. */
-export const KIND = { body: 0, cabin: 1, paint: 2, matte: 3, metal: 4, gloss: 5 } as const;
+export const KIND = { body: 0, cabin: 1, paint: 2, matte: 3, metal: 4, gloss: 5, lamp: 6 } as const;
 type Kind = keyof typeof KIND;
 
 /** One cross-section of a body: where along the car, half width, bottom and top. */
@@ -43,8 +44,14 @@ export interface CarShape {
  * Stretches a skin over cross-sections. `square` rounds the corners: 2 is an
  * ellipse, 8 almost a box. `lean` narrows everything above `belt`.
  */
-function loft(sections: readonly Section[], square: number, lean: number, belt: number) {
-  const [along, around] = [44, 44];
+function loft(
+  sections: readonly Section[],
+  square: number,
+  lean: number,
+  belt: number,
+  coarse: boolean,
+) {
+  const [along, around] = coarse ? [22, 20] : [44, 44];
   const curve = (k: 1 | 2 | 3) =>
     new CatmullRomCurve3(
       sections.map((s) => new Vector3(s[0], s[k], 0)),
@@ -99,6 +106,7 @@ function wheelParts(
   radius: number,
   width: number,
   spokes: number,
+  coarse: boolean,
 ): [BufferGeometry, Kind, string][] {
   const half = width / 2;
   const profile = [
@@ -112,15 +120,16 @@ function wheelParts(
     [0.64, 0.85],
   ].map(([r, x]) => new Vector2((r ?? 0) * radius, (x ?? 0) * half));
   const face = half * 0.72;
+  const round = coarse ? 12 : 28;
   const parts: [BufferGeometry, Kind, string][] = [
-    [new LatheGeometry(profile, 28).rotateZ(-Math.PI / 2), 'matte', TYRE],
+    [new LatheGeometry(profile, round).rotateZ(-Math.PI / 2), 'matte', TYRE],
     [
       new CylinderGeometry(radius * 0.65, radius * 0.65, 0.04, 20).rotateZ(-Math.PI / 2),
       'matte',
       TYRE,
     ],
     [
-      new TorusGeometry(radius * 0.66, radius * 0.05, 6, 28)
+      new TorusGeometry(radius * 0.66, radius * 0.05, coarse ? 3 : 6, round)
         .rotateY(Math.PI / 2)
         .translate(face, 0, 0),
       'metal',
@@ -135,7 +144,8 @@ function wheelParts(
     ],
   ];
   for (let i = 0; i < spokes; i++) {
-    const spoke = new RoundedBoxGeometry(0.035, radius * 0.56, radius * 0.15, 1, 0.01)
+    const size = [0.035, radius * 0.56, radius * 0.15] as const;
+    const spoke = (coarse ? new BoxGeometry(...size) : new RoundedBoxGeometry(...size, 1, 0.01))
       .translate(face - 0.015, radius * 0.38, 0)
       .rotateX((i / spokes) * Math.PI * 2);
     parts.push([spoke, 'metal', RIM]);
@@ -150,17 +160,20 @@ export class CarBuilder {
   readonly wheels: Wheel[] = [];
   private spokes = 5;
 
+  /** `coarse`: with far fewer triangles, for a car that is only seen from afar. */
+  constructor(private readonly coarse = false) {}
+
   body(sections: readonly Section[], square = 5, lean = 0.16, belt = 0.7, color = '#fff'): this {
-    return this.part(loft(sections, square, lean, belt), 'body', color);
+    return this.part(loft(sections, square, lean, belt, this.coarse), 'body', color);
   }
 
   cabin(sections: readonly Section[], square = 4.2, lean = 0.42, belt = 0.95): this {
-    return this.part(loft(sections, square, lean, belt), 'cabin', '#fff');
+    return this.part(loft(sections, square, lean, belt, this.coarse), 'cabin', '#fff');
   }
 
   /** A closed skin without windows or wheel arches. */
   pod(sections: readonly Section[], x: number, color = '#fff', square = 4): this {
-    return this.part(loft(sections, square, 0, 9).translate(x, 0, 0), 'paint', color);
+    return this.part(loft(sections, square, 0, 9, this.coarse).translate(x, 0, 0), 'paint', color);
   }
 
   part(geometry: BufferGeometry, kind: Kind, color: string): this {
@@ -177,7 +190,7 @@ export class CarBuilder {
     color = '#141218',
     turn: Point3 = [0, 0, 0],
   ): this {
-    return this.part(solid(size, at, turn), kind, color);
+    return this.part(solid(size, at, turn, this.coarse), kind, color);
   }
 
   /** The same box on both sides of the car. */
@@ -187,7 +200,8 @@ export class CarBuilder {
 
   lamp(size: Point3, [x, y, z]: Point3, color = '#ff1420', both = true): this {
     for (const side of both ? [-1, 1] : [1]) {
-      this.lamps.push(dress(solid(size, [x * side, y, z], [0, 0, 0]), 0, color));
+      const lamp = solid(size, [x * side, y, z], [0, 0, 0], this.coarse);
+      this.lamps.push(dress(lamp, KIND.lamp, color));
     }
     return this;
   }
@@ -220,8 +234,8 @@ export class CarBuilder {
   build(): CarShape {
     const wheel = new Map(
       this.wheels.map((w) => {
-        const parts = wheelParts(w.radius, w.width, this.spokes).map(([geometry, kind, color]) =>
-          dress(geometry, KIND[kind], color),
+        const parts = wheelParts(w.radius, w.width, this.spokes, this.coarse).map(
+          ([geometry, kind, color]) => dress(geometry, KIND[kind], color),
         );
         const geometry = mergeGeometries(parts);
         // Half a turn shows the good side on the left as well.
@@ -233,9 +247,10 @@ export class CarBuilder {
   }
 }
 
-function solid(size: Point3, at: Point3, turn: Point3): BufferGeometry {
+function solid(size: Point3, at: Point3, turn: Point3, coarse: boolean): BufferGeometry {
   const radius = Math.min(0.05, Math.min(...size) * 0.45);
-  return new RoundedBoxGeometry(...size, 2, radius).applyMatrix4(
+  const box = coarse ? new BoxGeometry(...size) : new RoundedBoxGeometry(...size, 2, radius);
+  return box.applyMatrix4(
     new Matrix4().makeRotationFromEuler(new Euler(...turn)).setPosition(...at),
   );
 }

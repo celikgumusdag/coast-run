@@ -81,3 +81,15 @@
     #toddler svg { width: min(270px, 34vh); }
   }
 }
+
+/* A small tablet held sideways, or one with browser bars */
+@media (hover: none) and (pointer: coarse) and (min-width: 600px) and (min-height: 600px) and (max-height: 800px) and (orientation: landscape) {
+  #menu:not(.over, .win) {
+    .stats-strip span:not(:first-child) { display: none; }
+    #daily, .stats-strip { margin-top: 10px; }
+    #levels { margin: 16px 0; }
+    .level-row span { padding: 13px 8px; }
+    #toddler { margin-bottom: 16px; padding: 10px; }
+    #go { padding: 14px; }
+  }
+}

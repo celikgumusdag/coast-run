@@ -1,5 +1,5 @@
 import { isTablet, TOUCH_SCREEN } from '../config/device';
-import { CONFIG } from '../config/game';
+import { CONFIG, PLAYER_Z } from '../config/game';
 import { defaultRandom, type Random } from '../utils/random';
 import { Fireworks } from './Fireworks';
 import {
@@ -15,12 +15,33 @@ import { drawSpeedLines } from './layers/speedLines';
 import type { Scene, Viewport } from './Scene';
 import { World } from './World';
 
+/** How strong the speed lines are, from 0 to 1. */
+function streaks({ player, racing, toddler }: Scene): number {
+  const fast = player.speed / CONFIG.MAX_SPEED - 0.95;
+  return racing && !toddler ? Math.max(0, Math.min(1, fast * 2.5)) : 0;
+}
+
+/** Tells two different overlays apart; null while a message moves. */
+function describeOverlay(scene: Scene): string | null {
+  const { player, nextCheckpoint, inRace, toddler, paused } = scene;
+  if (scene.flash > 0) return null;
+  const { penaltyAnim, markerAnim, cashAnim, closeAnim } = scene;
+  if (scene.racing && penaltyAnim + markerAnim + cashAnim + closeAnim > 0) return null;
+  if (streaks(scene) > 0) return null;
+  // The map counts down in steps of 10 metres.
+  const map = inRace && !toddler;
+  const left = Math.round((nextCheckpoint - player.pos - PLAYER_Z) / (CONFIG.METERS_PER_UNIT * 10));
+  return map ? `${left} ${nextCheckpoint} ${player.car.id} ${paused}` : `${paused}`;
+}
+
 /** Composes a frame: the 3D world, and flat on top of it the map, messages and fireworks. */
 export class Renderer {
   private readonly ctx: CanvasRenderingContext2D;
   private readonly view: Viewport = { width: 0, height: 0, scale: 1 };
   private readonly world: World;
   private readonly fireworks: Fireworks;
+  /** What the overlay shows now; null when it has to be drawn again. */
+  private shown: string | null = null;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -45,6 +66,7 @@ export class Renderer {
     overlay.width = view.width * dpr;
     overlay.height = view.height * dpr;
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.shown = null;
     this.world.resize(view);
   }
 
@@ -53,7 +75,9 @@ export class Renderer {
   }
 
   celebrate(dt: number): void {
-    if (!this.calmMotion) this.fireworks.draw(this.ctx, dt, this.view);
+    if (this.calmMotion) return;
+    this.fireworks.draw(this.ctx, dt, this.view);
+    this.shown = null;
   }
 
   draw(scene: Scene): void {
@@ -66,10 +90,13 @@ export class Renderer {
 
     this.world.draw(scene, view);
 
+    // The overlay is as large as the screen, so it is only drawn when it changes.
+    const flat = describeOverlay(scene);
+    if (flat !== null && flat === this.shown) return;
+    this.shown = flat;
     ctx.clearRect(0, 0, view.width, view.height);
-    const fast = scene.player.speed / CONFIG.MAX_SPEED - 0.95;
-    if (scene.racing && !calmMotion && !scene.toddler && fast > 0) {
-      drawSpeedLines(ctx, Math.min(1, fast * 2.5), scene.elapsed, view);
+    if (!calmMotion && streaks(scene) > 0) {
+      drawSpeedLines(ctx, streaks(scene), scene.elapsed, view);
     }
     if (scene.inRace && !scene.toddler) {
       drawMiniMap(ctx, scene.player, scene.nextCheckpoint, view);

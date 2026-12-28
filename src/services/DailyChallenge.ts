@@ -19,15 +19,16 @@ export class DailyChallenge {
   }
 
   get done(): boolean {
-    return this.storage.getStreak().day === dayNumber(this.now());
+    const { day, length } = this.storage.getStreak();
+    return length > 0 && day === dayNumber(this.now());
   }
 
   /** Days in a row, counting today's as if it were done. */
   get streak(): number {
     const { day, length } = this.storage.getStreak();
     const today = dayNumber(this.now());
-    if (day === today) return length;
-    return day === today - 1 ? length + 1 : 1;
+    if (this.done) return length;
+    return length > 0 && day === today - 1 ? length + 1 : 1;
   }
 
   get reward(): number {
