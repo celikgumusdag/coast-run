@@ -7,6 +7,10 @@ export const COIN_VALUE = 10;
 /** Squeezing past another car. */
 export const CLOSE_PASS = 20;
 
+/** A drift that lasts at least this many seconds pays. */
+export const DRIFT_PRIZE = 10;
+export const DRIFT_SECONDS = 0.8;
+
 /** Reaching the finish line in a race against the clock. */
 export const PRIZES: Readonly<Record<LevelName, number>> = Object.freeze({
   easy: 100,

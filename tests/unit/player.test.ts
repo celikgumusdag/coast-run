@@ -86,3 +86,60 @@ describe('nitrous', () => {
     expect(player.nos).toBe(1);
   });
 });
+
+describe('steering', () => {
+  it('has weight: the car takes up a new direction and lets go of it gradually', () => {
+    const player = testCar();
+    player.speed = 9000;
+    const right = { keys: { right: true }, touch: false };
+    player.update(1 / 60, right, straight);
+    const first = player.sway;
+    for (let i = 0; i < 20; i++) player.update(1 / 60, right, straight);
+    expect(first).toBeGreaterThan(0);
+    expect(player.sway).toBeGreaterThan(first * 3);
+    const { x } = player;
+    for (let i = 0; i < 40; i++) player.update(1 / 60, { keys: {}, touch: false }, straight);
+    expect(player.x).toBeGreaterThan(x);
+    expect(player.x - x).toBeLessThan(0.25); // well within a lane
+    expect(player.sway).toBeCloseTo(0, 1);
+  });
+});
+
+describe('drifting', () => {
+  const bend = { curveAt: () => 4 } as unknown as Track;
+  const slide = (seconds: number, side: Control, track = bend) => {
+    const player = testCar();
+    Object.assign(player, { speed: 10_000, nos: 0 });
+    for (let i = 0; i < seconds * 60; i++) {
+      player.x = 0;
+      player.update(1 / 60, { keys: { [side]: true }, touch: false }, track);
+    }
+    return player;
+  };
+
+  it('starts when the wheel is held into a fast bend, and only then', () => {
+    expect(slide(0.1, 'right').drifting).toBe(false);
+    expect(slide(1, 'right').drifting).toBe(true);
+    expect(slide(1, 'right').slip).toBeGreaterThan(0.3);
+    expect(slide(1, 'left').drifting).toBe(false);
+    expect(slide(1, 'right', straight).drifting).toBe(false);
+  });
+
+  it('fills the nitrous faster', () => {
+    expect(slide(2, 'right').nos).toBeGreaterThan(slide(2, 'left').nos * 2);
+  });
+
+  it('is handed out once when it ends, but not after a crash', () => {
+    const end = (player: ReturnType<typeof slide>) => {
+      for (let i = 0; i < 40; i++) player.update(1 / 60, { keys: {}, touch: false }, straight);
+      return player.takeDrift();
+    };
+    const good = slide(1.5, 'right');
+    expect(good.takeDrift()).toBe(0);
+    expect(end(good)).toBeGreaterThan(1);
+    expect(good.takeDrift()).toBe(0);
+    const bad = slide(1.5, 'right');
+    bad.crash();
+    expect(end(bad)).toBe(0);
+  });
+});

@@ -22,6 +22,10 @@ export class RaceSession {
   cashAnim = 0;
   /** How long "Close!" still shows, from 1 to 0. */
   closeAnim = 0;
+  /** How long "Drift!" still shows, from 1 to 0. */
+  driftAnim = 0;
+  /** The part of `cash` that is safe in the garage. */
+  banked = 0;
   crashes = 0;
   nosUses = 0;
 

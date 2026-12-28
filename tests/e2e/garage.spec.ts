@@ -1,4 +1,4 @@
-import { expect, reload, runUntilVisible, test } from './fixtures';
+import { expect, reload, runUntilVisible, straightRoad, test } from './fixtures';
 
 test('a car for sale can be looked at but not driven', async ({ game }) => {
   const next = game.getByRole('button', { name: 'Next car' });
@@ -27,16 +27,18 @@ test('a car for sale can be looked at but not driven', async ({ game }) => {
 });
 
 test('collected dollars buy a car', async ({ game }) => {
+  await straightRoad(game, 0.5);
   await game.evaluate(() => localStorage.setItem('coast-money', '240'));
   await reload(game);
   await expect(game.locator('#money')).toHaveText('$240');
   await game.keyboard.press('Space');
   await game.keyboard.down('w');
+  await game.clock.runFor(15_000);
+  await game.keyboard.up('w');
   await runUntilVisible(game, '#menu');
   await expect(game.locator('#earned strong')).toHaveText(/^\+\$\d+/);
   await expect(game.locator('#earned')).toContainText('You can buy the Formula!');
 
-  await game.keyboard.up('w');
   await game.locator('#toMenu').click();
   await expect(game.locator('#earned')).toBeHidden();
   await game.getByRole('button', { name: 'Next car' }).click();
@@ -45,6 +47,19 @@ test('collected dollars buy a car', async ({ game }) => {
   await reload(game);
   await expect(game.locator('.car-name')).toHaveText('Formula');
   await expect(game.locator('.car-lock')).toBeHidden();
+});
+
+test('taking the first coins and starting over earns nothing', async ({ game }) => {
+  await straightRoad(game, 0.5);
+  await reload(game);
+  await game.keyboard.press('Space');
+  await game.keyboard.down('w');
+  for (let i = 0; i < 30 && (await game.locator('#cash').textContent()) === '$0'; i++) {
+    await game.clock.runFor(1000);
+  }
+  await expect(game.locator('#cash')).not.toHaveText('$0');
+  await game.keyboard.press('r');
+  await expect(game.locator('#money')).toHaveText('$0');
 });
 
 test('nitrous burns while its key is held', async ({ game }) => {
@@ -77,7 +92,7 @@ test('the first race teaches the keys, the next one does not', async ({ game }) 
   await game.clock.runFor(2000);
   await game.keyboard.up('s');
   await expect(hint).toHaveText('Collect $ to buy faster cars');
-  await game.clock.runFor(9000);
+  await game.clock.runFor(17000);
   await expect(hint).toBeHidden();
 
   await game.keyboard.press('r');

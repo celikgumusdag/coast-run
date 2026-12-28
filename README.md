@@ -69,7 +69,8 @@ Made for phones and tablets. It works in a desktop browser with a keyboard too.
 
 - **Time attack**: start with **70 s** and reach the finish at **15 km**. Four checkpoints, one every 3 km, add `+70 s` each.
 - **Hourglass bonus**: drive over the hourglass in the middle of the road, halfway between checkpoints, for `+10 s`.
-- **Dollars**: every coin on the road is worth `$10`, and squeezing past a car at speed `$20`. The finish pays `$100`, `$200` or `$300` on Easy, Medium or Hard.
+- **Dollars**: every coin on the road is worth `$10`, a drift of at least 0.8 seconds `$10` and squeezing past a car at speed `$20`, as long as you don't crash. The finish pays `$100`, `$200` or `$300` on Easy, Medium or Hard. The money goes to the garage at every checkpoint and at the end of the race.
+- **Drifting**: hold the wheel into a fast bend and the tail swings out, with smoke and screeching tyres. It fills the NOS three times as fast.
 - **Ten cars**: you start with the muscle car and buy the others for `$250` to `$7,000`. Look at every car, its name and its strong points before you pay. Each has its own speed limit, boost, grip, strength and NOS.
 - **NOS**: goes past the speed limit until the bottle is empty; it fills up again by itself. Every car burns in its own way, from fire and shock rings to hearts, bubbles and lightning.
 - **Crash penalty**: every collision costs `1 s` and speed. The first car all but stops; the last one keeps 70% of its speed.
@@ -77,7 +78,7 @@ Made for phones and tablets. It works in a desktop browser with a keyboard too.
 - **Learn by driving**: the first race explains the controls, one short hint at a time.
 - **Difficulty**: Easy, Medium and Hard put 9, 14 or 18 cars on the road. On Medium some change lanes; on Hard some also swerve into your path.
 - **The coast**: a sea that mirrors the sunset, a lighthouse, sailing boats, palms, meadows full of flowers and villages on the hills, all in 3D.
-- **Sound**: ten different [engines](#engines) (the patrol car also has a siren), plus NOS, coins, crashes, applause and a disappointed crowd, all synthesized with the Web Audio API.
+- **Sound**: ten different [engines](#engines) (the patrol car also has a siren), plus NOS, tyres, coins, crashes, applause and a disappointed crowd, all synthesized with the Web Audio API.
 - **On CrazyGames**: progress is saved with the player's account there, and the site's sound button mutes the game. Elsewhere it is kept in the browser.
 - **Records**: the fastest finish is kept for each difficulty.
 

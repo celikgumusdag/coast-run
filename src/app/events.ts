@@ -3,7 +3,8 @@ import type { EventBus } from './EventBus';
 
 export interface GameEvents {
   raceStarted: { touch: boolean };
-  paused: undefined;
+  /** `unsaved`: dollars that are lost when the race is left here. */
+  paused: { unsaved: number };
   resumed: { touch: boolean };
   returnedHome: undefined;
   crashed: undefined;

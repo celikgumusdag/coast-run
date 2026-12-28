@@ -18,9 +18,9 @@ export function connectFeedback(
     menu.showRace(touch);
     cars.showDriven();
   });
-  bus.on('paused', () => {
+  bus.on('paused', ({ unsaved }) => {
     sound.silence();
-    if (touchScreen) menu.showPause();
+    if (touchScreen) menu.showPause(unsaved);
   });
   bus.on('resumed', ({ touch }) => {
     sound.unlock();

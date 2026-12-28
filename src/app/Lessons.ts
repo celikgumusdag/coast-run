@@ -7,6 +7,7 @@ const READ = 1.6;
 interface Moment {
   readonly speedKmh: number;
   readonly burning: boolean;
+  readonly drifting: boolean;
   readonly input: InputState;
 }
 
@@ -36,6 +37,11 @@ const LESSONS: readonly Lesson[] = [
     keys: 'Collect $ to buy faster cars',
     touch: 'Collect $ to buy faster cars',
     learned: (_, seconds) => seconds > 3.5,
+  },
+  {
+    keys: 'Hold the wheel into a bend to drift',
+    touch: 'Hold an arrow into a bend to drift',
+    learned: ({ drifting }, seconds) => drifting || seconds > 8,
   },
   {
     keys: 'Reach the checkpoint in time!',

@@ -6,6 +6,7 @@ import {
   drawCash,
   drawCheckpoint,
   drawClosePass,
+  drawDrift,
   drawMarkerBonus,
   drawPauseHint,
   drawPenalty,
@@ -25,8 +26,8 @@ function streaks({ player, racing }: Scene): number {
 function describeOverlay(scene: Scene): string | null {
   const { player, nextCheckpoint, inRace, paused } = scene;
   if (scene.flash > 0) return null;
-  const { penaltyAnim, markerAnim, cashAnim, closeAnim } = scene;
-  if (scene.racing && penaltyAnim + markerAnim + cashAnim + closeAnim > 0) return null;
+  const { penaltyAnim, markerAnim, cashAnim, closeAnim, driftAnim } = scene;
+  if (scene.racing && penaltyAnim + markerAnim + cashAnim + closeAnim + driftAnim > 0) return null;
   if (streaks(scene) > 0) return null;
   // The map counts down in steps of 10 metres.
   const left = Math.round((nextCheckpoint - player.pos - PLAYER_Z) / (CONFIG.METERS_PER_UNIT * 10));
@@ -107,6 +108,7 @@ export class Renderer {
     if (scene.cashAnim > 0 && scene.racing)
       drawCash(ctx, scene.cashPop, scene.cashAnim, view, calmMotion);
     if (scene.closeAnim > 0 && scene.racing) drawClosePass(ctx, scene.closeAnim, view, calmMotion);
+    if (scene.driftAnim > 0 && scene.racing) drawDrift(ctx, scene.driftAnim, view, calmMotion);
     if (scene.flash > 0) drawCheckpoint(ctx, view);
     if (scene.paused && !TOUCH_SCREEN) drawPauseHint(ctx, view);
   }

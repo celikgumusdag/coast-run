@@ -11,6 +11,8 @@ export interface Crash {
 export class TrafficCar {
   targetX: number;
   crash: Crash | null = null;
+  /** The player has drawn level with it once. */
+  levelled = false;
 
   constructor(
     public z: number,

@@ -11,6 +11,9 @@ const FORGET_BEHIND = 30_000;
 /** Passing this close beside a car, at speed, is worth a bonus. */
 const CLOSE = 0.5;
 const FAST = CONFIG.MAX_SPEED * 0.6;
+/** Seconds without a crash, before and after a close pass, that make it one. */
+const CLEAN_BEFORE = 1.2;
+const CLEAN_AFTER = 0.4;
 /** A car coming up from behind waits this close until its way is clear. */
 const FOLLOW_GAP = CONFIG.CAR_LENGTH + 150;
 /** Traffic slows down for a car this close ahead in its lane. */
@@ -22,10 +25,13 @@ export class TrafficManager {
   cars: TrafficCar[] = [];
   /** Cars the player has passed. They drive on, and overtake a player who slows down. */
   passed: TrafficCar[] = [];
-  /** Cars squeezed past during the last step. */
+  /** Cars squeezed past, once it is certain that it went well. */
   closePasses = 0;
   level: Level = LEVELS.easy;
   private readonly factory: TrafficFactory;
+  private sinceCrash = Number.POSITIVE_INFINITY;
+  /** Seconds left before each of the latest close passes counts. */
+  private pending: number[] = [];
 
   constructor(private readonly random: Random = defaultRandom) {
     this.factory = new TrafficFactory(random);
@@ -39,6 +45,8 @@ export class TrafficManager {
   reset(): void {
     // More cars share the same stretch of road, so they start closer together.
     this.passed = [];
+    this.pending = [];
+    this.sinceCrash = Number.POSITIVE_INFINITY;
     const gap = 32400 / this.level.cars;
     this.cars = Array.from({ length: this.level.cars }, (_, i) =>
       this.factory.create(5000 + i * gap, i, this.level),
@@ -48,7 +56,7 @@ export class TrafficManager {
   /** Returns true if the player hit a car during this step. */
   update(dt: number, player: PlayerCar): boolean {
     const all = this.all;
-    this.closePasses = 0;
+    this.sinceCrash += dt;
     let hit = this.updatePassed(dt, player, all);
     this.cars.forEach((car, i) => {
       car.z += this.pace(car, all) * dt;
@@ -61,9 +69,9 @@ export class TrafficManager {
       }
 
       if (this.drive(car, dt, gap, player)) hit = true;
+      else this.notice(car, gap, player);
 
       if (car.z < player.pos) {
-        if (player.speed > FAST && Math.abs(car.x - player.x) < CLOSE) this.closePasses++;
         this.passed.push(car);
         this.respawn(i, player);
       } else if (gap > 40000) {
@@ -71,7 +79,29 @@ export class TrafficManager {
       }
     });
     this.keepOpening(dt, player);
+    this.countPasses(dt, hit);
     return hit;
+  }
+
+  /** Looks how close it is at the moment the two cars are side by side. */
+  private notice(car: TrafficCar, gap: number, player: PlayerCar): void {
+    if (gap > 0 || car.levelled) return;
+    car.levelled = true;
+    const close = Math.abs(car.x - player.x) < CLOSE;
+    if (close && player.speed > FAST && this.sinceCrash > CLEAN_BEFORE) {
+      this.pending.push(CLEAN_AFTER);
+    }
+  }
+
+  /** Ramming through a group of cars is no close pass, so a crash cancels those just made. */
+  private countPasses(dt: number, hit: boolean): void {
+    if (hit) {
+      this.sinceCrash = 0;
+      this.pending = [];
+    }
+    this.pending = this.pending.map((left) => left - dt);
+    this.closePasses = this.pending.filter((left) => left <= 0).length;
+    this.pending = this.pending.filter((left) => left > 0);
   }
 
   private get all(): TrafficCar[] {

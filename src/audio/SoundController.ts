@@ -8,12 +8,14 @@ import { PROFILES } from './engine/profiles';
 import { NosSound } from './NosSound';
 import { createNoise } from './noise';
 import { Siren } from './Siren';
+import { SkidSound } from './SkidSound';
 
 export interface DrivingSound {
   car: CarId;
   speed: number;
   gas: boolean;
   burning: boolean;
+  drifting: boolean;
 }
 
 interface Graph {
@@ -21,6 +23,7 @@ interface Graph {
   engine: EngineSound;
   siren: Siren;
   nos: NosSound;
+  skid: SkidSound;
   noise: AudioBuffer;
 }
 
@@ -70,13 +73,14 @@ export class SoundController {
     this.stopApplause();
   }
 
-  update({ car, speed, gas, burning }: DrivingSound): void {
+  update({ car, speed, gas, burning, drifting }: DrivingSound): void {
     if (!this.graph || this.muted) return;
-    const { engine, siren, nos } = this.graph;
+    const { engine, siren, nos, skid } = this.graph;
     const ratio = Math.min(1, speed / CONFIG.MAX_SPEED);
     engine.update(car, ratio, gas);
     siren.on = Boolean(PROFILES[car].siren);
     nos.update(burning);
+    skid.update(drifting);
   }
 
   /** Coins taken shortly after each other climb the scale. */
@@ -114,6 +118,7 @@ export class SoundController {
     if (!this.graph) return;
     this.graph.engine.silence();
     this.graph.nos.silence();
+    this.graph.skid.silence();
     this.graph.siren.on = false;
   }
 }
@@ -127,7 +132,8 @@ function build(ctx: AudioContext): Graph {
   loop.buffer = noise;
   loop.loop = true;
   const nos = new NosSound(ctx, loop);
+  const skid = new SkidSound(ctx, loop);
   loop.start();
 
-  return { ctx, engine, siren, nos, noise };
+  return { ctx, engine, siren, nos, skid, noise };
 }

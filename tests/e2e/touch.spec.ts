@@ -1,4 +1,4 @@
-import { expect, reload, runUntilVisible, test } from './fixtures';
+import { expect, reload, runUntilVisible, straightRoad, test } from './fixtures';
 
 test.use({ viewport: { width: 390, height: 740 }, isMobile: true, hasTouch: true });
 
@@ -16,15 +16,7 @@ test('pause panel offers Resume, Restart and Main Menu', async ({ game }) => {
 test('buttons fade after the first checkpoint but still work', async ({ game }) => {
   test.setTimeout(240_000);
   // Keep traffic in one lane, so that driving straight reaches the first checkpoint.
-  await game.addInitScript(() => {
-    Math.random = () => 0.3;
-    // Nobody steers in this test, so the road is built without bends.
-    const { sin } = Math;
-    Math.sin = () => 0;
-    addEventListener('load', () => {
-      Math.sin = sin;
-    });
-  });
+  await straightRoad(game, 0.3);
   await reload(game);
   await game.locator('#go').tap();
   const nos = game.locator('#pad [data-k=nos]');

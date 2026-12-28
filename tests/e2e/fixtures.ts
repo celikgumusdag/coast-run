@@ -39,6 +39,21 @@ export const test = base.extend<{ game: Page }>({
   },
 });
 
+/**
+ * From the next page load on: a road without bends, for tests in which nobody steers. `lane` from
+ * 0 to 1 is where all coins and traffic are.
+ */
+export async function straightRoad(page: Page, lane: number) {
+  await page.addInitScript((value) => {
+    Math.random = () => value;
+    const { sin } = Math;
+    Math.sin = () => 0;
+    addEventListener('load', () => {
+      Math.sin = sin;
+    });
+  }, lane);
+}
+
 /** Opens the page again, on a clock that stands still, up to the garage. */
 export async function reload(page: Page) {
   await page.reload();

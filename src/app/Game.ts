@@ -1,7 +1,7 @@
 import type { SoundController } from '../audio/SoundController';
 import { CONFIG, PLAYER_Z } from '../config/game';
 import { LEVELS, type LevelName } from '../config/levels';
-import { CLOSE_PASS, COIN_VALUE, PRIZES } from '../config/money';
+import { CLOSE_PASS, COIN_VALUE, DRIFT_PRIZE, DRIFT_SECONDS, PRIZES } from '../config/money';
 import { Coins } from '../entities/Coins';
 import type { PlayerCar } from '../entities/PlayerCar';
 import type { Track } from '../entities/Track';
@@ -126,6 +126,9 @@ export class Game implements Scene, GameCommands {
   get closeAnim() {
     return this.session.closeAnim;
   }
+  get driftAnim() {
+    return this.session.driftAnim;
+  }
   get nextMarker() {
     return this.session.nextMarker;
   }
@@ -159,7 +162,7 @@ export class Game implements Scene, GameCommands {
     if (!this.racing) return;
     this.state = this.states.paused;
     this.input.clear();
-    this.bus.emit('paused', undefined);
+    this.bus.emit('paused', { unsaved: this.session.cash - this.session.banked });
   }
 
   resume(): void {
@@ -225,6 +228,7 @@ export class Game implements Scene, GameCommands {
 
   drive(dt: number): void {
     const from = this.player.pos + PLAYER_Z;
+    const { checkpointsPassed } = this.session;
     const { burning } = this.player;
     const outcome = this.mode.step(dt, this.session, {
       player: this.player,
@@ -238,10 +242,12 @@ export class Game implements Scene, GameCommands {
     });
     if (this.player.burning && !burning) this.session.nosUses++;
     this.collectMoney(from);
+    if (this.session.checkpointsPassed > checkpointsPassed) this.bank();
     this.hud.showHint(
       this.lessons.step(dt, {
         speedKmh: this.player.speedKmh,
         burning: this.player.burning,
+        drifting: this.player.drifting,
         input: this.input,
       }),
     );
@@ -252,7 +258,9 @@ export class Game implements Scene, GameCommands {
     const count = this.coins.collect(from, this.player.pos + PLAYER_Z, this.player.x);
     const close = this.traffic.closePasses;
     if (close > 0) this.session.closeAnim = 1;
-    const money = count * COIN_VALUE + close * CLOSE_PASS;
+    const drift = this.player.takeDrift() >= DRIFT_SECONDS ? DRIFT_PRIZE : 0;
+    if (drift > 0) this.session.driftAnim = 1;
+    const money = count * COIN_VALUE + close * CLOSE_PASS + drift;
     if (money === 0) return;
     this.session.cash += money;
     if (count > 0) {
@@ -260,8 +268,16 @@ export class Game implements Scene, GameCommands {
       this.session.cashPop = running + count * COIN_VALUE;
       this.session.cashAnim = 1;
     }
-    this.garage.earn(money);
     this.bus.emit('coinTaken', undefined);
+  }
+
+  /**
+   * Only at a checkpoint and at the end of a race: money paid at once could be had without
+   * racing, by taking the first coins and starting over.
+   */
+  private bank(): void {
+    this.garage.earn(this.session.cash - this.session.banked);
+    this.session.banked = this.session.cash;
   }
 
   private endRace(won: boolean): void {
@@ -274,6 +290,7 @@ export class Game implements Scene, GameCommands {
     const prize = won ? PRIZES[level] : 0;
     const { cash, crashes, nosUses } = this.session;
     const daily = this.daily.finish({ won, km, cash, crashes, nosUses });
+    this.bank();
     this.garage.earn(prize + daily);
     const records = recordRace(this.storage, {
       won,

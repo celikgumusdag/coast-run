@@ -31,7 +31,6 @@ export class Garage {
     return Math.max(0, PRICES[id] - this.balance);
   }
 
-  /** Saved at once, so that leaving a race halfway costs nothing. */
   earn(amount: number): void {
     this.balance += amount;
     this.storage.setMoney(this.balance);

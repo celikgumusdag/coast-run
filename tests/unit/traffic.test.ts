@@ -52,11 +52,33 @@ describe('TrafficManager', () => {
       Object.assign(me, { pos: 10_000, x: 0, speed });
       traffic.cars = [new TrafficCar(me.pos - 1, x, 4000, '#fff', new CutIn(0))];
       traffic.update(0, me);
+      expect(traffic.closePasses).toBe(0); // not before it is certain
+      traffic.update(0.5, me);
       return traffic.closePasses;
     };
     expect(passes(0.45, 11_000)).toBe(1);
     expect(passes(0.65, 11_000)).toBe(0);
     expect(passes(0.45, 4500)).toBe(0);
+  });
+
+  it('pays nothing for ramming through a group of cars', () => {
+    const traffic = new TrafficManager(() => 0.5);
+    const me = testCar('patrol'); // hardly slows down in a crash
+    Object.assign(me, { pos: 10_000, x: 0, speed: 14_000 });
+    const at = me.pos + PLAYER_Z;
+    traffic.cars = [
+      new TrafficCar(at + 100, -0.45, 3000, '#fff', new CutIn(0)),
+      new TrafficCar(at + 900, 0, 3000, '#fff', new CutIn(0)),
+      new TrafficCar(at + 1000, 0.45, 3000, '#fff', new CutIn(0)),
+    ];
+    let [passes, crashes] = [0, 0];
+    for (let frame = 0; frame < 60; frame++) {
+      me.pos += me.speed / 60;
+      if (traffic.update(1 / 60, me)) crashes++;
+      passes += traffic.closePasses;
+    }
+    expect(crashes).toBeGreaterThan(0);
+    expect(passes).toBe(0);
   });
 
   it('lets a passed car overtake a player who stops, without driving through', () => {

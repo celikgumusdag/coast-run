@@ -82,6 +82,7 @@ export class World {
   private readonly bloom = new UnrealBloomPass(new Vector2(1, 1), 0.42, 0.6, 0.9);
   private player: { id: CarId; view: CarView } | null = null;
   private prepared = false;
+  private cameraX = 0;
   private turn = 0;
   private drawn = 0;
 
@@ -140,6 +141,7 @@ export class World {
     } else if (this.quality.measure(now)) {
       this.resize(view);
     }
+    const since = Math.min(0.05, (now - this.drawn) / 1000);
     this.drawn = now;
     const { player } = scene;
     const at = toMetres(player.pos);
@@ -157,6 +159,7 @@ export class World {
     const { pos } = player;
     this.coins.update(scene.coins.onRoad(pos, pos + COINS_AHEAD), pos, this.calm ? 0 : time);
     this.placePlayer(scene, at, time);
+    this.follow(player.x * ROAD * 0.88, player.pos > 0 ? since : 1);
     this.placeCamera(scene, view);
 
     // In a bend the horizon slides sideways, as it does when a car turns.
@@ -206,7 +209,21 @@ export class World {
     const speed = player.speed / CONFIG.MAX_SPEED;
     const bob =
       scene.racing && !this.calm ? Math.abs(Math.sin(scene.elapsed * 26)) * speed * 0.025 : 0;
-    view.drive(at, scene.racing && player.burning, player.steerTilt, bob, this.calm ? 0 : time);
+    view.drive({
+      travelled: at,
+      burning: scene.racing && player.burning,
+      drifting: scene.racing && player.drifting,
+      tilt: player.steerTilt,
+      sway: player.sway,
+      slip: player.slip,
+      bob,
+      time: this.calm ? 0 : time,
+    });
+  }
+
+  /** The camera comes after the car, so that the car is seen to move to the side. */
+  private follow(x: number, seconds: number): void {
+    this.cameraX += (x - this.cameraX) * (1 - Math.exp(-seconds * 8));
   }
 
   private placeCamera(scene: Scene, { width, height, scale }: Viewport): void {
@@ -221,7 +238,7 @@ export class World {
     const angle = Math.max(down, 2 * Math.atan(Math.tan(across / 2) / camera.aspect));
     camera.fov = MathUtils.radToDeg(angle);
 
-    let [x, y] = [player.x * ROAD * 0.88, HEIGHT];
+    let [x, y] = [this.cameraX, HEIGHT];
     // Only during the race: the shake fades as the player moves, so it would freeze on otherwise.
     if (scene.racing && player.shake > 0.5 && !this.calm) {
       x += (Math.random() - 0.5) * player.shake * 0.035;
@@ -235,7 +252,7 @@ export class World {
     const bottom = Math.max(buttons, height * (upright ? 0.12 : 0.1));
     const below = Math.atan(HEIGHT / (DISTANCE - 2.2));
     const pitch = below - Math.atan((1 - (2 * bottom) / height) * Math.tan(angle / 2));
-    camera.rotation.set(-pitch, 0, this.calm ? 0 : -player.steerTilt * 0.012);
+    camera.rotation.set(-pitch, 0, this.calm ? 0 : -player.steerTilt * 0.014 - player.slip * 0.04);
     camera.updateProjectionMatrix();
   }
 

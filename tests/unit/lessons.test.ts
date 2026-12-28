@@ -10,7 +10,7 @@ function setUp() {
   }));
   return () => new Lessons(storage);
 }
-const still = { speedKmh: 0, burning: false, input: { keys: {}, touch: false } };
+const still = { speedKmh: 0, burning: false, drifting: false, input: { keys: {}, touch: false } };
 
 describe('Lessons', () => {
   it('waits until the player has done what the hint says', () => {
@@ -31,12 +31,17 @@ describe('Lessons', () => {
 
   it('teaches everything once, also over several visits', () => {
     const open = setUp();
-    const all = { speedKmh: 200, burning: true, input: { keys: { left: true }, touch: false } };
+    const all = {
+      speedKmh: 200,
+      burning: true,
+      drifting: true,
+      input: { keys: { left: true }, touch: false },
+    };
     const first = open();
     first.step(2, all);
     const second = open();
     expect(second.step(0.1, still)).toContain('Steer');
-    for (let i = 0; i < 4; i++) second.step(4, all);
+    for (let i = 0; i < 5; i++) second.step(4, all);
     expect(second.step(1, all)).toBe('');
     expect(open().step(1, all)).toBe('');
   });

@@ -30,6 +30,8 @@ export const CONFIG = Object.freeze({
   /** Nitrous: how much faster than its top speed a car goes, and the seconds a bottle takes to fill. */
   NOS_BOOST: 1.3,
   NOS_REFILL: 16,
+  /** Drifting fills the bottle this many times as fast. */
+  DRIFT_REFILL: 3,
   /** An empty bottle has to fill this far before it lights again. */
   NOS_MIN: 0.2,
   CRASH_PENALTY: 1,

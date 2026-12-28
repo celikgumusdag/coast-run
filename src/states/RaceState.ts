@@ -14,6 +14,7 @@ export class RaceState extends GameState {
       speed: player.speed,
       gas: Boolean(input.keys.up) || touch || player.burning,
       burning: player.burning,
+      drifting: player.drifting,
     });
   }
 

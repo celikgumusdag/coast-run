@@ -20,6 +20,7 @@ import { glowTexture, painted } from '../world/Coast';
 import type { CarId } from '.';
 import { CarBuilder, type CarShape, type Wheel } from './CarBuilder';
 import { NosView } from './NosView';
+import { SmokeView } from './SmokeView';
 import { LOOKS, sirenLamp, windowsCode } from './shapes';
 
 interface Model {
@@ -126,6 +127,21 @@ const softShadow = (() => {
   };
 })();
 
+/** How the player's car moves right now. */
+export interface Motion {
+  /** Metres driven since the start. */
+  readonly travelled: number;
+  readonly burning: boolean;
+  readonly drifting: boolean;
+  /** The steering wheel, from -1 to 1. */
+  readonly tilt: number;
+  readonly sway: number;
+  readonly slip: number;
+  readonly bob: number;
+  /** Seconds; 0 keeps everything still. */
+  readonly time: number;
+}
+
 /** One car on the road. */
 export class CarView {
   readonly group = new Group();
@@ -136,6 +152,7 @@ export class CarView {
   private readonly paint: { value: Color };
   private readonly shell: Mesh;
   private readonly nos: NosView | null = null;
+  private readonly smoke: SmokeView | null = null;
   private readonly siren: MeshBasicMaterial[] = [];
 
   /** The hero car has turning wheels, a varnished paint and nitrous. */
@@ -160,6 +177,8 @@ export class CarView {
         if (!geometry) continue;
         const mesh = this.add(geometry, material);
         mesh.position.set(wheel.x, wheel.radius, wheel.z);
+        // Steered first, then rolled.
+        mesh.rotation.order = 'YXZ';
         this.wheels.push(mesh);
         this.radii.push(wheel.radius);
       }
@@ -179,6 +198,8 @@ export class CarView {
     if (hero) {
       this.nos = new NosView(id);
       this.chassis.add(this.nos.group);
+      this.smoke = new SmokeView();
+      this.group.add(this.smoke.puffs);
     }
 
     const shadow = new Mesh(
@@ -213,12 +234,16 @@ export class CarView {
     this.paint.value.set(color);
   }
 
-  drive(travelled: number, burning: boolean, tilt: number, bob: number, time: number): void {
+  drive({ travelled, burning, drifting, tilt, sway, slip, bob, time }: Motion): void {
     this.wheels.forEach((wheel, i) => {
       wheel.rotation.x = -travelled / (this.radii[i] ?? 1);
+      // The front wheels point where the car is going, also while the tail is out.
+      if (wheel.position.z < 0) wheel.rotation.y = slip - tilt * 0.3;
     });
     this.nos?.update(burning, time, time === 0);
-    this.chassis.rotation.set(0, -tilt * 0.1, tilt * 0.035);
+    this.smoke?.update(drifting, slip, time);
+    // The nose turns with the real movement; the body leans to the outside.
+    this.chassis.rotation.set(0, -sway * 0.085 - slip, sway * 0.022 + slip * 0.09);
     this.chassis.position.y = bob;
     this.siren.forEach((light, i) => {
       light.color
@@ -243,6 +268,7 @@ export class CarView {
 
   dispose(): void {
     this.nos?.dispose();
+    this.smoke?.dispose();
     this.group.traverse((object) => {
       if (object instanceof Mesh && object.material instanceof Material) object.material.dispose();
       if (!(object instanceof Sprite)) return;

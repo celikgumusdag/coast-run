@@ -56,11 +56,15 @@ export class MenuScreen {
   }
 
   /** Touch screens get a panel with Resume and Restart while paused. */
-  showPause(): void {
+  showPause(unsaved: number): void {
     this.earned.hidden = true;
     this.menu.classList.remove('win');
     this.menu.classList.add('over', 'paused');
-    this.fill('Paused', 'The clock is stopped.', 'Restart');
+    const message =
+      unsaved > 0
+        ? `${dollars(unsaved)} is not in the garage yet: reach a checkpoint or finish the race.`
+        : 'The clock is stopped.';
+    this.fill('Paused', message, 'Restart');
     this.toMenu.textContent = 'Main Menu';
     this.showOverlay();
   }
