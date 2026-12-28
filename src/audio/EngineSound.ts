@@ -6,7 +6,7 @@ import { glide } from './param';
 
 /** Seconds for the sound to fade before the engine stops working. */
 const FADE = 0.3;
-/** Leaves room for the peaks, and for brakes and crashes. */
+/** Leaves room for the peaks, and for nitrous and crashes. */
 const HEADROOM = 0.85;
 
 /** The engine model on the audio thread, heard through the car's exhaust system. */

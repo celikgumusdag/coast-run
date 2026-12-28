@@ -40,7 +40,7 @@ export const test = base.extend<{ game: Page }>({
 });
 
 /** Runs the game forward until the locator is visible. */
-export async function runUntilVisible(page: Page, selector: string, seconds = 300) {
+export async function runUntilVisible(page: Page, selector: string, seconds = 420) {
   for (let i = 0; i < seconds && !(await page.locator(selector).isVisible()); i++) {
     await page.clock.runFor(1000);
   }

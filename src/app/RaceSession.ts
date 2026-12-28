@@ -15,6 +15,15 @@ export class RaceSession {
   penaltyAnim = 0;
   markerAnim = 0;
   celebrating = false;
+  /** Dollars picked up in this race. */
+  cash = 0;
+  /** The latest pick-ups together, while "+$50" still shows (`cashAnim` from 1 to 0). */
+  cashPop = 0;
+  cashAnim = 0;
+  /** How long "Close!" still shows, from 1 to 0. */
+  closeAnim = 0;
+  crashes = 0;
+  nosUses = 0;
 
   get checkpointsPassed(): number {
     return this.nextCheckpoint / CHECKPOINT_DIST - 1;

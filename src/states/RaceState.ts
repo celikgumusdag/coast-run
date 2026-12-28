@@ -8,12 +8,12 @@ export class RaceState extends GameState {
   }
 
   override syncSound(): void {
-    const { player, input, sound, touch, braking } = this.game;
+    const { player, input, sound, touch } = this.game;
     sound.update({
       car: player.car.id,
       speed: player.speed,
-      gas: Boolean(input.keys.up) || (touch && !input.keys.down),
-      braking,
+      gas: Boolean(input.keys.up) || touch || player.burning,
+      burning: player.burning,
     });
   }
 

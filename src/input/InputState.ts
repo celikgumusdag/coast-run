@@ -1,4 +1,4 @@
-export type Control = 'left' | 'right' | 'up' | 'down';
+export type Control = 'left' | 'right' | 'up' | 'nos';
 
 /** What the player is holding down right now, from any input device. */
 export interface InputState {

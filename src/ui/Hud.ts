@@ -1,4 +1,5 @@
 import { CONFIG } from '../config/game';
+import { dollars } from '../config/money';
 import { find } from './dom';
 
 export interface HudReadout {
@@ -10,6 +11,10 @@ export interface HudReadout {
   bonus: boolean;
   distanceKm: number;
   speedKmh: number;
+  cash: number;
+  /** The nitrous bottle, from 0 to 1. */
+  nos: number;
+  burning: boolean;
 }
 
 /** Time, distance and speed across the top of the screen. */
@@ -18,9 +23,13 @@ export class Hud {
   private readonly distance = find('#dist');
   private readonly speed = find('#spd');
   private readonly timerBox = find('#timerBox');
+  private readonly cash = find('#cash');
+  private readonly nos = find('#nos');
+  private readonly pad = find('#pad');
   private readonly timerFill = find('#timerFill');
 
-  update({ phase, time, maxTime, endless, bonus, distanceKm, speedKmh }: HudReadout): void {
+  update(readout: HudReadout): void {
+    const { phase, time, maxTime, endless, bonus, distanceKm, speedKmh, cash, nos } = readout;
     const seconds = Math.ceil(time);
 
     let clock = `${(phase === 'idle' ? CONFIG.INITIAL_TIME : time).toFixed(1)}s`;
@@ -28,6 +37,13 @@ export class Hud {
     this.time.textContent = clock;
     this.distance.textContent = `${distanceKm.toFixed(2)} km`;
     this.speed.textContent = `${speedKmh} km/h`;
+    this.cash.textContent = dollars(cash);
+    this.nos.hidden = endless;
+    for (const gauge of [this.nos, this.pad]) {
+      gauge.style.setProperty('--nos', nos.toFixed(3));
+      gauge.classList.toggle('burning', readout.burning);
+      gauge.classList.toggle('nos-empty', nos < CONFIG.NOS_MIN && !readout.burning);
+    }
 
     const percent = Math.max(0, Math.min(100, (time / Math.max(maxTime, 1)) * 100));
     this.timerFill.style.width = `${percent}%`;

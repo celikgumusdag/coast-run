@@ -52,8 +52,8 @@ kbd {
   transition: transform .08s ease, box-shadow .08s ease, filter .08s ease;
 }
 
-kbd small { font-size: 9.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .85; }
-kbd .alt-key { position: absolute; top: 5px; right: 7px; font-size: 9px; font-weight: 800; opacity: .62; letter-spacing: 0; }
+kbd small { font-size: 11px; font-weight: 700; letter-spacing: 0; text-transform: uppercase; opacity: .85; }
+kbd .alt-key { position: absolute; top: 5px; right: 7px; font-size: 11px; font-weight: 800; opacity: .62; letter-spacing: 0; }
 kbd.active { transform: translateY(3px); box-shadow: 0 1px 0 #9f750d, 0 2px 5px #00000066; filter: brightness(1.08); }
 kbd.w { grid-area: 1 / 2; }
 kbd.a { grid-area: 2 / 1; }
@@ -62,7 +62,6 @@ kbd.d { grid-area: 2 / 3; }
 kbd.p { grid-area: 2 / 5; }
 kbd.r { grid-area: 2 / 6; }
 kbd.space { grid-area: 3 / 1 / 4 / 4; flex-direction: row; gap: 10px; font-size: 14px; }
-kbd.space small { font-size: 10.5px; }
 
 @media (max-width: 520px) {
   .kb-wrap { padding: 12px; }

@@ -1,8 +1,17 @@
 import { isTablet, TOUCH_SCREEN } from '../config/device';
+import { CONFIG } from '../config/game';
 import { defaultRandom, type Random } from '../utils/random';
 import { Fireworks } from './Fireworks';
-import { drawCheckpoint, drawMarkerBonus, drawPauseHint, drawPenalty } from './layers/messages';
+import {
+  drawCash,
+  drawCheckpoint,
+  drawClosePass,
+  drawMarkerBonus,
+  drawPauseHint,
+  drawPenalty,
+} from './layers/messages';
 import { drawMiniMap } from './layers/miniMap';
+import { drawSpeedLines } from './layers/speedLines';
 import type { Scene, Viewport } from './Scene';
 import { World } from './World';
 
@@ -58,6 +67,10 @@ export class Renderer {
     this.world.draw(scene, view);
 
     ctx.clearRect(0, 0, view.width, view.height);
+    const fast = scene.player.speed / CONFIG.MAX_SPEED - 0.95;
+    if (scene.racing && !calmMotion && !scene.toddler && fast > 0) {
+      drawSpeedLines(ctx, Math.min(1, fast * 2.5), scene.elapsed, view);
+    }
     if (scene.inRace && !scene.toddler) {
       drawMiniMap(ctx, scene.player, scene.nextCheckpoint, view);
     }
@@ -65,6 +78,9 @@ export class Renderer {
       drawPenalty(ctx, scene.penaltyAnim, view, calmMotion);
     if (scene.markerAnim > 0 && scene.racing)
       drawMarkerBonus(ctx, scene.markerAnim, view, calmMotion);
+    if (scene.cashAnim > 0 && scene.racing)
+      drawCash(ctx, scene.cashPop, scene.cashAnim, view, calmMotion);
+    if (scene.closeAnim > 0 && scene.racing) drawClosePass(ctx, scene.closeAnim, view, calmMotion);
     if (scene.flash > 0) drawCheckpoint(ctx, scene.toddler, view);
     if (scene.paused && !TOUCH_SCREEN) drawPauseHint(ctx, view);
   }

@@ -1,10 +1,11 @@
 import { CONFIG } from '../config/game';
 import type { CarId } from '../rendering/cars';
-import { BrakeSound } from './BrakeSound';
+import { playCoin } from './coin';
 import { playCrash } from './crash';
 import { type CrowdSound, playApplause, playDisappointment, stopCrowd } from './crowd';
 import { EngineSound } from './EngineSound';
 import { PROFILES } from './engine/profiles';
+import { NosSound } from './NosSound';
 import { createNoise } from './noise';
 import { Siren } from './Siren';
 
@@ -12,14 +13,14 @@ export interface DrivingSound {
   car: CarId;
   speed: number;
   gas: boolean;
-  braking: boolean;
+  burning: boolean;
 }
 
 interface Graph {
   ctx: AudioContext;
   engine: EngineSound;
   siren: Siren;
-  brake: BrakeSound;
+  nos: NosSound;
   noise: AudioBuffer;
 }
 
@@ -28,6 +29,8 @@ export class SoundController {
   private graph: Graph | null = null;
   private crowd: CrowdSound | null = null;
   private muted = false;
+  private coinsInRow = 0;
+  private lastCoin = 0;
 
   constructor() {
     document.addEventListener('visibilitychange', () => {
@@ -53,13 +56,22 @@ export class SoundController {
     }
   }
 
-  update({ car, speed, gas, braking }: DrivingSound): void {
+  update({ car, speed, gas, burning }: DrivingSound): void {
     if (!this.graph || this.muted) return;
-    const { engine, siren, brake } = this.graph;
-    const ratio = speed / CONFIG.MAX_SPEED;
+    const { engine, siren, nos } = this.graph;
+    const ratio = Math.min(1, speed / CONFIG.MAX_SPEED);
     engine.update(car, ratio, gas);
     siren.on = Boolean(PROFILES[car].siren);
-    brake.update(braking, ratio);
+    nos.update(burning);
+  }
+
+  /** Coins taken shortly after each other climb the scale. */
+  coin(): void {
+    if (!this.graph || this.muted) return;
+    const now = this.graph.ctx.currentTime;
+    this.coinsInRow = now - this.lastCoin < 0.5 ? this.coinsInRow + 1 : 0;
+    this.lastCoin = now;
+    playCoin(this.graph.ctx, Math.min(this.coinsInRow, 7));
   }
 
   crash(): void {
@@ -87,7 +99,7 @@ export class SoundController {
   silence(): void {
     if (!this.graph) return;
     this.graph.engine.silence();
-    this.graph.brake.silence();
+    this.graph.nos.silence();
     this.graph.siren.on = false;
   }
 }
@@ -100,8 +112,8 @@ function build(ctx: AudioContext): Graph {
   const loop = ctx.createBufferSource();
   loop.buffer = noise;
   loop.loop = true;
-  const brake = new BrakeSound(ctx, loop);
+  const nos = new NosSound(ctx, loop);
   loop.start();
 
-  return { ctx, engine, siren, brake, noise };
+  return { ctx, engine, siren, nos, noise };
 }

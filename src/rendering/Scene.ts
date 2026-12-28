@@ -1,3 +1,4 @@
+import type { Coin } from '../entities/Coins';
 import type { PlayerCar } from '../entities/PlayerCar';
 import type { Track } from '../entities/Track';
 import type { TrafficCar } from '../entities/traffic/TrafficCar';
@@ -11,17 +12,20 @@ export interface Scene {
     readonly cars: readonly TrafficCar[];
     readonly passed: readonly TrafficCar[];
   };
+  readonly coins: { onRoad(from: number, to: number): readonly Coin[] };
   readonly racing: boolean;
   readonly paused: boolean;
   /** Race or pause: the progress map is shown. */
   readonly inRace: boolean;
   readonly toddler: boolean;
   readonly touch: boolean;
-  readonly braking: boolean;
   readonly elapsed: number;
   readonly flash: number;
   readonly penaltyAnim: number;
   readonly markerAnim: number;
+  readonly cashPop: number;
+  readonly cashAnim: number;
+  readonly closeAnim: number;
   readonly nextMarker: number;
   readonly nextCheckpoint: number;
   readonly finish: number;

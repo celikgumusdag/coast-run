@@ -1,6 +1,6 @@
 {
   "name": "coast-run",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "private": true,
   "description": "3D arcade racing game along a sunset coast, for phones, tablets and desktops",
   "license": "MIT",
@@ -29,6 +29,7 @@
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@fontsource/racing-sans-one": "^6.0.0",
     "three": "^0.188.0"
   }
 }

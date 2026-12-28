@@ -7,6 +7,8 @@ export const KEY_MAP: Readonly<Record<string, Control>> = Object.freeze({
   KeyD: 'right',
   ArrowUp: 'up',
   KeyW: 'up',
-  ArrowDown: 'down',
-  KeyS: 'down',
+  ArrowDown: 'nos',
+  KeyS: 'nos',
+  ShiftLeft: 'nos',
+  ShiftRight: 'nos',
 });

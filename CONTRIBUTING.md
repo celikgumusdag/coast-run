@@ -20,7 +20,8 @@ npm run lint && npm run typecheck && npm test && npm run test:e2e
 
 | To add... | Do this |
 | :--- | :--- |
-| a car | List it in `src/rendering/cars/index.ts`, shape it in `cars/shapes.ts`, and give it an engine in `src/audio/engine/profiles.ts` (the compiler insists on both) |
+| a car | List it in `src/rendering/cars/index.ts`, shape it in `cars/shapes.ts`, and give it a price in `src/config/money.ts`, stats in `src/config/stats.ts`, a flame in `cars/flames.ts` and an engine in `src/audio/engine/profiles.ts` (the compiler insists on all of them) |
+| a daily challenge | `src/config/challenges.ts` |
 | something beside the road | `src/rendering/world/stretch.ts`, with plants from `plants.ts` |
 | a traffic driving style | Implement `DrivingBehavior` and pick it in `TrafficFactory` |
 | a game mode | Extend `GameMode` and override its hooks |

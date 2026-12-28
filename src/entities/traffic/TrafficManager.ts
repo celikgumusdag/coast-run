@@ -8,6 +8,9 @@ import { TrafficFactory } from './TrafficFactory';
 
 /** Cars further back than this are forgotten. */
 const FORGET_BEHIND = 30_000;
+/** Passing this close beside a car, at speed, is worth a bonus. */
+const CLOSE = 0.5;
+const FAST = CONFIG.MAX_SPEED * 0.6;
 /** A car coming up from behind waits this close until its way is clear. */
 const FOLLOW_GAP = CONFIG.CAR_LENGTH + 150;
 /** Traffic slows down for a car this close ahead in its lane. */
@@ -19,6 +22,8 @@ export class TrafficManager {
   cars: TrafficCar[] = [];
   /** Cars the player has passed. They drive on, and overtake a player who slows down. */
   passed: TrafficCar[] = [];
+  /** Cars squeezed past during the last step. */
+  closePasses = 0;
   level: Level = LEVELS.easy;
   private readonly factory: TrafficFactory;
 
@@ -52,6 +57,7 @@ export class TrafficManager {
   /** Returns true if the player hit a car during this step. */
   update(dt: number, player: PlayerCar): boolean {
     const all = this.all;
+    this.closePasses = 0;
     let hit = this.updatePassed(dt, player, all);
     this.cars.forEach((car, i) => {
       car.z += this.pace(car, all) * dt;
@@ -66,6 +72,7 @@ export class TrafficManager {
       if (this.drive(car, dt, gap, player)) hit = true;
 
       if (car.z < player.pos) {
+        if (player.speed > FAST && Math.abs(car.x - player.x) < CLOSE) this.closePasses++;
         this.passed.push(car);
         this.respawn(i, player);
       } else if (gap > 40000) {
@@ -147,10 +154,9 @@ export class TrafficManager {
 
   private collide(car: TrafficCar, player: PlayerCar): void {
     const direction = car.x >= player.x ? 1 : -1;
-    player.speed = car.speed * 0.5;
+    player.crash();
     player.x += player.x < car.x ? -0.18 : 0.18;
     player.keepWithinLimit();
-    player.shake = 14;
     car.crash = { time: 0, duration: 1.2, direction };
   }
 

@@ -1,8 +1,18 @@
 #garage { margin: 8px 0 14px; }
 .legend { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; opacity: .85; }
 .car-row { display: flex; align-items: center; justify-content: center; gap: 4px; }
-.car-stage { flex: 0 1 220px; min-width: 0; overflow: hidden; cursor: grab; touch-action: pan-y; }
+.car-stage { position: relative; flex: 0 1 220px; min-width: 0; overflow: hidden; cursor: grab; touch-action: pan-y; }
 .car-stage canvas { width: 100%; height: auto; touch-action: pan-y; filter: drop-shadow(0 0 6px #fff6e966); }
+/* A car for sale: a dark shape with its price */
+.car-stage.locked canvas { filter: brightness(.28) saturate(.5) drop-shadow(0 0 6px #fff6e966); }
+.car-lock { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; pointer-events: none; font-weight: 800; text-shadow: 0 1px 4px #000; }
+.car-lock[hidden] { display: none; }
+.car-lock svg { width: 13%; max-width: 48px; fill: var(--sun); stroke: var(--sun); stroke-width: 2.4; stroke-linecap: round; filter: drop-shadow(0 2px 3px #000a); }
+.car-lock path { fill: none; }
+.car-lock .car-buy { pointer-events: auto; padding: 6px 18px; font-size: 20px; }
+.car-buy:disabled { filter: grayscale(.7); cursor: default; transform: none; }
+.car-lock span[hidden] { display: none; }
+.car-lock span { padding: 2px 12px; border-radius: 999px; background: #0f1026cc; font-size: 14px; }
 /* Round sunset buttons that sink when pressed. Sizes elsewhere only set --arrow. */
 .car-arrow {
   --arrow: 54px;
@@ -22,7 +32,13 @@
 .car-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* screen readers only */
 .car-dots { display: flex; justify-content: center; gap: 6px; margin-top: 4px; }
 .car-dots i { width: 7px; height: 7px; border-radius: 50%; background: #fff6e955; }
+.car-dots i.locked { background: none; box-shadow: inset 0 0 0 1.5px #fff6e966; }
 .car-dots i.on { background: var(--ink); }
+
+.car-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 18px; width: min(100%, 300px); margin: 10px auto 0; font-size: 13px; font-weight: 700; }
+.car-stats strong { grid-column: 1 / -1; color: var(--sun); }
+.car-stats span { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.car-stats i { flex: 0 0 60px; height: 7px; border-radius: 4px; background: linear-gradient(90deg, var(--mint), var(--sun)) no-repeat 0 / calc(var(--value) * 20%) 100%, #fff6e92e; }
 
 #levels { border: 0; padding: 0; margin: 0 0 12px; }
 #levels legend { margin: 0 auto 6px; }

@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { RaceSession } from '../../src/app/RaceSession';
-import { CONFIG, MARKER_OFFSET, PLAYER_Z } from '../../src/config/game';
-import { PlayerCar } from '../../src/entities/PlayerCar';
+import {
+  CHECKPOINT_DIST,
+  CONFIG,
+  FINISH_DIST,
+  MARKER_OFFSET,
+  PLAYER_Z,
+} from '../../src/config/game';
 import { Track } from '../../src/entities/Track';
 import { Cruise } from '../../src/entities/traffic/behaviors/Cruise';
 import { TrafficCar } from '../../src/entities/traffic/TrafficCar';
@@ -9,9 +14,10 @@ import { TrafficManager } from '../../src/entities/traffic/TrafficManager';
 import { ClassicMode } from '../../src/modes/ClassicMode';
 import type { World } from '../../src/modes/GameMode';
 import { ToddlerMode } from '../../src/modes/ToddlerMode';
+import { testCar } from './helpers';
 
 function world(position = 0): World {
-  const player = new PlayerCar({ id: 'test', name: 'Test', traffic: '#000' });
+  const player = testCar();
   player.pos = position;
   const traffic = new TrafficManager(() => 0.5);
   traffic.cars = [];
@@ -57,6 +63,11 @@ describe('ClassicMode', () => {
     expect(session.time).toBe(CONFIG.INITIAL_TIME - CONFIG.CRASH_PENALTY + CONFIG.MARKER_BONUS);
   });
 
+  it('has four checkpoints before the finish at 15 km', () => {
+    expect(FINISH_DIST / CHECKPOINT_DIST - 1).toBe(4);
+    expect(FINISH_DIST / CONFIG.METERS_PER_UNIT).toBe(15_000);
+  });
+
   it('is won at the finish line', () => {
     const mode = new ClassicMode();
     expect(mode.step(0, new RaceSession(), world(mode.finish))).toBe('won');
@@ -69,6 +80,15 @@ describe('ToddlerMode', () => {
     session.time = 0.5;
     expect(new ToddlerMode().step(10, session, world())).toBeNull();
     expect(session.time).toBe(0.5);
+  });
+
+  it('finishes at 10 km, or at the end of a race that was nearly over', () => {
+    const km = CONFIG.METERS_PER_UNIT * 1000;
+    const mode = new ToddlerMode();
+    mode.startFrom(4 * km);
+    expect(mode.finish).toBe(10 * km);
+    mode.startFrom(12 * km);
+    expect(mode.finish).toBe(FINISH_DIST);
   });
 
   it('gets going with a finger on the fish', () => {
@@ -100,7 +120,7 @@ describe('ToddlerMode', () => {
       new TrafficCar(scene.player.pos + PLAYER_Z, 0.4, 3000, '#fff', new Cruise()),
     ];
     new ToddlerMode().step(0, new RaceSession(), scene);
-    expect(scene.player.speed).toBe(1500);
+    expect(scene.player.speed).toBeLessThan(CONFIG.MAX_SPEED / 2);
     expect(scene.player.x).toBe(CONFIG.TODDLER_ROAD_LIMIT);
   });
 

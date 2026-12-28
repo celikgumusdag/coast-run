@@ -1,6 +1,8 @@
 import type { SoundController } from '../audio/SoundController';
 import { CONFIG, PLAYER_Z } from '../config/game';
 import { LEVELS, type LevelName } from '../config/levels';
+import { CLOSE_PASS, COIN_VALUE, PRIZES } from '../config/money';
+import { Coins } from '../entities/Coins';
 import type { PlayerCar } from '../entities/PlayerCar';
 import type { Track } from '../entities/Track';
 import type { TrafficManager } from '../entities/traffic/TrafficManager';
@@ -12,6 +14,8 @@ import { ToddlerMode } from '../modes/ToddlerMode';
 import type { Car } from '../rendering/cars';
 import type { Renderer } from '../rendering/Renderer';
 import type { Scene } from '../rendering/Scene';
+import type { DailyChallenge } from '../services/DailyChallenge';
+import type { Garage } from '../services/Garage';
 import { recordRace } from '../services/RecordKeeper';
 import type { StorageService } from '../services/Storage';
 import type { GameState } from '../states/GameState';
@@ -27,6 +31,10 @@ import { RaceSession } from './RaceSession';
 export interface GameDependencies {
   bus: GameBus;
   storage: StorageService;
+  garage: Garage;
+  daily: DailyChallenge;
+  /** Whether Toddler Mode may be offered. */
+  toddlerMode: boolean;
   player: PlayerCar<Car>;
   track: Track;
   traffic: TrafficManager;
@@ -42,12 +50,16 @@ export class Game implements Scene, GameCommands {
   readonly player: PlayerCar<Car>;
   readonly track: Track;
   readonly traffic: TrafficManager;
+  readonly coins = new Coins();
   readonly input: InputController;
   readonly sound: SoundController;
   readonly touchScreen: boolean;
 
   private readonly bus: GameBus;
   private readonly storage: StorageService;
+  private readonly garage: Garage;
+  private readonly daily: DailyChallenge;
+  private readonly toddlerMode: boolean;
   private readonly renderer: Renderer;
   private readonly hud: Hud;
   private readonly countdown: Countdown;
@@ -66,6 +78,9 @@ export class Game implements Scene, GameCommands {
   constructor(deps: GameDependencies) {
     this.bus = deps.bus;
     this.storage = deps.storage;
+    this.garage = deps.garage;
+    this.daily = deps.daily;
+    this.toddlerMode = deps.toddlerMode;
     this.player = deps.player;
     this.track = deps.track;
     this.traffic = deps.traffic;
@@ -99,9 +114,6 @@ export class Game implements Scene, GameCommands {
   get touch() {
     return this.input.touch;
   }
-  get braking() {
-    return Boolean(this.input.keys.down);
-  }
   get elapsed() {
     return this.session.elapsed;
   }
@@ -113,6 +125,15 @@ export class Game implements Scene, GameCommands {
   }
   get markerAnim() {
     return this.session.markerAnim;
+  }
+  get cashPop() {
+    return this.session.cashPop;
+  }
+  get cashAnim() {
+    return this.session.cashAnim;
+  }
+  get closeAnim() {
+    return this.session.closeAnim;
   }
   get nextMarker() {
     return this.session.nextMarker;
@@ -147,6 +168,7 @@ export class Game implements Scene, GameCommands {
     } else {
       this.mode = this.modes.toddlerMode;
       this.session.continueFrom(this.player.pos + PLAYER_Z);
+      this.modes.toddlerMode.startFrom(this.player.pos + PLAYER_Z);
     }
     this.input.clear();
     this.enterRace();
@@ -227,6 +249,9 @@ export class Game implements Scene, GameCommands {
       bonus: this.session.bonusAnim > 0,
       distanceKm: this.player.distanceKm,
       speedKmh: this.player.speedKmh,
+      cash: this.session.cash,
+      nos: this.player.nos,
+      burning: this.player.burning,
     });
   }
 
@@ -235,14 +260,38 @@ export class Game implements Scene, GameCommands {
   }
 
   drive(dt: number): void {
+    const from = this.player.pos + PLAYER_Z;
+    const { burning } = this.player;
     const outcome = this.mode.step(dt, this.session, {
       player: this.player,
       track: this.track,
       traffic: this.traffic,
       input: this.input,
-      onCrash: () => this.bus.emit('crashed', undefined),
+      onCrash: () => {
+        this.session.crashes++;
+        this.bus.emit('crashed', undefined);
+      },
     });
+    if (this.player.burning && !burning) this.session.nosUses++;
+    this.collectMoney(from);
     if (outcome) this.endRace(outcome === 'won');
+  }
+
+  private collectMoney(from: number): void {
+    const count = this.coins.collect(from, this.player.pos + PLAYER_Z, this.player.x);
+    // Nobody has to be taught to drive close to other cars in Toddler Mode.
+    const close = this.toddler ? 0 : this.traffic.closePasses;
+    if (close > 0) this.session.closeAnim = 1;
+    const money = count * COIN_VALUE + close * CLOSE_PASS;
+    if (money === 0) return;
+    this.session.cash += money;
+    if (count > 0) {
+      const running = this.session.cashAnim > 0 ? this.session.cashPop : 0;
+      this.session.cashPop = running + count * COIN_VALUE;
+      this.session.cashAnim = 1;
+    }
+    this.garage.earn(money);
+    this.bus.emit('coinTaken', undefined);
   }
 
   private endRace(won: boolean): void {
@@ -251,20 +300,31 @@ export class Game implements Scene, GameCommands {
 
     const km = won ? this.finish / CONFIG.METERS_PER_UNIT / 1000 : this.player.distanceKm;
     const { elapsed } = this.session;
+    const level = this.storage.getLevel();
+    const prize = won && !this.toddler ? PRIZES[level] : 0;
+    const { cash, crashes, nosUses } = this.session;
+    const daily = this.daily.finish({ won, km, cash, crashes, nosUses, toddler: this.toddler });
+    this.garage.earn(prize + daily);
+    // Paid out: Toddler Mode may carry on from here.
+    this.session.cash = 0;
     const records = recordRace(this.storage, {
       won,
       km,
       elapsed,
-      level: this.storage.getLevel(),
+      level,
       counts: !this.toddler,
     });
 
-    const offerToddler = !won && this.traffic.level === LEVELS.easy;
+    const offerToddler = this.toddlerMode && !won && this.traffic.level === LEVELS.easy;
     this.bus.emit('raceEnded', {
       won,
       km,
       elapsed,
       ...records,
+      cash,
+      prize,
+      total: this.garage.money,
+      daily,
       toddler: this.toddler,
       offerToddler,
     });
@@ -281,6 +341,8 @@ export class Game implements Scene, GameCommands {
     this.mode = mode;
     this.session = new RaceSession();
     this.player.reset();
+    this.coins.reset();
+    this.modes.toddlerMode.startFrom(0);
     this.traffic.level = LEVELS[mode.endless ? 'easy' : this.storage.getLevel()];
     this.traffic.reset();
     this.renderer.resetCelebration();

@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { PLAYER_Z } from '../../src/config/game';
 import { LEVELS } from '../../src/config/levels';
-import { PlayerCar } from '../../src/entities/PlayerCar';
 import { CutIn } from '../../src/entities/traffic/behaviors/CutIn';
 import { Weave } from '../../src/entities/traffic/behaviors/Weave';
 import { LANE_GAP, LANES } from '../../src/entities/traffic/lanes';
 import { TrafficCar } from '../../src/entities/traffic/TrafficCar';
 import { TrafficManager } from '../../src/entities/traffic/TrafficManager';
+import { testCar } from './helpers';
 
-const player = () => new PlayerCar({ id: 'test', name: 'Test', traffic: '#000' });
+const player = () => testCar();
 
 describe('driving behaviours', () => {
   it('cuts into the lane of an approaching player, only once', () => {
@@ -42,7 +42,21 @@ describe('TrafficManager', () => {
     me.speed = 12000;
     traffic.cars = [new TrafficCar(PLAYER_Z, 0, 3000, '#fff', new CutIn(0))];
     expect(traffic.update(0, me)).toBe(true);
-    expect(me.speed).toBe(1500);
+    expect(me.speed).toBeLessThan(6000);
+  });
+
+  it('notices when the player squeezes past a car at speed', () => {
+    const passes = (x: number, speed: number) => {
+      const traffic = new TrafficManager(() => 0.5);
+      const me = player();
+      Object.assign(me, { pos: 10_000, x: 0, speed });
+      traffic.cars = [new TrafficCar(me.pos - 1, x, 4000, '#fff', new CutIn(0))];
+      traffic.update(0, me);
+      return traffic.closePasses;
+    };
+    expect(passes(0.45, 11_000)).toBe(1);
+    expect(passes(0.65, 11_000)).toBe(0);
+    expect(passes(0.45, 4500)).toBe(0);
   });
 
   it('lets a passed car overtake a player who stops, without driving through', () => {

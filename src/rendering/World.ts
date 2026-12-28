@@ -26,6 +26,7 @@ import { Quality } from './Quality';
 import type { Scene, Viewport } from './Scene';
 import { installBend, updateBend } from './world/bend';
 import { Coast, Horizon } from './world/Coast';
+import { CoinView } from './world/CoinView';
 import { Landmarks } from './world/landmarks';
 import { Sea } from './world/sea';
 import { HAZE, Sky, SUN, skyReflections } from './world/sky';
@@ -33,6 +34,7 @@ import { PLAYER_AT, ROAD, toMetres } from './world/units';
 
 const DISTANCE = 9.4;
 const HEIGHT = 3.9;
+const COINS_AHEAD = 72_000;
 
 export const createRenderer = (canvas: HTMLCanvasElement, alpha = false): WebGLRenderer => {
   const renderer = new WebGLRenderer({ canvas, alpha, antialias: true });
@@ -65,6 +67,7 @@ export class World {
   private readonly coast = new Coast();
   private readonly horizon = new Horizon();
   private readonly landmarks = new Landmarks();
+  private readonly coins = new CoinView();
   private readonly traffic: TrafficView;
   private readonly quality = new Quality();
   private composer: EffectComposer | null = null;
@@ -95,7 +98,7 @@ export class World {
     sun.shadow.bias = -0.0005;
     sun.shadow.normalBias = 0.05;
     scene.add(this.sky.mesh, this.sea.mesh, this.horizon.group, this.coast.group);
-    scene.add(this.landmarks.group, this.traffic.group);
+    scene.add(this.landmarks.group, this.traffic.group, this.coins.group);
   }
 
   resize({ width, height }: Viewport): void {
@@ -133,6 +136,8 @@ export class World {
       player.pos,
       player.car.id,
     );
+    const { pos } = player;
+    this.coins.update(scene.coins.onRoad(pos, pos + COINS_AHEAD), pos, this.calm ? 0 : time);
     this.placePlayer(scene, at, time);
     this.placeCamera(scene, view);
 
@@ -166,7 +171,7 @@ export class World {
     const speed = player.speed / CONFIG.MAX_SPEED;
     const bob =
       scene.racing && !this.calm ? Math.abs(Math.sin(scene.elapsed * 26)) * speed * 0.025 : 0;
-    view.drive(at, scene.braking, player.steerTilt, bob, this.calm ? 0 : time);
+    view.drive(at, scene.racing && player.burning, player.steerTilt, bob, this.calm ? 0 : time);
   }
 
   private placeCamera(scene: Scene, { width, height, scale }: Viewport): void {
@@ -177,7 +182,7 @@ export class World {
 
     // A narrow screen needs a taller view to keep the road in sight.
     const across = MathUtils.degToRad(43);
-    const down = MathUtils.degToRad(54 + (this.calm ? 0 : speed * 5));
+    const down = MathUtils.degToRad(54 + (this.calm ? 0 : speed * 7));
     const angle = Math.max(down, 2 * Math.atan(Math.tan(across / 2) / camera.aspect));
     camera.fov = MathUtils.radToDeg(angle);
 
@@ -205,7 +210,7 @@ export class World {
     composer.setPixelRatio(ratio);
     composer.setSize(width, height);
     composer.addPass(new RenderPass(this.scene, this.camera));
-    composer.addPass(new UnrealBloomPass(new Vector2(width, height), 0.26, 0.5, 0.96));
+    composer.addPass(new UnrealBloomPass(new Vector2(width, height), 0.42, 0.6, 0.9));
     composer.addPass(new OutputPass());
     return composer;
   }

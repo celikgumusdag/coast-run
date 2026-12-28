@@ -2,9 +2,13 @@ import { isLevelName, type LevelName } from '../config/levels';
 
 const KEYS = {
   bestKm: 'coast-best',
-  fastestTime: 'coast-time',
+  /** Times on the earlier 6 km route don't compare, so they are left behind. */
+  fastestTime: 'coast-time-15km',
   car: 'coast-car',
   level: 'coast-level',
+  money: 'coast-money',
+  boughtCars: 'coast-bought',
+  streak: 'coast-streak',
 } as const;
 
 type KeyValueStore = Pick<Storage, 'getItem' | 'setItem'>;
@@ -44,6 +48,34 @@ export class StorageService {
 
   setCar(id: string): void {
     this.write(KEYS.car, id);
+  }
+
+  /** `null` until the first visit since cars have a price. */
+  getMoney(): number | null {
+    const money = this.read(KEYS.money);
+    return money === null ? null : Number(money) || 0;
+  }
+
+  setMoney(amount: number): void {
+    this.write(KEYS.money, String(amount));
+  }
+
+  getBoughtCars(): string[] {
+    return this.read(KEYS.boughtCars)?.split(',').filter(Boolean) ?? [];
+  }
+
+  setBoughtCars(ids: readonly string[]): void {
+    this.write(KEYS.boughtCars, ids.join(','));
+  }
+
+  /** The day of the last finished daily challenge, and how many days in a row that made. */
+  getStreak(): { day: number; length: number } {
+    const [day = 0, length = 0] = (this.read(KEYS.streak) ?? '').split('/').map(Number);
+    return { day: day || 0, length: length || 0 };
+  }
+
+  setStreak({ day, length }: { day: number; length: number }): void {
+    this.write(KEYS.streak, `${day}/${length}`);
   }
 
   private read(key: string): string | null {

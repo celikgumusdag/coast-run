@@ -1,22 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#232558"/><stop offset=".6" stop-color="#8a4f8f"/><stop offset="1" stop-color="#ff9b71"/>
+      <stop offset="0" stop-color="#5a2d91"/><stop offset=".55" stop-color="#e04f80"/><stop offset="1" stop-color="#ff9a5c"/>
     </linearGradient>
-    <clipPath id="tile"><rect width="64" height="64" rx="14"/></clipPath>
+    <linearGradient id="paint" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff6b57"/><stop offset="1" stop-color="#dc2f48"/>
+    </linearGradient>
+    <clipPath id="tile"><rect width="512" height="512" rx="112"/></clipPath>
   </defs>
   <g clip-path="url(#tile)">
-    <rect width="64" height="34" fill="url(#sky)"/>
-    <circle cx="32" cy="34" r="15" fill="#ffd98a"/>
-    <rect y="34" width="64" height="30" fill="#1f6f8b"/>
-    <path d="M28 34h8l28 30H0z" fill="#3d3d50"/>
-    <ellipse cx="32" cy="58.5" rx="23" ry="3" fill="#0006"/>
-    <g fill="#141522"><rect x="11" y="49" width="10" height="10" rx="2"/><rect x="43" y="49" width="10" height="10" rx="2"/></g>
-    <path d="M18 40l5-12h18l5 12z" fill="#ffe373"/>
-    <path d="M22 39l3.5-8.5h13L42 39z" fill="#1c2548"/>
-    <rect x="9" y="39" width="46" height="15" rx="4" fill="#ffd23f"/>
-    <path d="M27 39h3.5v15H27zM33.5 39H37v15h-3.5z" fill="#fff6e9"/>
-    <g fill="#e3132c"><rect x="12" y="43" width="11" height="5" rx="1.5"/><rect x="41" y="43" width="11" height="5" rx="1.5"/></g>
-    <path d="M14 25h36v4H14z" fill="#e0a800"/>
+    <!-- Sunset sky and low sun -->
+    <rect width="512" height="280" fill="url(#sky)"/>
+    <circle cx="236" cy="206" r="146" fill="#ffd23f"/>
+    <!-- Sea with sun glints -->
+    <rect y="270" width="512" height="242" fill="#1c8fa3"/>
+    <path d="M-9 292h64a8 8 0 0 1 0 16H-9zM-9 332h36a8 8 0 0 1 0 16H-9z" fill="#ffd23f"/>
+    <!-- Headland on the right -->
+    <path d="M352 270Q410 196 512 176V350H352z" fill="#8a2f78"/>
+    <!-- Coast road sweeping round the headland: asphalt, edge line, lane mark -->
+    <path d="M512 332C340 336 120 384 0 520H512z" fill="#232558"/>
+    <path d="M512 320C330 324 90 372-26 512H20C130 396 330 350 512 346z" fill="#fff6e9"/>
+    <path d="M246 456h20l8 56h-36z" fill="#fff6e9"/>
+    <!-- Sports car, rear view -->
+    <g>
+      <path d="M104 400h72v64a16 16 0 0 1-16 16h-40a16 16 0 0 1-16-16zM336 400h72v64a16 16 0 0 1-16 16h-40a16 16 0 0 1-16-16z" fill="#0e0f28"/>
+      <path d="M136 312l44-74q10-18 32-18h88q22 0 32 18l44 74z" fill="#dc2f48"/>
+      <path d="M172 300l32-48q5-8 15-8h74q10 0 15 8l32 48z" fill="#232558"/>
+      <path d="M120 308H392Q428 322 428 362V412Q428 448 392 448H120Q84 448 84 412V362Q84 322 120 308z" fill="url(#paint)"/>
+      <!-- Tail panel, lights and spoiler -->
+      <rect x="104" y="350" width="304" height="36" rx="14" fill="#232558"/>
+      <path d="M118 350h58v36h-58a14 14 0 0 1-14-14v-8a14 14 0 0 1 14-14zM336 350h58a14 14 0 0 1 14 14v8a14 14 0 0 1-14 14h-58z" fill="#ffd23f"/>
+      <rect x="76" y="288" width="360" height="28" rx="14" fill="#ff8a6b"/>
+    </g>
   </g>
 </svg>

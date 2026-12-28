@@ -13,37 +13,45 @@ test('pause panel offers Resume, Restart and Main Menu', async ({ game }) => {
   await expect(game.locator('#go')).toHaveText('Start Race');
 });
 
-test('buttons fade after the second checkpoint but still work; Toddler Mode keeps them', async ({
+test('buttons fade after the first checkpoint but still work; Toddler Mode keeps them', async ({
   game,
 }) => {
   test.setTimeout(240_000);
-  // Keep traffic in one lane, so that driving straight reaches the second checkpoint.
+  // Keep traffic in one lane, so that driving straight reaches the first checkpoint.
   await game.addInitScript(() => {
     Math.random = () => 0.3;
+    // Nobody steers in this test, so the road is built without bends.
+    const { sin } = Math;
+    Math.sin = () => 0;
+    addEventListener('load', () => {
+      Math.sin = sin;
+    });
   });
   await game.reload();
   await game.locator('.car-dots i').first().waitFor({ state: 'attached' });
   await game.locator('#go').tap();
-  const brake = game.locator('#pad [data-k=down]');
-  await expect(brake).toHaveText('BRAKE');
-  await expect(brake).toHaveCSS('opacity', '1');
+  const nos = game.locator('#pad [data-k=nos]');
+  await expect(nos).toHaveText('NOS');
+  await expect(nos).toHaveCSS('opacity', '1');
 
   await game.clock.runFor(6000);
-  await expect(brake).toHaveCSS('opacity', '1');
+  await expect(nos).toHaveCSS('opacity', '1');
   await runUntilVisible(game, '#pad.invisible');
-  await expect(brake).toHaveCSS('opacity', '0');
+  await expect(nos).toHaveCSS('opacity', '0');
   expect(
     Number.parseFloat((await game.locator('#dist').textContent()) ?? ''),
   ).toBeGreaterThanOrEqual(3);
   const speed = async () => Number.parseInt((await game.locator('#spd').textContent()) ?? '', 10);
-  const before = await speed();
-  await brake.dispatchEvent('pointerdown');
-  await game.clock.runFor(500);
-  expect(await speed()).toBeLessThan(before);
+  // It cannot be seen any more, but it still burns.
+  await game.clock.runFor(16_000);
+  await nos.dispatchEvent('pointerdown');
+  await game.clock.runFor(600);
+  await expect(game.locator('#nos')).toHaveClass(/burning/);
+  expect(await speed()).toBeGreaterThan(250);
+  await nos.dispatchEvent('pointerup');
 
-  // Still braking, so the clock runs out before the next checkpoint.
-  await runUntilVisible(game, '#toddler');
-  await brake.dispatchEvent('pointerup');
+  await game.locator('#again').tap();
+  await game.locator('#toMenu').tap();
   await game.locator('#toddler').tap();
   await game.clock.runFor(8000);
   await expect(game.locator('#pad [data-k=left]')).toHaveCSS('opacity', '1');
@@ -81,7 +89,7 @@ test('Toddler Mode starts by itself and can be finished', async ({ game }) => {
   await expect(game.locator('#pad')).toHaveClass('toddler');
   await runUntilVisible(game, '#menu', 900);
   await expect(game.locator('#menu h1')).toHaveText('You win!');
-  await expect(game.locator('#msg')).toHaveText('You drove all 10 km in Toddler Mode!');
+  await expect(game.locator('#msg')).toContainText('km in Toddler Mode!');
   await expect(game.locator('[data-fastest=easy]')).toBeHidden();
 
   // The other car arrows and one big button are left for the child.

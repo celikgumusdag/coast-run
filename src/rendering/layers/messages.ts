@@ -1,4 +1,5 @@
 import { CONFIG } from '../../config/game';
+import { CLOSE_PASS, dollars } from '../../config/money';
 import { box } from '../canvas';
 import type { Viewport } from '../Scene';
 
@@ -51,6 +52,44 @@ export function drawMarkerBonus(
   ctx.globalAlpha = Math.min(1, life * 2);
   const y = H * 0.38 - (calmMotion ? 0 : (1 - life) * 60);
   outlinedText(ctx, `+${CONFIG.MARKER_BONUS} s`, W / 2, y, 54 * scale, '#35d0a0', '#17172b');
+  ctx.restore();
+}
+
+/** What the last coins were worth, with sparks flying off; `life` runs from 1 to 0. */
+export function drawCash(
+  ctx: CanvasRenderingContext2D,
+  amount: number,
+  life: number,
+  { width: W, height: H, scale }: Viewport,
+  calmMotion: boolean,
+): void {
+  const [x, y] = [W / 2, H * 0.47 - (calmMotion ? 0 : (1 - life) * 50 * scale)];
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, life * 2);
+  if (!calmMotion) {
+    ctx.fillStyle = '#ffe98a';
+    for (let i = 0; i < 10; i++) {
+      const angle = i * 0.628;
+      const reach = (30 + (1 - life) * 90) * scale;
+      const size = (2 + life * 4) * scale;
+      ctx.fillRect(x + Math.cos(angle) * reach * 1.5, y - 14 + Math.sin(angle) * reach, size, size);
+    }
+  }
+  outlinedText(ctx, `+${dollars(amount)}`, x, y, 46 * scale, '#ffd23f', '#5a3200');
+  ctx.restore();
+}
+
+/** "Close!" beside the car after squeezing past another one. */
+export function drawClosePass(
+  ctx: CanvasRenderingContext2D,
+  life: number,
+  { width: W, height: H, scale }: Viewport,
+  calmMotion: boolean,
+): void {
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, life * 2);
+  const y = H * 0.56 - (calmMotion ? 0 : (1 - life) * 40);
+  outlinedText(ctx, `Close! +${dollars(CLOSE_PASS)}`, W / 2, y, 30 * scale, '#ffd23f', '#17172b');
   ctx.restore();
 }
 

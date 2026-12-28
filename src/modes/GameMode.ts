@@ -37,6 +37,8 @@ export abstract class GameMode {
       this.holdMarker(session, lineX, player.pos + PLAYER_Z);
     }
     session.elapsed += dt;
+    session.cashAnim = Math.max(0, session.cashAnim - dt * 1.3);
+    session.closeAnim = Math.max(0, session.closeAnim - dt * 1.4);
     this.directTraffic(world);
 
     const cursor = player.pos + PLAYER_Z;

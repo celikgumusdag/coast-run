@@ -7,13 +7,15 @@ import { Game } from './app/Game';
 import { GameLoop } from './app/GameLoop';
 import { SoundController } from './audio/SoundController';
 import { PREFERS_CALM_MOTION, TOUCH_SCREEN } from './config/device';
+import { isPortal } from './config/portal';
 import { PlayerCar } from './entities/PlayerCar';
 import { Track } from './entities/Track';
 import { TrafficManager } from './entities/traffic/TrafficManager';
 import { InputController } from './input/InputController';
 import { stopZoom } from './input/stopZoom';
-import { findCar } from './rendering/cars';
 import { Renderer } from './rendering/Renderer';
+import { DailyChallenge } from './services/DailyChallenge';
+import { Garage } from './services/Garage';
 import { StorageService } from './services/Storage';
 import { CarPicker } from './ui/CarPicker';
 import { find } from './ui/dom';
@@ -35,16 +37,21 @@ canvas.addEventListener('webglcontextrestored', () => location.reload());
 
 const bus = new EventBus<GameEvents>();
 const storage = new StorageService();
+const garage = new Garage(storage);
+const daily = new DailyChallenge(storage);
+const toddlerMode = !isPortal(location.hostname, document.referrer);
 const sound = new SoundController();
 const records = new Records(storage);
-const menu = new MenuScreen(records, TOUCH_SCREEN);
+const menu = new MenuScreen(records, garage, daily, toddlerMode, TOUCH_SCREEN);
 const input = new InputController(find('#pad'), new KeyGuide());
-const player = new PlayerCar(findCar(storage.getCar()));
-connectFeedback(bus, menu, sound, TOUCH_SCREEN);
+const player = new PlayerCar(garage.drivenCar());
 
 const game = new Game({
   bus,
   storage,
+  garage,
+  daily,
+  toddlerMode,
   sound,
   input,
   player,
@@ -57,8 +64,16 @@ const game = new Game({
 
 input.bind(game);
 bindButtons(game);
-new CarPicker(find('#garage'), player.car, (car) => game.selectCar(car), PREFERS_CALM_MOTION);
+const cars = new CarPicker(
+  find('#garage'),
+  garage,
+  player.car,
+  (car) => game.selectCar(car),
+  PREFERS_CALM_MOTION,
+  () => menu.refreshTotals(),
+);
+connectFeedback(bus, menu, sound, cars, TOUCH_SCREEN);
 new LevelPicker(storage.getLevel(), (level) => game.selectLevel(level));
-records.refresh();
+menu.showHome();
 
 new GameLoop((dt) => game.frame(dt)).start();

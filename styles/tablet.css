@@ -5,11 +5,13 @@
   .hud-label { font-size: 13px; }
   .hud-val { font-size: 40px; }
   .timer-bar { height: 7px; }
+  #extras { font-size: 26px; margin-top: 12px; }
+  #nos i { width: 90px; height: 12px; }
   #again { top: 116px; right: 24px; font-size: 25px; padding: 10px 28px; }
 
   #pad { bottom: 24px; left: 24px; right: 24px; }
   #pad button { flex-basis: 190px; height: 160px; border-radius: 40px; }
-  #pad [data-k="down"] { flex-basis: 116px; height: 116px; font-size: 26px; }
+  #pad [data-k="nos"] { flex-basis: 116px; height: 116px; font-size: 26px; }
   #pad.toddler { left: 24px; }
   #pad.toddler button, #pad.toddler button:active { flex: 0 1 270px; height: 200px; }
 
@@ -38,9 +40,14 @@
   #menu:not(.over, .win) {
     .title-card { max-width: 620px; }
     & h1 { font-size: 104px; margin-top: 24px; }
+    #daily { font-size: 19px; padding: 8px 20px; margin-top: 16px; }
     .stats-strip { font-size: 18px; gap: 12px; }
     .stats-strip span { padding: 8px 18px; }
     .car-stage { flex-basis: 460px; }
+    .car-lock .car-buy { font-size: 32px; padding: 10px 30px; }
+    .car-lock span { font-size: 20px; }
+    .car-stats { width: min(100%, 460px); font-size: 19px; gap: 8px 28px; margin-top: 18px; }
+    .car-stats i { flex-basis: 110px; height: 10px; }
     .car-arrow { --arrow: 84px; }
     .car-dots { gap: 10px; margin-top: 10px; }
     .car-dots i { width: 11px; height: 11px; }
@@ -55,7 +62,7 @@
 }
 
 @media (hover: none) and (pointer: coarse) and (min-width: 600px) and (min-height: 600px) and (orientation: landscape) {
-  /* As on a phone: the brake sits by the left button, clear of the car */
+  /* As on a phone: the nitrous sits by the left button, clear of the car */
   #pad button { flex-basis: 160px; height: 150px; }
 
   #menu:not(.over, .win) {

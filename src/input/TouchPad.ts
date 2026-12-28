@@ -1,7 +1,7 @@
 import { findAll } from '../ui/dom';
 import type { Control } from './InputState';
 
-/** The on-screen steering and brake buttons. */
+/** The on-screen steering and nitrous buttons. */
 export function bindTouchPad(pad: HTMLElement, keys: Partial<Record<Control, boolean>>): void {
   for (const button of findAll('button[data-k]', pad)) {
     const control = button.dataset.k as Control;

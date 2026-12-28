@@ -8,6 +8,7 @@ export interface GameEvents {
   resumed: { toddler: boolean; touch: boolean };
   returnedHome: undefined;
   crashed: undefined;
+  coinTaken: undefined;
   /** Whether the touch buttons should be out of sight; sent every frame. */
   padInvisible: boolean;
   raceEnded: RaceResult;

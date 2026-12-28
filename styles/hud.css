@@ -28,7 +28,7 @@
 
 .hud-label {
   font-family: system-ui, sans-serif;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: .12em;
   text-transform: uppercase;
@@ -41,6 +41,15 @@
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
 }
+
+/* Dollars and nitrous, in the middle under the readouts */
+#extras { position: absolute; top: 100%; left: 50%; translate: -50%; margin-top: 8px; display: flex; gap: 8px; font-size: 18px; line-height: 1; }
+#extras span { display: flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: #121326d0; border: 1px solid #fff6e929; }
+#extras span[hidden] { display: none; }
+#cash { color: var(--sun); font-variant-numeric: tabular-nums; }
+#nos i { width: 56px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #19e6ff, #5a6bff) no-repeat 0 / calc(var(--nos, 1) * 100%) 100%, #fff6e92e; }
+#nos.burning { border-color: #19e6ff; color: #8ff5ff; }
+#nos.nos-empty { opacity: .55; }
 
 /* Along the bottom edge, so that this box is as large as the others. */
 .timer-wrap { border-color: #ffd23f66; }

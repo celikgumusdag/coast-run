@@ -1,3 +1,6 @@
+import { dollars } from '../config/money';
+import type { DailyChallenge } from '../services/DailyChallenge';
+import type { Garage } from '../services/Garage';
 import { find } from './dom';
 import type { Records } from './Records';
 
@@ -7,6 +10,13 @@ export interface RaceResult {
   bestKm: number;
   elapsed: number;
   fastestTime: number;
+  /** Dollars picked up on the road, and for reaching the finish. */
+  cash: number;
+  prize: number;
+  /** Dollars in the wallet afterwards. */
+  total: number;
+  /** Dollars for the challenge of the day, if this race did it. */
+  daily: number;
   toddler: boolean;
   offerToddler: boolean;
 }
@@ -16,6 +26,11 @@ export class MenuScreen {
   private readonly menu = find('#menu');
   private readonly heading = find('#menu h1');
   private readonly message = find('#msg');
+  private readonly challenge = find('#daily');
+  private readonly money = find('#money');
+  private readonly earned = find('#earned');
+  private readonly earnedAmount = find('#earned strong');
+  private readonly earnedNote = find('#earned span');
   private readonly go = find('#go');
   private readonly again = find('#again');
   private readonly toMenu = find('#toMenu');
@@ -26,6 +41,10 @@ export class MenuScreen {
 
   constructor(
     private readonly records: Records,
+    private readonly garage: Garage,
+    private readonly daily: DailyChallenge,
+    /** Whether Toddler Mode is on the menu. */
+    private readonly toddlerMode: boolean,
     private readonly touchScreen: boolean,
   ) {}
 
@@ -52,6 +71,7 @@ export class MenuScreen {
 
   /** Touch screens get a panel with Resume and Restart while paused. */
   showPause(): void {
+    this.earned.hidden = true;
     this.toddler.hidden = true;
     this.menu.classList.remove('win', 'toddler-win');
     this.menu.classList.add('over', 'paused');
@@ -61,17 +81,22 @@ export class MenuScreen {
   }
 
   showHome(): void {
-    this.toddler.hidden = false;
-    this.records.refresh();
+    this.toddler.hidden = !this.toddlerMode;
+    this.earned.hidden = true;
+    this.refreshTotals();
     this.menu.classList.remove('win', 'over', 'paused', 'toddler-win');
     this.fill('Coast Run', this.intro, 'Start Race');
     this.showOverlay();
   }
 
-  showResult({ won, km, bestKm, elapsed, fastestTime, offerToddler, toddler }: RaceResult): void {
+  showResult(result: RaceResult): void {
+    const { won, km, bestKm, elapsed, fastestTime, offerToddler, toddler } = result;
     // At the end of a Toddler Mode race the shark is the way to drive again.
     this.toddler.hidden = !offerToddler && !(won && toddler);
-    this.records.refresh();
+    this.refreshTotals();
+    this.earned.hidden = won && toddler;
+    this.earnedAmount.textContent = `+${dollars(result.cash + result.prize + result.daily)}`;
+    this.earnedNote.textContent = this.describeMoney(result);
     this.menu.classList.toggle('win', won);
     this.menu.classList.toggle('over', !won);
     // One big button for the child, and a small way out for a parent.
@@ -87,6 +112,34 @@ export class MenuScreen {
     this.toMenu.textContent = 'Menu';
     this.showOverlay();
     this.menu.scrollTop = 0;
+  }
+
+  refreshTotals(): void {
+    this.records.refresh();
+    this.money.textContent = dollars(this.garage.money);
+    const { challenge, done, reward, streak } = this.daily;
+    this.challenge.classList.toggle('done', done);
+    this.challenge.textContent = done
+      ? `Challenge done! Day ${streak}. A new one tomorrow.`
+      : `Today: ${challenge.text} for ${dollars(reward)}`;
+  }
+
+  private describeMoney({ cash, prize, daily, total }: RaceResult): string {
+    const parts = [
+      ...(prize > 0 || daily > 0 ? [`${dollars(cash)} on the road`] : []),
+      ...(prize > 0 ? [`${dollars(prize)} finish prize`] : []),
+      ...(daily > 0 ? [`${dollars(daily)} challenge of the day`] : []),
+    ];
+    const from = parts.length > 0 ? `${parts.join(', ')}. ` : '';
+    const wallet = `You have ${dollars(total)}.`;
+    const next = this.garage.next();
+    if (!next) return from + wallet;
+    const missing = this.garage.missing(next.id);
+    const goal =
+      missing === 0
+        ? `You can buy the ${next.name}!`
+        : `${dollars(missing)} more for the ${next.name}.`;
+    return `${from}${wallet} ${goal}`;
   }
 
   private fill(heading: string, message: string, action: string): void {

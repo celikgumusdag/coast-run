@@ -4,8 +4,8 @@
 #toddler[hidden], #toddlerCount[hidden] { display: none; }
 #toddlerCount { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--night); color: var(--ink); font: 800 23px/38px system-ui, sans-serif; }
 
-/* Toddler Mode: no brake, and two big fish to steer with */
-#pad.toddler [data-k="down"], #pad.toddler .glass { display: none; }
+/* Toddler Mode: no nitrous, and two big fish to steer with */
+#pad.toddler [data-k="nos"], #pad.toddler .glass { display: none; }
 #pad.toddler button, #pad.toddler button:active { flex: 0 1 48%; height: 136px; background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 #pad.toddler .fish { display: block; filter: drop-shadow(0 8px 0 #0006); }
 #pad.toddler [data-k="right"] .fish { transform: scaleX(-1); }
@@ -14,7 +14,7 @@
 #game:has(#menu.toddler-win:not([hidden])) #hud { visibility: hidden; }
 #menu.toddler-win {
   .title-card { display: flex; flex-direction: column; align-items: center; padding-inline: 12px; }
-  :is(.eyebrow, .stats-strip, .legend, #levels, .kb-wrap, .mobile-note) { display: none; }
+  :is(.eyebrow, #daily, .stats-strip, .car-stats, .legend, #levels, .kb-wrap, .mobile-note) { display: none; }
   #garage { width: 100%; margin: 4px 0 0; }
   .car-stage { flex-basis: 250px; }
   .car-arrow { --arrow: 76px; }

@@ -19,6 +19,7 @@ import { bendAt, shareBend } from '../world/bend';
 import { glowTexture, painted } from '../world/Coast';
 import type { CarId } from '.';
 import { CarBuilder, type CarShape, type Wheel } from './CarBuilder';
+import { NosView } from './NosView';
 import { LOOKS, sirenLamp, windowsCode } from './shapes';
 
 interface Model {
@@ -106,7 +107,6 @@ const softShadow = (() => {
 })();
 
 const LAMPS = 1.15;
-const BRAKING = 2.6;
 
 /** One car on the road. */
 export class CarView {
@@ -116,10 +116,10 @@ export class CarView {
   private readonly wheels: Mesh[] = [];
   private readonly radii: number[] = [];
   private readonly lamps: MeshBasicMaterial;
-  private readonly glows: Sprite[] = [];
+  private readonly nos: NosView | null = null;
   private readonly siren: MeshBasicMaterial[] = [];
 
-  /** The hero car has turning wheels, a varnished paint and glowing brake lights. */
+  /** The hero car has turning wheels, a varnished paint and nitrous. */
   constructor(id: CarId, hero: boolean, paint: string = LOOKS[id].paint) {
     const { shape, whole, wheels } = model(id);
     const look = { envMapIntensity: 1.4 };
@@ -154,7 +154,8 @@ export class CarView {
     }
     if (LOOKS[id].underglow) this.glow('#35c8ff', 0, 0.25, 2.3, 1.9, 0.45);
     if (hero) {
-      for (const x of [-0.66, 0.66]) this.glows.push(this.glow('#ff2018', x, 0.85, 2.5, 1.05, 0));
+      this.nos = new NosView(id);
+      this.chassis.add(this.nos.group);
     }
 
     const shadow = new Mesh(
@@ -178,12 +179,11 @@ export class CarView {
     this.group.rotation.y = Math.atan2(bendAt(z - 2) - bendAt(z + 2), 4) * -0.6;
   }
 
-  drive(travelled: number, braking: boolean, tilt: number, bob: number, time: number): void {
+  drive(travelled: number, burning: boolean, tilt: number, bob: number, time: number): void {
     this.wheels.forEach((wheel, i) => {
       wheel.rotation.x = -travelled / (this.radii[i] ?? 1);
     });
-    this.lamps.color.setScalar(braking ? BRAKING : LAMPS);
-    for (const glow of this.glows) glow.material.opacity = braking ? 0.7 : 0;
+    this.nos?.update(burning, time, time === 0);
     this.chassis.rotation.set(0, -tilt * 0.1, tilt * 0.035);
     this.chassis.position.y = bob;
     this.siren.forEach((light, i) => {
@@ -208,6 +208,7 @@ export class CarView {
   }
 
   dispose(): void {
+    this.nos?.dispose();
     this.group.traverse((object) => {
       if (object instanceof Mesh && object.material instanceof Material) object.material.dispose();
     });

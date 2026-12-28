@@ -11,7 +11,7 @@
 
 <p align="center">
   Arcade Sunset Grand Prix: a 3D racing game for phones, tablets and desktops.<br>
-  Dodge the traffic, catch the checkpoints and reach the finish before time runs out.
+  Dodge the traffic, fire the NOS, collect dollars and buy faster cars.
 </p>
 
 <p align="center">
@@ -69,14 +69,32 @@ On an iPad held sideways.
 
 Made for phones and tablets. It works in a desktop browser with a keyboard too.
 
-- **Time attack**: start with **30 s** and reach the finish at **6 km**. Checkpoints every 1.5 km add `+30 s`.
+- **Time attack**: start with **70 s** and reach the finish at **15 km**. Four checkpoints, one every 3 km, add `+70 s` each.
 - **Hourglass bonus**: drive over the hourglass in the middle of the road, halfway between checkpoints, for `+10 s`.
-- **Crash penalty**: every collision costs `1 s`.
+- **Dollars**: every coin on the road is worth `$10`, and squeezing past a car at speed `$20`. The finish pays `$100`, `$200` or `$300` on Easy, Medium or Hard.
+- **Ten cars to buy**: three are free, the others cost `$500` to `$7,000`. Each has its own speed limit, boost, grip, strength and NOS.
+- **NOS**: goes past the speed limit until the bottle is empty; it fills up again by itself. Every car burns in its own way, from fire and shock rings to hearts, bubbles and lightning.
+- **Crash penalty**: every collision costs `1 s` and speed. The first car all but stops; the last one keeps 70% of its speed.
+- **Challenge of the day**: a new one every day, for `$200` and up to `$500` for a week in a row.
 - **Difficulty**: Easy, Medium and Hard put 9, 14 or 18 cars on the road. On Medium some change lanes; on Hard some also swerve into your path.
-- **Ten cars**: muscle car, formula, sports car, dune buggy, pickup, retro beetle, surf van, off-road 4x4, cyber wedge and night patrol. They look and sound different but drive the same.
 - **The coast**: a sea that mirrors the sunset, a lighthouse, sailing boats, palms, meadows full of flowers and villages on the hills, all in 3D.
-- **Sound**: ten different [engines](#engines) (the patrol car also has a siren), plus brakes, crashes, applause and a disappointed crowd, all synthesized with the Web Audio API.
+- **Sound**: ten different [engines](#engines) (the patrol car also has a siren), plus NOS, coins, crashes, applause and a disappointed crowd, all synthesized with the Web Audio API.
 - **Records**: the fastest finish is kept for each difficulty.
+
+### Cars
+
+| Car | Price | Speed limit | Speed left after a crash | NOS |
+| :--- | ---: | ---: | ---: | :--- |
+| Muscle car | free | 240 km/h | 9% | Fire |
+| Formula | free | 250 km/h | 16% | Shock rings |
+| Sports car | free | 260 km/h | 22% | Blue jets |
+| Dune buggy | $500 | 270 km/h | 29% | Stars |
+| Pickup truck | $1,000 | 280 km/h | 36% | Mint sparks |
+| Retro beetle | $1,500 | 290 km/h | 43% | Hearts |
+| Surf van | $2,500 | 300 km/h | 50% | Bubbles |
+| Off-road 4x4 | $3,500 | 310 km/h | 56% | Jungle |
+| Cyber wedge | $5,000 | 325 km/h | 63% | Lightning |
+| Night patrol | $7,000 | 340 km/h | 70% | Red and blue |
 
 ### Engines
 
@@ -102,10 +120,11 @@ Sources: [Baldan et al., *Physically informed car engine sound synthesis*](https
 Start it from the home screen. It is also offered when time runs out on **Easy**: there it starts by itself after 5 seconds without a tap or key press, and carries on from where the race stopped.
 
 - No clock and no crash penalty.
-- No brake: two big fish steer the car, which also speeds up while they are held.
+- No NOS: two big fish steer the car, which also speeds up while they are held.
 - The car stays in the three lanes and never drives onto the grass.
 - Traffic is Easy up to 3 km, Medium up to 6 km, then Hard.
-- The finish line is at **10 km**. These runs do not count as records.
+- The finish line is at **10 km**, or at 15 km if time ran out after 7 km. These runs do not count as records, but the dollars do.
+- It is left out inside CrazyGames, which does not take games for children.
 - At the finish, big arrows pick the next car and a huge shark button starts the next race. Restart stays in Toddler Mode too; go to the menu to leave it.
 
 ### Controls
@@ -114,12 +133,12 @@ While a steering key or button is held, the car keeps its speed, except in Toddl
 
 On tablets the menus, readouts and buttons grow, upright and sideways.
 
-On touch screens the steering and brake buttons stay until you pass the second checkpoint (3 km), then fade out and keep working in the same places. Toddler Mode always shows its buttons.
+On touch screens the steering and NOS buttons stay until you pass the first checkpoint (3 km), then fade out and keep working in the same places. Toddler Mode always shows its buttons.
 
 | Action | Keyboard | Touch |
 | :--- | :---: | :--- |
 | Accelerate | `W` / `↑` | Automatic |
-| Brake | `S` / `↓` | BRAKE button |
+| NOS | `S` / `↓` / `Shift` | NOS button |
 | Steer | `A` `D` / `←` `→` | Arrow buttons |
 | Pause / resume | `P` | Pause, then Resume |
 | Mute | `M` | |
@@ -164,7 +183,7 @@ flowchart LR
   modes --> entities["entities<br>player, track, traffic"]
   game -- read-only Scene --> rendering["rendering<br>3D world, map"]
   game -- events --> feedback["audio and ui"]
-  game --> services["services<br>storage, records"]
+  game --> services["services<br>storage, records,<br>garage, daily challenge"]
 ```
 
 | Pattern | Where | What it buys |
@@ -184,10 +203,10 @@ src/
 ├── modes/        # Classic and Toddler rules
 ├── entities/     # Player, track, traffic and driving behaviours
 ├── rendering/    # 3D world (world/), cars (cars/), map and messages (layers/)
-├── audio/        # Engine model (engine/), siren, brakes, crash, crowd
+├── audio/        # Engine model (engine/), siren, NOS, coins, crash, crowd
 ├── input/        # Keyboard and touch pad
 ├── ui/           # HUD, menu screens, pickers
-├── services/     # Saved records
+├── services/     # Saved records, garage and daily challenge
 ├── config/       # Tuning values and difficulty levels
 ├── utils/        # Seedable random numbers
 └── main.ts       # Composition root
@@ -212,4 +231,4 @@ Drawn with [Three.js](https://threejs.org) on WebGL 2. There are no models or pi
 
 ### Tuning
 
-Race rules are in `src/config/game.ts` (`INITIAL_TIME`, `CHECKPOINT_BONUS`, `MARKER_BONUS`, `CRASH_PENALTY`, `TODDLER_AUTO_START`, `TODDLER_FINISH_KM`); difficulty is in `src/config/levels.ts` (`LEVELS`, `TODDLER_STAGES`).
+Race rules are in `src/config/game.ts` (`INITIAL_TIME`, `CHECKPOINT_BONUS`, `MARKER_BONUS`, `CRASH_PENALTY`, `NOS_BOOST`, `NOS_REFILL`, `TODDLER_AUTO_START`, `TODDLER_FINISH_KM`); difficulty is in `src/config/levels.ts` (`LEVELS`, `TODDLER_STAGES`), prices and rewards in `src/config/money.ts`, the cars' strong points in `src/config/stats.ts`, and the daily challenges in `src/config/challenges.ts`.
