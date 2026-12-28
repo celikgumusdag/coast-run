@@ -11,6 +11,8 @@ export class Studio {
   private readonly camera = new PerspectiveCamera(14.6, 1, 0.1, 60);
   private readonly renderer: WebGLRenderer;
   private readonly photos = new Map<CarId, HTMLCanvasElement>();
+  /** Kept until the last photo, because throwing a car away also throws away its shaders. */
+  private readonly posed: CarView[] = [];
 
   constructor(
     private readonly width: number,
@@ -35,17 +37,21 @@ export class Studio {
     return this.shoot(id, this.pose(id));
   }
 
-  /** Prepares the cars one by one in the background, so that changing cars never waits. */
-  async prepare(ids: readonly CarId[]): Promise<void> {
+  /**
+   * Prepares the cars one by one in the background, so that changing cars never waits. While
+   * `busy` the graphics card belongs to the race.
+   */
+  async prepare(ids: readonly CarId[], busy: () => boolean): Promise<void> {
     for (const id of ids) {
-      await new Promise((resolve) => setTimeout(resolve, 30));
+      do await new Promise((resolve) => setTimeout(resolve, 30));
+      while (busy());
       if (this.photos.has(id)) continue;
       const car = this.pose(id);
       await this.renderer.compileAsync(car.group, this.camera, this.scene);
-      if (this.photos.has(id)) car.dispose();
-      else this.shoot(id, car);
+      if (!this.photos.has(id)) this.shoot(id, car);
     }
     // Every photo is taken: give the graphics memory back to the race.
+    for (const car of this.posed) car.dispose();
     this.renderer.dispose();
     this.renderer.forceContextLoss();
   }
@@ -54,6 +60,7 @@ export class Studio {
     const car = new CarView(id, true);
     // Behind the starting point of the road, where nothing bends.
     car.group.position.z = 10;
+    this.posed.push(car);
     return car;
   }
 
@@ -65,7 +72,6 @@ export class Studio {
     photo.height = this.height;
     photo.getContext('2d')?.drawImage(this.renderer.domElement, 0, 0, this.width, this.height);
     this.scene.remove(car.group);
-    car.dispose();
     this.photos.set(id, photo);
     return photo;
   }

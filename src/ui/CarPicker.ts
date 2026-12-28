@@ -68,6 +68,7 @@ export class CarPicker {
     const near = CARS.map((_, i) => (i % 2 ? (i + 1) / 2 : CARS.length - i / 2));
     void this.studio.prepare(
       near.flatMap((away) => CARS[(this.index + away) % CARS.length]?.id ?? []),
+      () => this.stage.offsetParent === null,
     );
   }
 

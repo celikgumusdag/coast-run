@@ -6,6 +6,7 @@ import {
   HalfFloatType,
   HemisphereLight,
   MathUtils,
+  type Object3D,
   PCFShadowMap,
   PerspectiveCamera,
   Scene as ThreeScene,
@@ -72,8 +73,15 @@ export class World {
   private readonly coins = new CoinView();
   private readonly traffic: TrafficView;
   private readonly quality = new Quality();
-  private composer: EffectComposer | null = null;
+  private readonly sun: DirectionalLight;
+  /**
+   * Every level of quality draws through these passes. Drawing straight to the screen, or without
+   * shadows, needs other shaders, and building those halfway a race stops an iPhone for seconds.
+   */
+  private readonly composer: EffectComposer;
+  private readonly bloom = new UnrealBloomPass(new Vector2(1, 1), 0.42, 0.6, 0.9);
   private player: { id: CarId; view: CarView } | null = null;
+  private prepared = false;
   private turn = 0;
   private drawn = 0;
 
@@ -93,7 +101,8 @@ export class World {
     scene.environment = skyReflections(this.renderer);
     scene.environmentIntensity = 0.55;
     scene.fog = new FogExp2(new Color(HAZE), 0.0036);
-    const sun = addLights(scene);
+    this.sun = addLights(scene);
+    const { sun } = this;
     sun.target.position.set(0, 0, -25);
     sun.castShadow = true;
     Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 40, bottom: -26, far: 260 });
@@ -102,6 +111,7 @@ export class World {
     sun.shadow.normalBias = 0.05;
     scene.add(this.sky.mesh, this.sea.mesh, this.horizon.group, this.coast.group);
     scene.add(this.landmarks.group, this.traffic.group, this.coins.group);
+    this.composer = this.createComposer();
   }
 
   resize({ width, height }: Viewport): void {
@@ -113,15 +123,12 @@ export class World {
     this.renderer.setPixelRatio(ratio);
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
-    this.composer?.dispose();
-    this.composer = level.bloom ? this.createComposer(width, height, ratio) : null;
-    if (this.renderer.shadowMap.enabled !== level.shadows) {
-      this.renderer.shadowMap.enabled = level.shadows;
-      this.scene.traverse((object) => {
-        const { material } = object as { material?: { needsUpdate: boolean } };
-        if (material) material.needsUpdate = true;
-      });
-    }
+    this.composer.setPixelRatio(ratio);
+    this.composer.setSize(width, height);
+    this.bloom.enabled = level.bloom;
+    // The shaders keep looking for shadows, but nothing draws them and they weigh nothing.
+    this.renderer.shadowMap.autoUpdate = level.shadows;
+    this.sun.shadow.intensity = level.shadows ? 1 : 0;
   }
 
   draw(scene: Scene, view: Viewport): void {
@@ -158,26 +165,43 @@ export class World {
     this.horizon.update(this.turn);
     this.sky.mesh.rotation.y = this.turn * 0.35;
 
-    if (this.composer) this.composer.render();
-    else this.renderer.render(this.scene, this.camera);
+    if (!scene.racing) this.prepare();
+    this.composer.render();
+  }
+
+  /** Behind the menu there is time to ready what the race will show for the first time. */
+  private prepare(): void {
+    if (!this.prepared) this.buildShaders(this.scene);
+    this.prepared = true;
+    const car = this.traffic.prepare();
+    if (car) this.buildShaders(car.group);
+  }
+
+  /** Also for what is out of sight. Three.js picks a shader by where the picture goes. */
+  private buildShaders(things: Object3D): void {
+    this.renderer.setRenderTarget(this.composer.readBuffer);
+    this.renderer.compile(things, this.camera, this.scene);
+    this.renderer.setRenderTarget(null);
   }
 
   private placePlayer(scene: Scene, at: number, time: number): void {
     const { player } = scene;
     // The menu shows the car itself.
     const visible = scene.inRace || player.pos > 0;
-    if (this.player) this.player.view.group.visible = visible;
-    if (!visible) return;
     // Picking a car after a win does not touch this one until the next race.
-    if (!this.player || (scene.racing && this.player.id !== player.car.id)) {
+    const replace = scene.racing || !visible;
+    if (!this.player || (replace && this.player.id !== player.car.id)) {
       if (this.player) {
         this.scene.remove(this.player.view.group);
         this.player.view.dispose();
       }
       this.player = { id: player.car.id, view: new CarView(player.car.id, true) };
       this.scene.add(this.player.view.group);
+      this.buildShaders(this.player.view.group);
     }
     const { view } = this.player;
+    view.group.visible = visible;
+    if (!visible) return;
     view.moveTo(player.x * ROAD, PLAYER_AT);
     const speed = player.speed / CONFIG.MAX_SPEED;
     const bob =
@@ -215,13 +239,11 @@ export class World {
     camera.updateProjectionMatrix();
   }
 
-  private createComposer(width: number, height: number, ratio: number): EffectComposer {
+  private createComposer(): EffectComposer {
     const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 });
     const composer = new EffectComposer(this.renderer, target);
-    composer.setPixelRatio(ratio);
-    composer.setSize(width, height);
     composer.addPass(new RenderPass(this.scene, this.camera));
-    composer.addPass(new UnrealBloomPass(new Vector2(width, height), 0.42, 0.6, 0.9));
+    composer.addPass(this.bloom);
     composer.addPass(new OutputPass());
     return composer;
   }

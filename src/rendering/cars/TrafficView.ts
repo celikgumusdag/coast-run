@@ -15,6 +15,7 @@ export class TrafficView {
   private readonly shown = new Map<TrafficCar, { type: CarId; view: CarView }>();
   private readonly spare = new Map<CarId, CarView[]>();
   private readonly types = new WeakMap<TrafficCar, CarId>();
+  private readonly made = new Set<CarId>();
   private turn = 0;
 
   constructor(private readonly calm: boolean) {}
@@ -51,6 +52,16 @@ export class TrafficView {
     }
   }
 
+  /** Readies one type that has not been on the road yet; null when all have. */
+  prepare(): CarView | null {
+    const type = TYPES.find((id) => !this.made.has(id));
+    if (!type) return null;
+    const view = this.make(type);
+    view.group.visible = false;
+    this.spare.set(type, [...(this.spare.get(type) ?? []), view]);
+    return view;
+  }
+
   private typeOf(car: TrafficCar, playerId: CarId): CarId {
     const known = this.types.get(car);
     if (known) return known;
@@ -71,6 +82,7 @@ export class TrafficView {
   }
 
   private make(type: CarId): CarView {
+    this.made.add(type);
     const view = new CarView(type, false);
     this.group.add(view.group);
     return view;
