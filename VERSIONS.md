@@ -2,6 +2,7 @@
 
 | Version | What changed | Code |
 | :---: | :--- | :---: |
+| **3.3.2** | A full sunset loading screen with the new logo and a bar that fills up | [compare](https://github.com/celikgumusdag/coast-run/compare/39db824...15c1599) |
 | **3.3.1** | New pictures of the garage and the race | [compare](https://github.com/celikgumusdag/coast-run/compare/62a6388...f357b7b) |
 | **3.3.0** | Earn every car but the first, see it before you buy, learn the controls on the road and a loading screen | [compare](https://github.com/celikgumusdag/coast-run/compare/f079392...9a43a34) |
 | **3.2.0** | Collect dollars, buy cars and fire the NOS on a 15 km route with four checkpoints. Smoother racing with half the drawing work, and menus that fit every screen | [compare](https://github.com/celikgumusdag/coast-run/compare/f86a1c6...77dffa2) |
