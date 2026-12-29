@@ -1,5 +1,6 @@
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
+import pkg from './package.json' with { type: 'json' };
 
 /**
  * GitHub Pages can't turn caching off, so every deployment is stamped with a
@@ -22,10 +23,16 @@ function deploymentVersion(sha = process.env.GITHUB_SHA): Plugin {
   };
 }
 
+/** The number under the loading bar: the release being built. */
+const appVersion: Plugin = {
+  name: 'app-version',
+  transformIndexHtml: (html) => html.replace('__APP_VERSION__', pkg.version),
+};
+
 export default defineConfig({
   // Relative URLs, so the build works under any path (GitHub Pages serves /coast-run/).
   base: './',
-  plugins: [deploymentVersion()],
+  plugins: [deploymentVersion(), appVersion],
   // Keeps media queries and nesting readable for iPhones older than the Vite default.
   build: {
     cssTarget: 'safari15',

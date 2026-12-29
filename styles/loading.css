@@ -8,6 +8,7 @@
 /* Fills quickly at first and slows down; finishLoading() takes it to the end */
 #loading i::before { content: ''; display: block; height: 100%; border-radius: inherit; background: var(--sun); transform: translateX(-8%); animation: loading 9s cubic-bezier(.1, .7, .3, 1); }
 #loading span { font-weight: 700; text-shadow: 0 1px 4px #1d1140; }
+#loading small { margin-top: -6px; font-size: 12px; opacity: .8; text-shadow: 0 1px 4px #1d1140; }
 #loading.done { pointer-events: none; }
 #loading.failed i { display: none; }
 @keyframes loading { from { transform: translateX(-100%); } }

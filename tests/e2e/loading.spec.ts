@@ -20,6 +20,7 @@ test('a loading screen covers the menu until the car is there', async ({ page })
       () => document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('#loading') != null,
     );
   expect(await covered()).toBe(true);
+  await expect(page.locator('#loading small')).toHaveText(/^v\d+\.\d+\.\d+$/);
   // The bar only ever grows, and is not full before the game is there.
   const left = () =>
     page
