@@ -2,6 +2,7 @@
 
 | Version | What changed | Code |
 | :---: | :--- | :---: |
+| **3.7.0** | Add a Support section with a sponsor button | [compare](https://github.com/celikgumusdag/coast-run/compare/2654dd5...d4e985b) |
 | **3.6.1** | Modify funding configuration in FUNDING.yml | [compare](https://github.com/celikgumusdag/coast-run/compare/fb907b4...99e96ee) |
 | **3.6.0** | The end of a race in pictures, less time on Easy and smaller pay | [compare](https://github.com/celikgumusdag/coast-run/compare/56c6151...9a07cc3) |
 | **3.5.0** | Combos, races judged by the time left, new records announced and no nitrous on the grass | [compare](https://github.com/celikgumusdag/coast-run/compare/2b6039d...a54fd23) |
