@@ -223,3 +223,11 @@ Drawn with [Three.js](https://threejs.org) on WebGL 2. There are no models or pi
 ### Tuning
 
 Race rules are in `src/config/game.ts` (`INITIAL_TIME`, `MARKER_BONUS`, `CRASH_PENALTY`, `NOS_BOOST`, `NOS_REFILL`); difficulty is in `src/config/levels.ts` (`LEVELS`), prices and rewards in `src/config/money.ts`, the cars' strong points in `src/config/stats.ts`, and the daily challenges in `src/config/challenges.ts`.
+
+## Support
+
+<p align="center">Enjoying the game? You can support its development.</p>
+
+<p align="center">
+  <a href="https://github.com/sponsors/celikgumusdag"><img src="docs/sponsor.svg" alt="Sponsor me" width="180"></a>
+</p>
