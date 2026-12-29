@@ -6,7 +6,7 @@ import { connectFeedback, connectSite } from './app/feedback';
 import { Game } from './app/Game';
 import { GameLoop } from './app/GameLoop';
 import { SoundController } from './audio/SoundController';
-import { PREFERS_CALM_MOTION, TOUCH_SCREEN } from './config/device';
+import { PREFERS_CALM_MOTION } from './config/device';
 import { PlayerCar } from './entities/PlayerCar';
 import { Track } from './entities/Track';
 import { TrafficManager } from './entities/traffic/TrafficManager';
@@ -44,7 +44,7 @@ const garage = new Garage(storage);
 const daily = new DailyChallenge(storage);
 const sound = new SoundController();
 const records = new Records(storage);
-const menu = new MenuScreen(records, garage, daily, TOUCH_SCREEN, (id) => cars.photo(id));
+const menu = new MenuScreen(records, garage, daily, (id) => cars.photo(id));
 const input = new InputController(find('#pad'), new KeyGuide());
 const player = new PlayerCar(garage.drivenCar());
 
@@ -60,7 +60,6 @@ const game = new Game({
   traffic: new TrafficManager(),
   renderer,
   hud: new Hud(),
-  touchScreen: TOUCH_SCREEN,
 });
 
 input.bind(game);
@@ -73,7 +72,7 @@ const cars = new CarPicker(
   PREFERS_CALM_MOTION,
   () => menu.refreshTotals(),
 );
-connectFeedback(bus, menu, sound, cars, TOUCH_SCREEN);
+connectFeedback(bus, menu, sound, cars);
 if (portal) connectSite(bus, portal, sound);
 new LevelPicker(storage.getLevel(), (level) => game.selectLevel(level));
 menu.showHome();

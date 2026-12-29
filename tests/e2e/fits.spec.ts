@@ -57,11 +57,9 @@ for (const [name, width, height, touch] of SCREENS) {
       await game.clock.runFor(1000);
       await expect(game.locator('#hint')).toBeVisible();
       expect(await misfits(game), 'race').toEqual([]);
-      if (touch) {
-        await game.locator('#again').click();
-        expect(await misfits(game), 'paused').toEqual([]);
-        await game.locator('#resume').click();
-      }
+      await game.locator('#again').click();
+      expect(await misfits(game), 'paused').toEqual([]);
+      await game.locator('#resume').click();
       await runUntilVisible(game, '#menu');
       await expect(game.locator('#earned')).toBeVisible();
       expect(await misfits(game), 'time is up').toEqual([]);

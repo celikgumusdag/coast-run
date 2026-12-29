@@ -24,6 +24,15 @@ test('races, pauses and returns to the menu from the keyboard', async ({ game })
   await game.clock.runFor(2000);
   await expect(game.locator('#time')).toHaveText(frozen ?? '');
 
+  // The same panel as on a phone, and a click beside its buttons does not race on.
+  await expect(game.locator('#menu h1')).toHaveText('Paused');
+  await game.mouse.click(5, 5);
+  await expect(game.locator('#menu')).toBeVisible();
+  await game.locator('#resume').click();
+  await expect(game.locator('#menu')).toBeHidden();
+
+  await game.locator('#again').click();
+  await expect(game.locator('#again')).toBeHidden();
   await game.keyboard.press('p');
   await game.clock.runFor(1000);
   await expect(game.locator('#time')).not.toHaveText(frozen ?? '');

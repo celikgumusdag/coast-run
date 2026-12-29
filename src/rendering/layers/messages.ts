@@ -119,10 +119,3 @@ export function drawCheckpoint(
   ctx.font = `${34 * scale}px ${DISPLAY_FONT}`;
   ctx.fillText(`Checkpoint! +${bonus} s`, width / 2, height * 0.3);
 }
-
-export function drawPauseHint(ctx: CanvasRenderingContext2D, { width, height }: Viewport): void {
-  ctx.fillStyle = '#fff6e9';
-  ctx.textAlign = 'center';
-  ctx.font = '28px system-ui, sans-serif';
-  ctx.fillText('Paused. Press P or tap to resume.', width / 2, height * 0.4, width - 24);
-}

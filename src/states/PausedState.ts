@@ -6,9 +6,4 @@ export class PausedState extends GameState {
   override togglePause(): void {
     this.game.resume();
   }
-
-  override pointerDown(): void {
-    // On touch screens only the Resume button continues the race.
-    if (!this.game.touchScreen) this.game.resume();
-  }
 }

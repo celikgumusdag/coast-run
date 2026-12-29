@@ -47,7 +47,6 @@ export interface GameDependencies {
   renderer: Renderer;
   hud: Hud;
   sound: SoundController;
-  touchScreen: boolean;
 }
 
 /** Coordinates the current screen (state) and rule set (mode). */
@@ -58,7 +57,6 @@ export class Game implements Scene, GameCommands {
   readonly coins = new Coins();
   readonly input: InputController;
   readonly sound: SoundController;
-  readonly touchScreen: boolean;
 
   private readonly bus: GameBus;
   private readonly storage: StorageService;
@@ -91,7 +89,6 @@ export class Game implements Scene, GameCommands {
     this.hud = deps.hud;
     this.lessons = new Lessons(deps.storage);
     this.sound = deps.sound;
-    this.touchScreen = deps.touchScreen;
 
     this.traffic.playerPaint = this.player.car.traffic;
     this.reset();

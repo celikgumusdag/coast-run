@@ -44,7 +44,6 @@ export class MenuScreen {
     private readonly records: Records,
     private readonly garage: Garage,
     private readonly daily: DailyChallenge,
-    private readonly touchScreen: boolean,
     carPhoto: (id: CarId) => HTMLCanvasElement,
   ) {
     this.result = new ResultCard(garage, carPhoto);
@@ -58,12 +57,11 @@ export class MenuScreen {
   showRace(touch: boolean): void {
     this.menu.classList.remove('over', 'paused');
     this.menu.hidden = true;
-    this.again.textContent = this.touchScreen ? 'Pause' : 'Restart (R)';
     this.pad.hidden = !touch;
     this.again.hidden = false;
   }
 
-  /** Touch screens get a panel with Resume and Restart while paused. */
+  /** A panel with Resume and Restart. */
   showPause(unsaved: number): void {
     this.result.hide();
     this.menu.classList.remove('win');

@@ -131,9 +131,9 @@ On touch screens the steering and NOS buttons stay until you pass the first chec
 | Accelerate | `W` / `↑` | Automatic |
 | NOS | `S` / `↓` / `Shift` | NOS button |
 | Steer | `A` `D` / `←` `→` | Arrow buttons |
-| Pause / resume | `P` | Pause, then Resume |
+| Pause / resume | `P` or Pause | Pause, then Resume |
 | Mute | `M` | |
-| Return to menu | `R` | Pause, then Main Menu |
+| Return to menu | `R`, or Pause, then Main Menu | Pause, then Main Menu |
 | Start / race again | `Space` | Start Race / Restart |
 
 The game also pauses when its window loses focus. On touch screens the car is picked by swiping it.

@@ -1,4 +1,4 @@
-import { isTablet, TOUCH_SCREEN } from '../config/device';
+import { isTablet } from '../config/device';
 import { CONFIG, PLAYER_Z } from '../config/game';
 import { defaultRandom, type Random } from '../utils/random';
 import { Fireworks } from './Fireworks';
@@ -8,7 +8,6 @@ import {
   drawCombo,
   drawFeat,
   drawMarkerBonus,
-  drawPauseHint,
   drawPenalty,
 } from './layers/messages';
 import { drawMiniMap } from './layers/miniMap';
@@ -112,6 +111,5 @@ export class Renderer {
       drawFeat(ctx, scene.feat, scene.featAnim, view, calmMotion);
     if (scene.combo.count > 1 && scene.racing) drawCombo(ctx, scene.combo, view);
     if (scene.flash > 0) drawCheckpoint(ctx, scene.checkpointBonus, view);
-    if (scene.paused && !TOUCH_SCREEN) drawPauseHint(ctx, view);
   }
 }

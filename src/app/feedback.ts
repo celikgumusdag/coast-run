@@ -10,7 +10,6 @@ export function connectFeedback(
   menu: MenuScreen,
   sound: SoundController,
   cars: CarPicker,
-  touchScreen: boolean,
 ): void {
   bus.on('raceStarted', ({ touch }) => {
     sound.stopApplause();
@@ -20,11 +19,11 @@ export function connectFeedback(
   });
   bus.on('paused', ({ unsaved }) => {
     sound.silence();
-    if (touchScreen) menu.showPause(unsaved);
+    menu.showPause(unsaved);
   });
   bus.on('resumed', ({ touch }) => {
     sound.unlock();
-    if (touchScreen) menu.showRace(touch);
+    menu.showRace(touch);
   });
   bus.on('returnedHome', () => {
     sound.stopApplause();
