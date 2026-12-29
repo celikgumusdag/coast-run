@@ -2,6 +2,7 @@
 
 | Version | What changed | Code |
 | :---: | :--- | :---: |
+| **3.7.2** | Desktop pauses with the same button and panel as phones | [compare](https://github.com/celikgumusdag/coast-run/compare/e2f0beb...55457b9) |
 | **3.7.1** | The version number under the loading bar | [compare](https://github.com/celikgumusdag/coast-run/compare/7e19c8d...8be5fe8) |
 | **3.7.0** | Add a Support section with a sponsor button | [compare](https://github.com/celikgumusdag/coast-run/compare/2654dd5...d4e985b) |
 | **3.6.1** | Modify funding configuration in FUNDING.yml | [compare](https://github.com/celikgumusdag/coast-run/compare/fb907b4...99e96ee) |
