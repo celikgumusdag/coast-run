@@ -70,10 +70,10 @@ Made for phones and tablets. It works in a desktop browser with a keyboard too.
 - **Time attack**: start with **70 s** and reach the finish at **15 km**. Four checkpoints, one every 3 km, add `+60 s` each on Easy and `+70 s` on Medium and Hard.
 - **Hourglass bonus**: drive over the hourglass in the middle of the road, halfway between checkpoints, for `+10 s`.
 - **Dollars**: every coin on the road is worth `$5`, a drift of at least 0.8 seconds `$10` and squeezing past a car at speed `$15`, as long as you don't crash. The finish pays `$100`, `$200` or `$300` on Easy, Medium or Hard, and `$3` for every second left on the clock. The money goes to the garage at every checkpoint and at the end of the race.
-- **Drifting**: hold the wheel into a fast bend and the tail swings out, with smoke and screeching tyres. The car covers the road twice as fast while it drifts, and it fills the NOS three times as fast.
+- **Drifting**: hold the wheel into a fast bend and the tail swings out, with smoke and screeching tyres. The car covers the road 1.5 times as fast while it drifts, and it fills the NOS three times as fast.
 - **Ten cars**: you start with the muscle car and buy the others for `$250` to `$7,000`. Look at every car, its name and its strong points before you pay. Each has its own speed limit, boost, grip, strength and NOS.
-- **NOS**: goes past the speed limit until the bottle is empty; it fills up again by itself. Every car burns in its own way, from fire and shock rings to hearts, bubbles and lightning.
-- **Crash penalty**: every collision costs `1 s` and speed. The first car all but stops; the last one keeps 70% of its speed.
+- **NOS**: goes past the speed limit until the bottle is empty; it fills up again by itself, or at once when you drive over one of the fuel cans on the road. Every car burns in its own way, from fire and shock rings to hearts, bubbles and lightning.
+- **Crash penalty**: every collision costs `1 s` and speed. The first car all but stops; the last one keeps 70% of its speed. With the NOS burning you lose no speed, only the second.
 - **Challenge of the day**: a new one every day, for `$200` and up to `$500` for a week in a row.
 - **Learn by driving**: the first race explains the controls, one short hint at a time.
 - **Difficulty**: Easy, Medium and Hard put 9, 14 or 18 cars on the road. On Medium some change lanes; on Hard some also swerve into your path.

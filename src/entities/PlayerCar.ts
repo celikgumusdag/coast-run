@@ -20,7 +20,7 @@ const DRIFT_ANGLE = 0.42;
 /** How fast a drifting car still moves to the inside, in road half-widths a second. */
 const DRIFT_INWARD = 0.3;
 /** A drifting car covers the road this many times as fast, so that it gets clear of the traffic. */
-const DRIFT_RUSH = 2;
+const DRIFT_RUSH = 1.5;
 
 export interface CarSpec {
   readonly id: string;
@@ -176,11 +176,10 @@ export class PlayerCar<C extends CarSpec = CarSpec> {
     this.rush = 1;
   }
 
-  /** Loses speed in a crash; a stronger car loses less. */
+  /** Loses speed in a crash; a stronger car loses less, and burning nitrous goes straight through. */
   crash(): void {
-    this.speed *= this.handling.crashSpeed;
+    if (!this.burning) this.speed *= this.handling.crashSpeed;
     this.shake = 14;
-    this.burning = false;
     this.stopDrift();
   }
 

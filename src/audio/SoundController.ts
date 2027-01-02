@@ -92,6 +92,11 @@ export class SoundController {
     playCoin(this.graph.ctx, Math.min(this.coinsInRow, 7));
   }
 
+  /** A can of nitrous: two bells, an octave up. */
+  refill(): void {
+    if (this.graph && !this.muted) playCoin(this.graph.ctx, 12);
+  }
+
   /** A longer combo sounds higher. */
   feat(combo: number): void {
     if (this.graph && !this.muted) playCoin(this.graph.ctx, Math.min(combo + 1, 9));

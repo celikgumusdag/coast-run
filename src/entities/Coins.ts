@@ -15,6 +15,12 @@ const ROW_GAP = 40_000;
 /** How far beside a coin the middle of the car can pass and still take it. */
 const REACH = 0.33;
 
+/** Whether a place on the road is taken by, or close to, a row of coins. */
+export function inCoinRow(z: number): boolean {
+  const along = (((z - FIRST) % ROW_GAP) + ROW_GAP) % ROW_GAP;
+  return along < ROW * SPACING || along > ROW_GAP - SPACING;
+}
+
 /** Rows of coins, each in one lane. Every race lays them out differently. */
 export class Coins {
   private lanes: number[] = [];

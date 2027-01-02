@@ -29,6 +29,7 @@ import { installBend, updateBend } from './world/bend';
 import { Coast, Horizon } from './world/Coast';
 import { CoinView } from './world/CoinView';
 import { Landmarks } from './world/landmarks';
+import { NosCanView } from './world/NosCanView';
 import { Sea } from './world/sea';
 import { HAZE, Sky, SUN, skyReflections } from './world/sky';
 import { PLAYER_AT, ROAD, toMetres } from './world/units';
@@ -71,6 +72,7 @@ export class World {
   private readonly horizon = new Horizon();
   private readonly landmarks = new Landmarks();
   private readonly coins = new CoinView();
+  private readonly cans = new NosCanView();
   private readonly traffic: TrafficView;
   private readonly quality = new Quality();
   private readonly sun: DirectionalLight;
@@ -111,7 +113,7 @@ export class World {
     sun.shadow.bias = -0.0005;
     sun.shadow.normalBias = 0.05;
     scene.add(this.sky.mesh, this.sea.mesh, this.horizon.group, this.coast.group);
-    scene.add(this.landmarks.group, this.traffic.group, this.coins.group);
+    scene.add(this.landmarks.group, this.traffic.group, this.coins.group, this.cans.group);
     this.composer = this.createComposer();
   }
 
@@ -158,6 +160,7 @@ export class World {
     );
     const { pos } = player;
     this.coins.update(scene.coins.onRoad(pos, pos + COINS_AHEAD), pos, this.calm ? 0 : time);
+    this.cans.update(scene.cans.onRoad(pos, pos + COINS_AHEAD), pos, this.calm ? 0 : time);
     this.placePlayer(scene, at, time);
     this.follow(player.x * ROAD * 0.88, player.pos > 0 ? since : 1);
     this.placeCamera(scene, view);

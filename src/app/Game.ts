@@ -11,6 +11,7 @@ import {
   SECOND_LEFT,
 } from '../config/money';
 import { Coins } from '../entities/Coins';
+import { NosCans } from '../entities/NosCans';
 import type { PlayerCar } from '../entities/PlayerCar';
 import type { Track } from '../entities/Track';
 import type { TrafficManager } from '../entities/traffic/TrafficManager';
@@ -55,6 +56,7 @@ export class Game implements Scene, GameCommands {
   readonly track: Track;
   readonly traffic: TrafficManager;
   readonly coins = new Coins();
+  readonly cans = new NosCans();
   readonly input: InputController;
   readonly sound: SoundController;
 
@@ -253,6 +255,7 @@ export class Game implements Scene, GameCommands {
     if (this.player.burning && !burning) this.session.nosUses++;
     this.session.combo.tick(dt, this.player.drifting);
     this.collectCoins(from);
+    this.collectCans(from);
     this.collectFeats();
     if (this.session.checkpointsPassed > checkpointsPassed) this.bank();
     this.hud.showHint(
@@ -275,6 +278,15 @@ export class Game implements Scene, GameCommands {
     this.session.cashPop = running + money;
     this.session.cashAnim = 1;
     this.bus.emit('coinTaken', undefined);
+  }
+
+  /** A can fills the bottle to the top. */
+  private collectCans(from: number): void {
+    if (!this.cans.collect(from, this.player.pos + PLAYER_Z, this.player.x)) return;
+    this.player.nos = 1;
+    this.session.feat = 'NOS full!';
+    this.session.featAnim = 1;
+    this.bus.emit('nosTaken', undefined);
   }
 
   private collectFeats(): void {
@@ -343,6 +355,7 @@ export class Game implements Scene, GameCommands {
     this.session = new RaceSession(LEVELS[this.storage.getLevel()].bonus);
     this.player.reset();
     this.coins.reset();
+    this.cans.reset();
     this.traffic.level = LEVELS[this.storage.getLevel()];
     this.traffic.reset();
     this.renderer.resetCelebration();

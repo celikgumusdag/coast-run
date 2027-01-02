@@ -9,6 +9,7 @@ export interface GameEvents {
   returnedHome: undefined;
   crashed: undefined;
   coinTaken: undefined;
+  nosTaken: undefined;
   /** A drift or a close pass; `combo` counts those shortly after each other. */
   feat: { combo: number };
   raceEnded: RaceResult;

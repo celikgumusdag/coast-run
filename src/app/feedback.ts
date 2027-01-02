@@ -31,6 +31,7 @@ export function connectFeedback(
     cars.refresh();
   });
   bus.on('coinTaken', () => sound.coin());
+  bus.on('nosTaken', () => sound.refill());
   bus.on('feat', ({ combo }) => sound.feat(combo));
   bus.on('crashed', () => sound.crash());
   bus.on('raceEnded', (result) => {
