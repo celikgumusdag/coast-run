@@ -2,6 +2,7 @@
 
 | Version | What changed | Code |
 | :---: | :--- | :---: |
+| **3.9.0** | Fuel cans that fill the NOS, no speed lost in a crash while it burns and drifts at 1.5 times the speed | [compare](https://github.com/celikgumusdag/coast-run/compare/afdbc10...541f4b3) |
 | **3.8.0** | Steer by holding either half of the screen, NOS always in sight and drifts twice as fast | [compare](https://github.com/celikgumusdag/coast-run/compare/01573f0...da3c9cb) |
 | **3.7.3** | Show the app icon on the iPhone Home Screen | [compare](https://github.com/celikgumusdag/coast-run/compare/3edd992...bce6d09) |
 | **3.7.2** | Desktop pauses with the same button and panel as phones | [compare](https://github.com/celikgumusdag/coast-run/compare/e2f0beb...55457b9) |
