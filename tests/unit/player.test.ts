@@ -125,6 +125,17 @@ describe('drifting', () => {
     expect(slide(1, 'right', straight).drifting).toBe(false);
   });
 
+  it('covers the road twice as fast, and not after a crash', () => {
+    const player = slide(2, 'right');
+    const before = player.pos;
+    player.x = 0;
+    player.update(1 / 60, { keys: { right: true }, touch: false }, bend);
+    expect((player.pos - before) * 60).toBeCloseTo(player.speed * 2, -2);
+    expect(player.speedKmh).toBeGreaterThan(slide(2, 'right', straight).speedKmh * 1.9);
+    player.crash();
+    expect(player.speedKmh).toBeLessThan(200);
+  });
+
   it('fills the nitrous faster', () => {
     expect(slide(2, 'right').nos).toBeGreaterThan(slide(2, 'left').nos * 2);
   });

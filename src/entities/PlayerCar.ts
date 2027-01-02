@@ -19,6 +19,8 @@ const DRIFT_LINGER = 0.3;
 const DRIFT_ANGLE = 0.42;
 /** How fast a drifting car still moves to the inside, in road half-widths a second. */
 const DRIFT_INWARD = 0.3;
+/** A drifting car covers the road this many times as fast, so that it gets clear of the traffic. */
+const DRIFT_RUSH = 2;
 
 export interface CarSpec {
   readonly id: string;
@@ -41,6 +43,8 @@ export class PlayerCar<C extends CarSpec = CarSpec> {
   slip = 0;
   /** Seconds of the drift that is going on. */
   drift = 0;
+  /** From 1 up to `DRIFT_RUSH` in a drift; grip and bends still go by `speed`. */
+  private rush = 1;
   private held = 0;
   private linger = 0;
   private finished = 0;
@@ -142,7 +146,8 @@ export class PlayerCar<C extends CarSpec = CarSpec> {
 
     this.keepWithinLimit();
     this.speed = Math.max(0, this.speed);
-    this.pos += this.speed * dt;
+    this.rush += ((this.drifting ? DRIFT_RUSH : 1) - this.rush) * (1 - Math.exp(-dt * 6));
+    this.pos += this.speed * this.rush * dt;
     this.shake *= 0.88;
   }
 
@@ -153,7 +158,7 @@ export class PlayerCar<C extends CarSpec = CarSpec> {
     this.linger = Math.max(0, this.linger - dt);
     if (into && (this.held >= DRIFT_HOLD || this.drifting)) {
       this.linger = DRIFT_LINGER;
-      this.drift += dt;
+      this.drift += dt * this.rush;
     }
     if (!this.drifting && this.drift > 0) {
       this.finished = this.drift;
@@ -168,6 +173,7 @@ export class PlayerCar<C extends CarSpec = CarSpec> {
     this.held = 0;
     this.linger = 0;
     this.drift = 0;
+    this.rush = 1;
   }
 
   /** Loses speed in a crash; a stronger car loses less. */
@@ -190,6 +196,6 @@ export class PlayerCar<C extends CarSpec = CarSpec> {
   }
 
   get speedKmh(): number {
-    return Math.round((this.speed / CONFIG.MAX_SPEED) * REFERENCE_KMH);
+    return Math.round(((this.speed * this.rush) / CONFIG.MAX_SPEED) * REFERENCE_KMH);
   }
 }

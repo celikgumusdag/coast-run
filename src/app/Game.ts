@@ -220,8 +220,6 @@ export class Game implements Scene, GameCommands {
   frame(dt: number): void {
     this.state.update(dt);
     this.state.syncSound();
-    const learned = this.session.checkpointsPassed >= CONFIG.PAD_VISIBLE_CHECKPOINTS;
-    this.bus.emit('padInvisible', learned);
     this.renderer.draw(this);
     if (this.session.celebrating) this.renderer.celebrate(dt);
     this.hud.update({

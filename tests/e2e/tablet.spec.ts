@@ -18,7 +18,10 @@ for (const [name, viewport] of [
 
       await game.locator('#go').tap();
       await game.clock.runFor(100);
-      expect(await height('#pad [data-k=left]')).toBeGreaterThanOrEqual(150);
+      expect(await height('#pad [data-k=nos]')).toBeGreaterThanOrEqual(100);
+      const left = await game.locator('#pad [data-k=left]').boundingBox();
+      expect(left?.width).toBe(viewport.width / 2);
+      expect(left?.height).toBe(viewport.height);
       const boxes = await game
         .locator('.hud-box')
         .evaluateAll((all) => all.map((box) => `${box.clientWidth} x ${box.clientHeight}`));

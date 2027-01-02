@@ -10,9 +10,8 @@
   #hint { top: 184px; padding: 14px 30px; font-size: 28px; }
   #again { top: 116px; right: 24px; font-size: 25px; padding: 10px 28px; }
 
-  #pad { bottom: 24px; left: 24px; right: 24px; }
-  #pad button { flex-basis: 190px; height: 160px; border-radius: 40px; }
-  #pad [data-k="nos"] { flex-basis: 116px; height: 116px; font-size: 26px; }
+  #pad :is([data-k="left"], [data-k="right"])::after { font-size: 36px; }
+  #pad [data-k="nos"] { bottom: 46px; width: 116px; height: 116px; font-size: 26px; }
 
   /* Paused, time up and win */
   #menu:is(.over, .win) {
@@ -51,8 +50,8 @@
 }
 
 @media (hover: none) and (pointer: coarse) and (min-width: 600px) and (min-height: 600px) and (orientation: landscape) {
-  /* As on a phone: the nitrous sits by the left button, clear of the car */
-  #pad button { flex-basis: 160px; height: 150px; }
+  /* As on a phone: the nitrous sits bottom left, clear of the car */
+  #pad [data-k="nos"] { bottom: 41px; left: 108px; }
 
   #menu:not(.over, .win) {
     .title-card { max-width: 1160px; column-gap: 40px; }

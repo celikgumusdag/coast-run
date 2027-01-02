@@ -34,8 +34,6 @@ export const CONFIG = Object.freeze({
   /** An empty bottle has to fill this far before it lights again. */
   NOS_MIN: 0.2,
   CRASH_PENALTY: 1,
-  /** Touch buttons stay on screen until this many checkpoints are behind you. */
-  PAD_VISIBLE_CHECKPOINTS: 1,
 });
 
 export const CHECKPOINT_DIST = CONFIG.CHECKPOINT_METERS * CONFIG.METERS_PER_UNIT;

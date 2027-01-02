@@ -41,7 +41,7 @@
 
 | Garage | Race | Paused |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/mobile-menu.jpg" alt="Welcome screen with car and difficulty pickers" width="260"> | <img src="docs/screenshots/mobile-race.jpg" alt="Race with frosted glass steering buttons" width="260"> | <img src="docs/screenshots/mobile-pause.jpg" alt="Pause panel" width="260"> |
+| <img src="docs/screenshots/mobile-menu.jpg" alt="Welcome screen with car and difficulty pickers" width="260"> | <img src="docs/screenshots/mobile-race.jpg" alt="Race with the frosted glass NOS button" width="260"> | <img src="docs/screenshots/mobile-pause.jpg" alt="Pause panel" width="260"> |
 
 | Time is up |
 | :---: |
@@ -53,7 +53,7 @@ On an iPad held sideways.
 
 | Garage | Race |
 | :---: | :---: |
-| <img src="docs/screenshots/tablet-menu.jpg" alt="Welcome screen on an iPad held sideways" width="400"> | <img src="docs/screenshots/tablet-race.jpg" alt="Race on an iPad with large steering buttons" width="400"> |
+| <img src="docs/screenshots/tablet-menu.jpg" alt="Welcome screen on an iPad held sideways" width="400"> | <img src="docs/screenshots/tablet-race.jpg" alt="Race on an iPad with a large NOS button" width="400"> |
 
 ### Desktop
 
@@ -70,7 +70,7 @@ Made for phones and tablets. It works in a desktop browser with a keyboard too.
 - **Time attack**: start with **70 s** and reach the finish at **15 km**. Four checkpoints, one every 3 km, add `+60 s` each on Easy and `+70 s` on Medium and Hard.
 - **Hourglass bonus**: drive over the hourglass in the middle of the road, halfway between checkpoints, for `+10 s`.
 - **Dollars**: every coin on the road is worth `$5`, a drift of at least 0.8 seconds `$10` and squeezing past a car at speed `$15`, as long as you don't crash. The finish pays `$100`, `$200` or `$300` on Easy, Medium or Hard, and `$3` for every second left on the clock. The money goes to the garage at every checkpoint and at the end of the race.
-- **Drifting**: hold the wheel into a fast bend and the tail swings out, with smoke and screeching tyres. It fills the NOS three times as fast.
+- **Drifting**: hold the wheel into a fast bend and the tail swings out, with smoke and screeching tyres. The car covers the road twice as fast while it drifts, and it fills the NOS three times as fast.
 - **Ten cars**: you start with the muscle car and buy the others for `$250` to `$7,000`. Look at every car, its name and its strong points before you pay. Each has its own speed limit, boost, grip, strength and NOS.
 - **NOS**: goes past the speed limit until the bottle is empty; it fills up again by itself. Every car burns in its own way, from fire and shock rings to hearts, bubbles and lightning.
 - **Crash penalty**: every collision costs `1 s` and speed. The first car all but stops; the last one keeps 70% of its speed.
@@ -124,13 +124,13 @@ While a steering key or button is held, the car keeps its speed.
 
 On tablets the menus, readouts and buttons grow, upright and sideways.
 
-On touch screens the steering and NOS buttons stay until you pass the first checkpoint (3 km), then fade out and keep working in the same places.
+On touch screens, hold the left or right half of the screen to steer. NOS is the only button and it is always there. The first seconds of a race show which side steers where.
 
 | Action | Keyboard | Touch |
 | :--- | :---: | :--- |
 | Accelerate | `W` / `↑` | Automatic |
 | NOS | `S` / `↓` / `Shift` | NOS button |
-| Steer | `A` `D` / `←` `→` | Arrow buttons |
+| Steer | `A` `D` / `←` `→` | Left or right half of the screen |
 | Pause / resume | `P` or Pause | Pause, then Resume |
 | Mute | `M` | |
 | Return to menu | `R`, or Pause, then Main Menu | Pause, then Main Menu |

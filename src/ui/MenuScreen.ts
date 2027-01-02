@@ -49,11 +49,6 @@ export class MenuScreen {
     this.result = new ResultCard(garage, carPhoto);
   }
 
-  /** Hides the touch buttons from view; they keep working where they were. */
-  setPadInvisible(invisible: boolean): void {
-    this.pad.classList.toggle('invisible', invisible);
-  }
-
   showRace(touch: boolean): void {
     this.menu.classList.remove('over', 'paused');
     this.menu.hidden = true;

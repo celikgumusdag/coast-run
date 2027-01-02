@@ -1,4 +1,4 @@
-import { expect, reload, runUntilVisible, straightRoad, test } from './fixtures';
+import { expect, reload, straightRoad, test } from './fixtures';
 
 test.use({ viewport: { width: 390, height: 740 }, isMobile: true, hasTouch: true });
 
@@ -13,7 +13,23 @@ test('pause panel offers Resume, Restart and Main Menu', async ({ game }) => {
   await expect(game.locator('#go')).toHaveText('Start Race');
 });
 
-test('buttons fade after the first checkpoint but still work', async ({ game }) => {
+test('each half of the screen steers', async ({ game }) => {
+  await game.locator('#go').tap();
+  const at = (x: number, y: number) =>
+    game.evaluate(([px, py]) => (document.elementFromPoint(px, py) as HTMLElement).dataset.k, [
+      x,
+      y,
+    ] as const);
+  for (const y of [200, 400, 600]) {
+    expect(await at(20, y)).toBe('left');
+    expect(await at(370, y)).toBe('right');
+  }
+  // Pause is not swallowed by the right half.
+  await game.locator('#again').tap();
+  await expect(game.locator('#menu h1')).toHaveText('Paused');
+});
+
+test('the NOS button stays in sight after the first checkpoint', async ({ game }) => {
   test.setTimeout(240_000);
   // Keep traffic in one lane, so that driving straight reaches the first checkpoint.
   await straightRoad(game, 0.3);
@@ -21,17 +37,11 @@ test('buttons fade after the first checkpoint but still work', async ({ game }) 
   await game.locator('#go').tap();
   const nos = game.locator('#pad [data-k=nos]');
   await expect(nos).toHaveText('NOS');
+  const distance = async () => Number.parseFloat((await game.locator('#dist').textContent()) ?? '');
+  for (let i = 0; i < 420 && (await distance()) < 3.2; i++) await game.clock.runFor(1000);
+  expect(await distance()).toBeGreaterThanOrEqual(3.2);
   await expect(nos).toHaveCSS('opacity', '1');
-
-  await game.clock.runFor(6000);
-  await expect(nos).toHaveCSS('opacity', '1');
-  await runUntilVisible(game, '#pad.invisible');
-  await expect(nos).toHaveCSS('opacity', '0');
-  expect(
-    Number.parseFloat((await game.locator('#dist').textContent()) ?? ''),
-  ).toBeGreaterThanOrEqual(3);
   const speed = async () => Number.parseInt((await game.locator('#spd').textContent()) ?? '', 10);
-  // It cannot be seen any more, but it still burns.
   await game.clock.runFor(16_000);
   await nos.dispatchEvent('pointerdown');
   await game.clock.runFor(600);

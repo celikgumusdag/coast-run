@@ -1,7 +1,4 @@
 @media (orientation: landscape) {
-  /* Keep the middle of the road clear for the car: nitrous sits by the left button */
-  /* and the left button starts past the progress map */
-  #pad { left: 84px; }
-  #pad button { flex-basis: 100px; height: 100px; }
-  #pad [data-k="nos"] { flex-basis: 70px; height: 70px; margin-right: auto; font-size: 16px; }
+  /* Keep the middle of the road clear for the car: nitrous sits bottom left, past the progress map */
+  #pad [data-k="nos"] { bottom: 31px; left: 84px; translate: none; width: 70px; height: 70px; font-size: 16px; }
 }

@@ -33,7 +33,6 @@ export function connectFeedback(
   bus.on('coinTaken', () => sound.coin());
   bus.on('feat', ({ combo }) => sound.feat(combo));
   bus.on('crashed', () => sound.crash());
-  bus.on('padInvisible', (invisible) => menu.setPadInvisible(invisible));
   bus.on('raceEnded', (result) => {
     if (result.won) sound.applause();
     else sound.disappointed();

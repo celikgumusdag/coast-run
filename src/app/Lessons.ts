@@ -25,7 +25,7 @@ const LESSONS: readonly Lesson[] = [
   },
   {
     keys: 'Steer with A D or ← →',
-    touch: 'Steer with the two arrows',
+    touch: 'Hold the left or right side to steer',
     learned: ({ input: { keys } }) => Boolean(keys.left || keys.right),
   },
   {
@@ -40,7 +40,7 @@ const LESSONS: readonly Lesson[] = [
   },
   {
     keys: 'Hold the wheel into a bend to drift',
-    touch: 'Hold an arrow into a bend to drift',
+    touch: 'Hold a side into a bend to drift',
     learned: ({ drifting }, seconds) => drifting || seconds > 8,
   },
   {
